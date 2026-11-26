@@ -1,41 +1,155 @@
 import type { Session } from "@supabase/supabase-js";
 
+import type { University, UserRole } from "@/types";
+
 import { supabase } from "./supabase";
 
-// Hyrja në llogari me Supabase Auth (email + fjalëkalim). Plotësoni TODO 1–4 (karta e studentit, hapi B).
+// Hyrja në llogari me Supabase Auth (email + fjalëkalim).
 // hyrja-offline.ts ka të njëjtat funksione pa internet; sesioni.tsx zgjedh njërin prej tyre.
 
-export type Perdoruesi = { id: string; email: string };
+export type Perdoruesi = {
+  id: string;
+  email: string;
+  role: UserRole;
+  university: University | null;
+  full_name: string | null;
+};
 
-function ngaSesioni(sesioni: Session | null): Perdoruesi | null {
-  return sesioni ? { id: sesioni.user.id, email: sesioni.user.email ?? "" } : null;
+const PROFILE_SELECT = "role, university, full_name" as const;
+const GABIM_PROFILI =
+  "Profili nuk mund të lexohej. Kontrollo lidhjen ose kontakto administratorin.";
+
+function ngaSesioniBaze(sesioni: Session): { id: string; email: string } {
+  return { id: sesioni.user.id, email: sesioni.user.email ?? "" };
 }
 
-// TODO 1: supabase.auth.signInWithPassword. Kur kthehet error: throw new Error(error.message).
+function eshteRol(vlera: unknown): vlera is UserRole {
+  return vlera === "student" || vlera === "restaurant_owner" || vlera === "admin";
+}
+
+function eshteUniversitet(vlera: unknown): vlera is University {
+  return vlera === "umib" || vlera === "ibcmitrovica";
+}
+
+async function lexoProfilin(
+  sesioni: Session
+): Promise<{ perdoruesi: Perdoruesi | null; gabim: string | null }> {
+  const baza = ngaSesioniBaze(sesioni);
+  const { data, error } = await supabase
+    .from("profiles")
+    .select(PROFILE_SELECT)
+    .eq("id", baza.id)
+    .maybeSingle();
+
+  if (error || !data) {
+    return { perdoruesi: null, gabim: GABIM_PROFILI };
+  }
+
+  const role = data.role;
+  const university = data.university;
+  const fullName = data.full_name;
+
+  if (!eshteRol(role)) {
+    return { perdoruesi: null, gabim: GABIM_PROFILI };
+  }
+
+  return {
+    perdoruesi: {
+      ...baza,
+      role,
+      university: eshteUniversitet(university) ? university : null,
+      full_name: typeof fullName === "string" ? fullName : null,
+    },
+    gabim: null,
+  };
+}
+
 export async function hyr(email: string, fjalekalimi: string): Promise<void> {
   const { error } = await supabase.auth.signInWithPassword({ email, password: fjalekalimi });
   if (error) throw new Error(error.message);
 }
 
-// TODO 2: supabase.auth.signUp. Ktheni "hyri" kur data.session ekziston; "konfirmo" kur është null
-// (projekti kërkon konfirmimin e email-it).
-export async function krijoLlogari(email: string, fjalekalimi: string): Promise<"hyri" | "konfirmo"> {
-  const { data, error } = await supabase.auth.signUp({ email, password: fjalekalimi });
+const DOMENET_STUDENTEVE: Record<University, string> = {
+  umib: "@umib.net",
+  ibcmitrovica: "@ibcmitrovica.eu",
+};
+
+function validoRegjistriminStudent(email: string, universiteti: University): string {
+  const emailPastër = email.trim().toLowerCase();
+  if (!eshteUniversitet(universiteti)) {
+    return "Zgjidh universitetin.";
+  }
+  const domeniPritur = DOMENET_STUDENTEVE[universiteti];
+  if (!emailPastër.endsWith(domeniPritur)) {
+    if (universiteti === "umib") {
+      return "Për Universitetin \"Isa Boletini\" përdor email @umib.net.";
+    }
+    return "Për IBCM përdor email @ibcmitrovica.eu.";
+  }
+  return "";
+}
+
+export async function krijoLlogari(
+  email: string,
+  fjalekalimi: string,
+  universiteti: University
+): Promise<"hyri" | "konfirmo"> {
+  const emailPastër = email.trim().toLowerCase();
+  const gabimValidimi = validoRegjistriminStudent(emailPastër, universiteti);
+  if (gabimValidimi) throw new Error(gabimValidimi);
+
+  const { data, error } = await supabase.auth.signUp({
+    email: emailPastër,
+    password: fjalekalimi,
+    options: {
+      data: {
+        university: universiteti,
+      },
+    },
+  });
   if (error) throw new Error(error.message);
   return data.session ? "hyri" : "konfirmo";
 }
 
-// TODO 3: supabase.auth.signOut.
 export async function dil(): Promise<void> {
   const { error } = await supabase.auth.signOut();
   if (error) throw new Error(error.message);
 }
 
-// TODO 4: supabase.auth.onAuthStateChange. Për çdo ngjarje thirreni ndryshoi(ngaSesioni(sesioni));
-// ktheni funksionin që e ndal dëgjimin. Deri atëherë askush s'ka hyrë.
-export function degjoSesionin(ndryshoi: (p: Perdoruesi | null) => void): () => void {
+export function degjoSesionin(
+  ndryshoi: (p: Perdoruesi | null, gabimProfili?: string | null) => void
+): () => void {
+  let versioni = 0;
+
+  const trajto = async (sesioni: Session | null) => {
+    const v = ++versioni;
+    if (!sesioni) {
+      ndryshoi(null, null);
+      return;
+    }
+
+    const rezultati = await lexoProfilin(sesioni);
+    if (v !== versioni) return;
+    ndryshoi(rezultati.perdoruesi, rezultati.gabim);
+  };
+
+  void trajtoFillimin();
+
+  async function trajtoFillimin() {
+    const { data, error } = await supabase.auth.getSession();
+    if (error) {
+      ndryshoi(null, GABIM_PROFILI);
+      return;
+    }
+    await trajto(data.session);
+  }
+
   const { data } = supabase.auth.onAuthStateChange((_ngjarja, sesioni) => {
-    ndryshoi(ngaSesioni(sesioni));
+    void trajto(sesioni);
   });
-  return () => data.subscription.unsubscribe();
+
+  return () => {
+    versioni += 1;
+    data.subscription.unsubscribe();
+  };
 }

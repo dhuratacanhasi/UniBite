@@ -30,3 +30,16 @@ export type MenuItem = {
   is_available: boolean | null;
   created_at: string | null;
 };
+
+export type UserRole = "student" | "restaurant_owner" | "admin";
+
+export type University = "umib" | "ibcmitrovica";
+
+export type Profile = {
+  id: string;
+  email: string;
+  role: UserRole;
+  university: University | null;
+  full_name: string | null;
+  created_at: string | null;
+};

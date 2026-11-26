@@ -37,20 +37,27 @@ export default function RootLayout() {
 }
 
 // #region harta
-// Pa llogari: hyrja ose vizitori. Vizitori shfleton me të dhëna demo,
-// por porosia dhe shtimi i restorantit kërkojnë llogari.
-// Të dhënat e vërteta i mbron RLS-i në server.
+// Roli lexohet nga sesioni/profili. Student/vizitor shfletojnë, owner/admin kanë panele të veçanta.
+// Nëse profili mungon ose ka gabim, qasja e autentikuar bllokohet pa caktuar rol automatikisht.
 function Harta() {
-  const { perdoruesi, dukeLexuar } = useSesioni();
+  const { perdoruesi, dukeLexuar, gabimProfili } = useSesioni();
   const { eshteVizitor } = useVizitori();
   const { t } = useGjuha();
   const tema = useTema();
   if (!dukeLexuar) SplashScreen.hide();
 
-  const iLejuar = perdoruesi !== null || eshteVizitor;
+  if (dukeLexuar) return null;
+
+  const roli = perdoruesi?.role;
+  const kaGabimProfili = !!gabimProfili && !perdoruesi;
+  const eshteStudent = roli === "student";
+  const eshteOwner = roli === "restaurant_owner";
+  const eshteAdmin = roli === "admin";
+  const mundTeShfletoje = eshteStudent || eshteVizitor;
+  const kaAkses = !!perdoruesi || eshteVizitor;
+  const anon = !perdoruesi && !eshteVizitor && !kaGabimProfili;
 
   return (
-    // #region roja
     <Stack
       screenOptions={{
         headerStyle: { backgroundColor: tema.kryesor },
@@ -60,26 +67,36 @@ function Harta() {
         contentStyle: { backgroundColor: tema.sfond },
       }}
     >
-      <Stack.Protected guard={iLejuar}>
+      <Stack.Protected guard={kaGabimProfili}>
+        <Stack.Screen name="gabim-profili" options={{ title: "UniBite", headerShown: false }} />
+      </Stack.Protected>
+
+      <Stack.Protected guard={kaAkses}>
         <Stack.Screen
           name="index"
           options={{
             title: eshteVizitor ? t("UniBite · Vizitor") : "UniBite",
-            headerRight: () => (
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingRight: 4 }}>
-                <ButoniGjuhes />
-                {perdoruesi ? (
-                  <>
-                    <ButoniProfili />
-                    <ButoniDil />
-                  </>
-                ) : (
-                  <ButoniHyr />
-                )}
-              </View>
-            ),
+            headerRight: () =>
+              eshteStudent || eshteVizitor ? (
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingRight: 4 }}>
+                  <ButoniGjuhes />
+                  {perdoruesi ? (
+                    <>
+                      <ButoniProfili />
+                      <ButoniDil />
+                    </>
+                  ) : (
+                    <ButoniHyr />
+                  )}
+                </View>
+              ) : (
+                <ButoniDil />
+              ),
           }}
         />
+      </Stack.Protected>
+
+      <Stack.Protected guard={mundTeShfletoje}>
         <Stack.Screen name="profili" options={{ title: t("Profili im") }} />
         <Stack.Screen
           name="add-restaurant"
@@ -91,11 +108,31 @@ function Harta() {
         <Stack.Screen name="shperblimet" options={{ title: t("Shpërblimet") }} />
         <Stack.Screen name="porosite" options={{ title: t("Porositë e mia") }} />
       </Stack.Protected>
-      <Stack.Protected guard={!iLejuar}>
+
+      <Stack.Protected guard={eshteOwner}>
+        <Stack.Screen
+          name="owner/index"
+          options={{
+            title: t("Paneli i Pronarit"),
+            headerRight: () => <ButoniDil />,
+          }}
+        />
+      </Stack.Protected>
+
+      <Stack.Protected guard={eshteAdmin}>
+        <Stack.Screen
+          name="admin/index"
+          options={{
+            title: t("Paneli i Administratorit"),
+            headerRight: () => <ButoniDil />,
+          }}
+        />
+      </Stack.Protected>
+
+      <Stack.Protected guard={anon}>
         <Stack.Screen name="hyrja" options={{ title: t("Hyrja"), headerShown: false }} />
       </Stack.Protected>
     </Stack>
-    // #endregion
   );
 }
 // #endregion

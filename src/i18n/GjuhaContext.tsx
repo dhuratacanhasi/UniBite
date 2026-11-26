@@ -156,6 +156,17 @@ const ANGLISHT: Record<string, string> = {
   "Dil nga llogaria": "Sign out",
   "A jeni i sigurt që dëshironi të dilni?": "Are you sure you want to sign out?",
   "Dalja nuk u krye": "Sign out failed",
+  "Profili nuk mund të lexohej. Kontrollo lidhjen ose kontakto administratorin.":
+    "Profile could not be loaded. Check your connection or contact an administrator.",
+  "Paneli i Pronarit": "Owner Dashboard",
+  "Paneli i Administratorit": "Admin Dashboard",
+  "Mirë se erdhe": "Welcome",
+  "Restoranti im": "My restaurant",
+  "Këtu do të menaxhosh restorantin, menunë dhe porositë. (Strukturë bazë)":
+    "Here you will manage the restaurant, menu, and orders. (Basic structure)",
+  "Menaxhimi i platformës": "Platform management",
+  "Këtu do të menaxhosh përdoruesit, restorantet dhe porositë. (Strukturë bazë)":
+    "Here you will manage users, restaurants, and orders. (Basic structure)",
   "Fshi restorantin": "Delete restaurant",
   'A jeni i sigurt që dëshironi të fshini "{emri}"? Ky veprim nuk kthehet.':
     'Are you sure you want to delete "{emri}"? This cannot be undone.',
@@ -190,6 +201,10 @@ const ANGLISHT: Record<string, string> = {
 
   // #region hyrja
   "Shkruani email-in dhe fjalëkalimin.": "Enter your email and password.",
+  "Zgjidh universitetin.": "Select a university.",
+  "Për Universitetin \"Isa Boletini\" përdor email @umib.net.":
+    "For University \"Isa Boletini\" use an @umib.net email.",
+  "Për IBCM përdor email @ibcmitrovica.eu.": "For IBCM use an @ibcmitrovica.eu email.",
   "Llogaria u krijua. Hapni email-in, konfirmojeni, pastaj hyni.":
     "Account created. Open your email, confirm it, then sign in.",
   "Ushqimi i kampusit, një porosi larg.": "Campus food, one order away.",
@@ -198,6 +213,9 @@ const ANGLISHT: Record<string, string> = {
   "Email-i": "Email",
   "Fjalëkalimi": "Password",
   "Krijo llogari": "Create account",
+  "Universiteti *": "University *",
+  "Universiteti \"Isa Boletini\" – Mitrovicë": "University \"Isa Boletini\" – Mitrovica",
+  "IBCM – Mitrovicë": "IBCM – Mitrovica",
   ose: "or",
   "Vazhdo si vizitor": "Continue as visitor",
   "Shfletoni restorantet pa llogari. Për të porositur, do t'ju kërkohet të hyni.":

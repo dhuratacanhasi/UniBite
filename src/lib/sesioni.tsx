@@ -16,15 +16,34 @@ export const { hyr, krijoLlogari, dil } = burimi;
 // #endregion
 
 // #region sesioni
-// Sesioni i ndarë për gjithë aplikacionin: kush ka hyrë (ose null), dhe a po lexohet ende nga telefoni.
-type Sesioni = { perdoruesi: Supabase.Perdoruesi | null; dukeLexuar: boolean };
+// Sesioni i ndarë për gjithë aplikacionin: kush ka hyrë (ose null), roli i tij dhe a po lexohet ende.
+// Nëse sesioni ekziston por profili nuk mund të lexohet, qasja bllokohet dhe kthehet gabim.
+type Sesioni = {
+  perdoruesi: Supabase.Perdoruesi | null;
+  dukeLexuar: boolean;
+  gabimProfili: string | null;
+};
 
-const SesioniContext = createContext<Sesioni>({ perdoruesi: null, dukeLexuar: true });
+const SesioniContext = createContext<Sesioni>({
+  perdoruesi: null,
+  dukeLexuar: true,
+  gabimProfili: null,
+});
 
 export function SesioniProvider({ children }: { children: ReactNode }) {
-  const [sesioni, setSesioni] = useState<Sesioni>({ perdoruesi: null, dukeLexuar: true });
+  const [sesioni, setSesioni] = useState<Sesioni>({
+    perdoruesi: null,
+    dukeLexuar: true,
+    gabimProfili: null,
+  });
 
-  useEffect(() => burimi.degjoSesionin((perdoruesi) => setSesioni({ perdoruesi, dukeLexuar: false })), []);
+  useEffect(
+    () =>
+      burimi.degjoSesionin((perdoruesi, gabimProfili) =>
+        setSesioni({ perdoruesi, dukeLexuar: false, gabimProfili: gabimProfili ?? null })
+      ),
+    []
+  );
 
   return <SesioniContext.Provider value={sesioni}>{children}</SesioniContext.Provider>;
 }

@@ -1,3 +1,17 @@
+import { useCart } from "@/context/CartContext";
+import { useTema } from "@/context/TemaContext";
+import { useVizitori } from "@/context/VizitoriContext";
+import { DEMO_MENU_ITEMS, DEMO_RESTAURANTS } from "@/data/demo";
+import { useGjuha } from "@/i18n/GjuhaContext";
+import {
+  bashkoMenune,
+  plotesoArtikullin,
+  plotesoRestorantin,
+} from "@/lib/katalogu";
+import { supabase } from "@/lib/supabase";
+import { MenuItem, Restaurant } from "@/types";
+import { LinearGradient } from "expo-linear-gradient";
+import { Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -10,16 +24,6 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
-import { Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { useCart } from "@/context/CartContext";
-import { useTema } from "@/context/TemaContext";
-import { useVizitori } from "@/context/VizitoriContext";
-import { DEMO_MENU_ITEMS, DEMO_RESTAURANTS } from "@/data/demo";
-import { useGjuha } from "@/i18n/GjuhaContext";
-import { bashkoMenune, plotesoArtikullin, plotesoRestorantin } from "@/lib/katalogu";
-import { supabase } from "@/lib/supabase";
-import { MenuItem, Restaurant } from "@/types";
 
 export default function RestaurantDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -48,21 +52,26 @@ export default function RestaurantDetail() {
         setRestoranti(demo ? plotesoRestorantin(demo) : null);
         setMenuItems(
           DEMO_MENU_ITEMS.filter(
-            (item) => item.restaurant_id === id && item.is_available !== false
-          ).map(plotesoArtikullin)
+            (item) => item.restaurant_id === id && item.is_available !== false,
+          ).map(plotesoArtikullin),
         );
         return;
       }
 
-      const [{ data: restData }, { data: menuData, error: menuError }] = await Promise.all([
-        supabase.from("restaurants").select("*").eq("id", id).maybeSingle(),
-        supabase
-          .from("menu_items")
-          .select("*")
-          .eq("restaurant_id", id)
-          .eq("is_available", true)
-          .order("category", { ascending: true }),
-      ]);
+      const [{ data: restData }, { data: menuData, error: menuError }] =
+        await Promise.all([
+          supabase.from("restaurants").select("*").eq("id", id).maybeSingle(),
+          supabase
+            .from("menu_items")
+            .select("*")
+            .eq("restaurant_id", id)
+            .eq("is_available", true)
+            .order("category", { ascending: true }),
+        ]);
+
+      console.log("RESTAURANTI NGA SUPABASE:", restData);
+      console.log("MENU NGA SUPABASE:", menuData);
+      console.log("GABIMI I MENU:", menuError);
 
       if (menuError) {
         setError(menuError.message);
@@ -71,7 +80,11 @@ export default function RestaurantDetail() {
 
       const demoRest = DEMO_RESTAURANTS.find((r) => r.id === id);
       setRestoranti(
-        restData ? plotesoRestorantin(restData) : demoRest ? plotesoRestorantin(demoRest) : null
+        restData
+          ? plotesoRestorantin(restData)
+          : demoRest
+            ? plotesoRestorantin(demoRest)
+            : null,
       );
       setMenuItems(bashkoMenune(menuData || [], id as string));
     } catch (err: any) {
@@ -87,7 +100,7 @@ export default function RestaurantDetail() {
       if (id) {
         fetchMenu();
       }
-    }, [id, eshteVizitor])
+    }, [id, eshteVizitor]),
   );
 
   // Artikujt grupohen sipas kategorisë për një menu më të lexueshme.
@@ -117,7 +130,9 @@ export default function RestaurantDetail() {
     return (
       <View style={[styles.centerContainer, { backgroundColor: tema.sfond }]}>
         <Text style={styles.errorTitle}>{t("Gabim")}</Text>
-        <Text style={[styles.errorText, { color: tema.tekstDytësor }]}>{error}</Text>
+        <Text style={[styles.errorText, { color: tema.tekstDytësor }]}>
+          {error}
+        </Text>
       </View>
     );
   }
@@ -135,7 +150,9 @@ export default function RestaurantDetail() {
   return (
     <View style={[styles.container, { backgroundColor: tema.sfond }]}>
       <Stack.Screen
-        options={{ title: restoranti?.name_sq || restoranti?.name || t("Menuja") }}
+        options={{
+          title: restoranti?.name_sq || restoranti?.name || t("Menuja"),
+        }}
       />
 
       <SectionList
@@ -144,13 +161,21 @@ export default function RestaurantDetail() {
         contentContainerStyle={styles.listContent}
         stickySectionHeadersEnabled={false}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={() => fetchMenu(true)} colors={[tema.kryesor]} />
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => fetchMenu(true)}
+            colors={[tema.kryesor]}
+          />
         }
         ListHeaderComponent={
           <View>
             <View style={styles.hero}>
               {restoranti?.image_url ? (
-                <Image source={{ uri: restoranti.image_url }} style={styles.heroImage} resizeMode="cover" />
+                <Image
+                  source={{ uri: restoranti.image_url }}
+                  style={styles.heroImage}
+                  resizeMode="cover"
+                />
               ) : (
                 <View style={styles.heroFallback}>
                   <Text style={styles.heroFallbackText}>🍽️</Text>
@@ -165,11 +190,17 @@ export default function RestaurantDetail() {
                   {restoranti?.name_sq || restoranti?.name || t("Restoranti")}
                 </Text>
                 <View style={styles.heroMetaRow}>
-                  {restoranti?.rating ? <Text style={styles.heroMeta}>★ {restoranti.rating}</Text> : null}
-                  {restoranti?.delivery_time ? (
-                    <Text style={styles.heroMeta}>🕒 {restoranti.delivery_time}</Text>
+                  {restoranti?.rating ? (
+                    <Text style={styles.heroMeta}>★ {restoranti.rating}</Text>
                   ) : null}
-                  {restoranti?.city ? <Text style={styles.heroMeta}>📍 {restoranti.city}</Text> : null}
+                  {restoranti?.delivery_time ? (
+                    <Text style={styles.heroMeta}>
+                      🕒 {restoranti.delivery_time}
+                    </Text>
+                  ) : null}
+                  {restoranti?.city ? (
+                    <Text style={styles.heroMeta}>📍 {restoranti.city}</Text>
+                  ) : null}
                 </View>
                 {restoranti?.address ? (
                   <Text style={styles.heroAdresa} numberOfLines={1}>
@@ -180,21 +211,39 @@ export default function RestaurantDetail() {
             </View>
 
             {eshteVizitor && (
-              <View style={[styles.vizitorBanner, { backgroundColor: tema.kryesorSfond, borderColor: tema.kryesor }]}>
-                <Text style={[styles.vizitorBannerText, { color: tema.kryesor }]}>
-                  {t("Vizitor · Mund të shtoni në shportë, por për të porositur duhet llogari.")}
+              <View
+                style={[
+                  styles.vizitorBanner,
+                  {
+                    backgroundColor: tema.kryesorSfond,
+                    borderColor: tema.kryesor,
+                  },
+                ]}
+              >
+                <Text
+                  style={[styles.vizitorBannerText, { color: tema.kryesor }]}
+                >
+                  {t(
+                    "Vizitor · Mund të shtoni në shportë, por për të porositur duhet llogari.",
+                  )}
                 </Text>
               </View>
             )}
           </View>
         }
         renderSectionHeader={({ section }) => (
-          <Text style={[styles.seksioniTitulli, { color: tema.tekst }]}>{section.title}</Text>
+          <Text style={[styles.seksioniTitulli, { color: tema.tekst }]}>
+            {section.title}
+          </Text>
         )}
         renderItem={({ item }) => (
           <View style={[styles.itemRow, { backgroundColor: tema.kart }]}>
             {item.image_url ? (
-              <Image source={{ uri: item.image_url }} style={styles.itemImage} resizeMode="cover" />
+              <Image
+                source={{ uri: item.image_url }}
+                style={styles.itemImage}
+                resizeMode="cover"
+              />
             ) : (
               <View style={[styles.itemImage, styles.itemImageFallback]}>
                 <Text style={styles.itemImageFallbackText}>🍴</Text>
@@ -202,20 +251,37 @@ export default function RestaurantDetail() {
             )}
 
             <View style={styles.itemBody}>
-              <Text style={[styles.itemName, { color: tema.tekst }]} numberOfLines={2}>
-                {eshteAnglisht ? item.name_en || item.name_sq || item.name : item.name_sq || item.name}
+              <Text
+                style={[styles.itemName, { color: tema.tekst }]}
+                numberOfLines={2}
+              >
+                {eshteAnglisht
+                  ? item.name_en || item.name_sq || item.name
+                  : item.name_sq || item.name}
               </Text>
-              {(item.description_sq || item.description || item.description_en) && (
-                <Text style={[styles.description, { color: tema.tekstDytësor }]} numberOfLines={2}>
+              {(item.description_sq ||
+                item.description ||
+                item.description_en) && (
+                <Text
+                  style={[styles.description, { color: tema.tekstDytësor }]}
+                  numberOfLines={2}
+                >
                   {eshteAnglisht
-                    ? item.description_en || item.description_sq || item.description
+                    ? item.description_en ||
+                      item.description_sq ||
+                      item.description
                     : item.description_sq || item.description}
                 </Text>
               )}
               <View style={styles.itemFooter}>
-                <Text style={[styles.price, { color: tema.kryesor }]}>€{Number(item.price).toFixed(2)}</Text>
+                <Text style={[styles.price, { color: tema.kryesor }]}>
+                  €{Number(item.price).toFixed(2)}
+                </Text>
                 <TouchableOpacity
-                  style={[styles.addToCartButton, { backgroundColor: tema.kryesor }]}
+                  style={[
+                    styles.addToCartButton,
+                    { backgroundColor: tema.kryesor },
+                  ]}
                   onPress={() => {
                     addToCart({
                       menuItemId: item.id,
@@ -226,7 +292,8 @@ export default function RestaurantDetail() {
                       price: Number(item.price),
                       quantity: 1,
                       restaurantId: id as string,
-                      restaurantName: restoranti?.name_sq || restoranti?.name || "",
+                      restaurantName:
+                        restoranti?.name_sq || restoranti?.name || "",
                     });
                     Alert.alert(t("Shtuar"), t("Produkti u shtua në shportë"));
                   }}

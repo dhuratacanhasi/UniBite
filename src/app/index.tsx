@@ -12,7 +12,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { Link, router, useFocusEffect } from "expo-router";
+import { Link, Redirect, router, useFocusEffect, type Href } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { OfertatJaves } from "@/components/OfertatJaves";
 import { ShiritiPoshtem } from "@/components/ShiritiPoshtem";
@@ -20,6 +20,7 @@ import { useCart } from "@/context/CartContext";
 import { QYTETET, useLokacioni } from "@/context/LokacioniContext";
 import { useTema } from "@/context/TemaContext";
 import { useVizitori } from "@/context/VizitoriContext";
+import { useSesioni } from "@/lib/sesioni";
 import { DEMO_RESTAURANTS } from "@/data/demo";
 import { useGjuha } from "@/i18n/GjuhaContext";
 import { bashkoKatalogun } from "@/lib/katalogu";
@@ -29,6 +30,7 @@ import { Restaurant } from "@/types";
 export default function Home() {
   const { itemCount } = useCart();
   const { eshteVizitor, dilSiVizitor } = useVizitori();
+  const { perdoruesi } = useSesioni();
   const { qyteti, ndryshoQytetin } = useLokacioni();
   const tema = useTema();
   const { t, eshteAnglisht } = useGjuha();
@@ -95,6 +97,9 @@ export default function Home() {
     }
     router.push("/add-restaurant");
   }
+
+  if (perdoruesi?.role === "restaurant_owner") return <Redirect href={"/owner" as Href} />;
+  if (perdoruesi?.role === "admin") return <Redirect href={"/admin" as Href} />;
 
   if (loading) {
     return (
