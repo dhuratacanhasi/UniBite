@@ -8,6 +8,8 @@
     "scheme": "unibite",
     "userInterfaceStyle": "light",
     "android": {
+      "package": "com.dhuratacanhasi.unibite",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#7C3AED",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
