@@ -128,6 +128,9 @@ function Harta() {
             headerRight: () => <ButoniDil />,
           }}
         />
+        <Stack.Screen name="admin/perdoruesit" options={{ title: t("Përdoruesit") }} />
+        <Stack.Screen name="admin/restorantet" options={{ title: t("Restorantet") }} />
+        <Stack.Screen name="admin/porosite" options={{ title: t("Porositë") }} />
       </Stack.Protected>
 
       <Stack.Protected guard={anon}>
