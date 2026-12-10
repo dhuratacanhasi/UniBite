@@ -19,6 +19,7 @@ import { useTema } from "@/context/TemaContext";
 import { useVizitori } from "@/context/VizitoriContext";
 import { useGjuha } from "@/i18n/GjuhaContext";
 import { plotesoRestorantin } from "@/lib/katalogu";
+import { gjendjaBoshRestorantet } from "@/lib/gjendja";
 import { dil, useSesioni } from "@/lib/sesioni";
 import { supabase } from "@/lib/supabase";
 import { Restaurant } from "@/types";
@@ -147,6 +148,8 @@ export default function Profili() {
       </View>
     );
   }
+
+  const boshRestorantet = gjendjaBoshRestorantet();
 
   return (
     <ScrollView
@@ -302,16 +305,18 @@ export default function Profili() {
           <ActivityIndicator color={tema.kryesor} style={{ marginVertical: 24 }} />
         ) : restorantet.length === 0 ? (
           <View style={[styles.bosh, { backgroundColor: tema.kart, borderColor: tema.kufi }]}>
-            <Text style={styles.boshFigura}>🍽️</Text>
-            <Text style={[styles.boshTitulli, { color: tema.tekst }]}>{t("Nuk keni restorante")}</Text>
+            <Text style={styles.boshFigura}>{boshRestorantet.figura}</Text>
+            <Text style={[styles.boshTitulli, { color: tema.tekst }]}>
+              {t(boshRestorantet.titulli)}
+            </Text>
             <Text style={[styles.boshTeksti, { color: tema.tekstDytësor }]}>
-              {t("Shtoni restorantin tuaj të parë dhe do të shfaqet këtu.")}
+              {t(boshRestorantet.mesazhi)}
             </Text>
             <TouchableOpacity
               style={[styles.butoni, styles.butoniVogel, { backgroundColor: tema.kryesor }]}
               onPress={() => router.push("/add-restaurant")}
             >
-              <Text style={styles.butoniTeksti}>{t("Shto restorant")}</Text>
+              <Text style={styles.butoniTeksti}>{t(boshRestorantet.veprimi)}</Text>
             </TouchableOpacity>
           </View>
         ) : (

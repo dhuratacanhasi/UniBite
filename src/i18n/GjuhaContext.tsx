@@ -186,6 +186,15 @@ const ANGLISHT: Record<string, string> = {
   "Ky qytet ruhet me llogarinë tuaj dhe nuk ndryshon kur zgjidhni një qytet tjetër për porosi.":
     "This city is saved with your account and does not change when you choose another city for an order.",
   "Zgjidh qytetin e llogarisë: {qyteti}": "Choose account city: {qyteti}",
+  "Nuk jemi të lidhur": "We're not connected",
+  "Kontrollo lidhjen e telefonit dhe provo përsëri.":
+    "Check your phone's connection and try again.",
+  "Po zgjat më shumë se zakonisht": "This is taking longer than usual",
+  "Prit pak dhe provo përsëri.": "Wait a moment and try again.",
+  "Nuk mund ta kryejmë tani": "We can't do that right now",
+  "Provo më vonë ose kthehu në fillim.": "Try again later or go back to the start.",
+  "Diçka nuk shkoi si duhet": "Something went wrong",
+  "Provo përsëri pas pak.": "Try again in a moment.",
   "Besnikëria UniBite": "UniBite Loyalty",
   "porosi të përfunduara": "completed orders",
   "{n} kuponë aktivë −10%": "{n} active −10% coupons",

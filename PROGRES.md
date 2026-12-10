@@ -31,6 +31,12 @@ UniBite është një aplikacion mobil për porositje ushqimi, i ndërtuar me Exp
 - Profil me progresin e besnikërisë, restorantet e mia dhe lokacionin e llogarisë.
 - Dizajn i unifikuar vjollcë me ikona të personalizuara.
 
+## Prova — gjendjet
+
+- **Llogari pa rreshta:** një llogari e re (pa restorante të vetat) hap **Profili → Restorantet e mia** dhe shfaqet gjendja bosh me ikonën 🏪, mesazhin "Nuk keni restorante" dhe veprimin e radhës **«Shto restorant»**.
+- **Lista bosh në home:** kur qyteti i zgjedhur s'ka restorante, shfaqet "Nuk ka restorante në {qyteti}" me veprimin **«Ndrysho qytetin»**.
+- **Gabimet:** pa lidhje → "Nuk jemi të lidhur"; pritje mbi 10 sekonda → "Po zgjat më shumë se zakonisht"; refuzim → "Nuk mund ta kryejmë tani". Të gjitha me butonin «Provo përsëri» dhe pa terma teknikë.
+
 ## Hapat e ardhshëm
 
 - Ruajtja e porosive në Supabase (`orders` / `order_items`) në vend të ruajtjes lokale.

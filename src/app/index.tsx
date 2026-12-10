@@ -24,6 +24,13 @@ import { useSesioni } from "@/lib/sesioni";
 import { DEMO_RESTAURANTS } from "@/data/demo";
 import { useGjuha } from "@/i18n/GjuhaContext";
 import { bashkoKatalogun } from "@/lib/katalogu";
+import {
+  AFATI_I_PRITJES_MS,
+  gjendjaBosh,
+  gjendjaNgaGabimi,
+  gjendjaVonese,
+  type Gjendja,
+} from "@/lib/gjendja";
 import { supabase } from "@/lib/supabase";
 import { Restaurant } from "@/types";
 
@@ -37,7 +44,7 @@ export default function Home() {
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [gjendja, setGjendja] = useState<Gjendja | null>(null);
   const [zgjedhesiHapur, setZgjedhesiHapur] = useState(false);
 
   async function fetchRestaurants(isRefreshing = false) {
@@ -47,7 +54,7 @@ export default function Home() {
       } else {
         setLoading(true);
       }
-      setError(null);
+      setGjendja(null);
 
       // Vizitori shfleton demo-n lokale; Supabase kërkon llogari (RLS).
       if (eshteVizitor) {
@@ -55,20 +62,32 @@ export default function Home() {
         return;
       }
 
-      const { data, error } = await supabase
-        .from("restaurants")
-        .select("*")
-        .eq("is_active", true)
-        .order("name", { ascending: true });
+      // Nëse përgjigjja vonohet më shumë se 10 sekonda, ndalim pritjen dhe
+      // i shfaqim përdoruesit një mesazh njerëzor me mundësi përsëritjeje.
+      const kontrolluesi = new AbortController();
+      const afati = setTimeout(() => kontrolluesi.abort(), AFATI_I_PRITJES_MS);
 
-      if (error) {
-        setError(error.message);
-        return;
+      try {
+        const { data, error } = await supabase
+          .from("restaurants")
+          .select("*")
+          .eq("is_active", true)
+          .order("name", { ascending: true })
+          .abortSignal(kontrolluesi.signal);
+
+        if (error) {
+          setGjendja(gjendjaNgaGabimi(error.message));
+          return;
+        }
+
+        setRestaurants(bashkoKatalogun(data || []));
+      } catch (err) {
+        setGjendja(
+          kontrolluesi.signal.aborted ? gjendjaVonese() : gjendjaNgaGabimi((err as Error).message)
+        );
+      } finally {
+        clearTimeout(afati);
       }
-
-      setRestaurants(bashkoKatalogun(data || []));
-    } catch (err: any) {
-      setError(err.message);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -110,17 +129,23 @@ export default function Home() {
     );
   }
 
-  if (error) {
+  if (gjendja) {
     return (
       <View style={[styles.centerContainer, { backgroundColor: tema.sfond }]}>
-        <Text style={styles.errorTitle}>{t("Gabim")}</Text>
-        <Text style={[styles.errorText, { color: tema.tekstDytësor }]}>{error}</Text>
-        <TouchableOpacity style={[styles.retryButton, { backgroundColor: tema.kryesor }]} onPress={() => fetchRestaurants()}>
-          <Text style={styles.retryButtonText}>{t("Provo përsëri")}</Text>
+        <Text style={styles.gjendjaFigura}>{gjendja.figura}</Text>
+        <Text style={[styles.errorTitle, { color: tema.tekst }]}>{t(gjendja.titulli)}</Text>
+        <Text style={[styles.errorText, { color: tema.tekstDytësor }]}>{t(gjendja.mesazhi)}</Text>
+        <TouchableOpacity
+          style={[styles.retryButton, { backgroundColor: tema.kryesor }]}
+          onPress={() => fetchRestaurants()}
+        >
+          <Text style={styles.retryButtonText}>{t(gjendja.veprimi)}</Text>
         </TouchableOpacity>
       </View>
     );
   }
+
+  const bosh = gjendjaBosh();
 
   return (
     <View style={[styles.container, { backgroundColor: tema.sfond }]}>
@@ -190,18 +215,18 @@ export default function Home() {
         }
         ListEmptyComponent={
           <View style={styles.emptyBox}>
-            <Text style={styles.emptyIcon}>🍽️</Text>
+            <Text style={styles.emptyIcon}>{bosh.figura}</Text>
             <Text style={[styles.emptyTitle, { color: tema.tekst }]}>
-              {t("Nuk ka restorante në {qyteti}", { qyteti })}
+              {t(bosh.titulli, { qyteti })}
             </Text>
             <Text style={[styles.emptyText, { color: tema.tekstDytësor }]}>
-              {t("Provo një qytet tjetër ose shiko të gjitha restorantet.")}
+              {t(bosh.mesazhi)}
             </Text>
             <Pressable
               style={[styles.emptyButton, { backgroundColor: tema.kryesor }]}
               onPress={() => setZgjedhesiHapur(true)}
             >
-              <Text style={styles.emptyButtonText}>{t("Ndrysho qytetin")}</Text>
+              <Text style={styles.emptyButtonText}>{t(bosh.veprimi)}</Text>
             </Pressable>
           </View>
         }
@@ -598,6 +623,10 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     color: "#d32f2f",
     marginBottom: 8,
+  },
+  gjendjaFigura: {
+    fontSize: 46,
+    marginBottom: 10,
   },
   errorText: {
     fontSize: 14,
