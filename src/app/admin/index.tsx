@@ -1,11 +1,11 @@
 ﻿import { Href, router } from "expo-router";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Image, ImageSourcePropType, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 import { useGjuha } from "@/i18n/GjuhaContext";
 import { useSesioni } from "@/lib/sesioni";
 
 type Opsioni = {
-  ikona: string;
+  ikona: ImageSourcePropType;
   titulli: string;
   pershkrimi: string;
   rruga: Href;
@@ -17,19 +17,19 @@ export default function AdminDashboard() {
 
   const opsionet: Opsioni[] = [
     {
-      ikona: "👥",
+      ikona: require("../../../assets/images/admin-group.png"),
       titulli: t("Përdoruesit"),
       pershkrimi: t("Shiko llogaritë dhe rolet e përdoruesve."),
       rruga: "/admin/perdoruesit" as Href,
     },
     {
-      ikona: "🍽️",
+      ikona: require("../../../assets/images/admin-restaurant.png"),
       titulli: t("Restorantet"),
       pershkrimi: t("Shiko restorantet e regjistruara në platformë."),
       rruga: "/admin/restorantet" as Href,
     },
     {
-      ikona: "📦",
+      ikona: require("../../../assets/images/admin-orders.png"),
       titulli: t("Porositë"),
       pershkrimi: t("Shiko porositë e bëra në platformë."),
       rruga: "/admin/porosite" as Href,
@@ -59,7 +59,7 @@ export default function AdminDashboard() {
             onPress={() => router.push(o.rruga)}
           >
             <View style={styles.opsionIkona}>
-              <Text style={styles.opsionIkonaTekst}>{o.ikona}</Text>
+              <Image source={o.ikona} style={styles.opsionIkonaFoto} resizeMode="contain" />
             </View>
             <View style={styles.opsionTrupi}>
               <Text style={styles.opsionTitulli}>{o.titulli}</Text>
@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  opsionIkonaTekst: { fontSize: 22 },
+  opsionIkonaFoto: { width: 24, height: 24, tintColor: "#7C3AED" },
   opsionTrupi: { flex: 1, gap: 3 },
   opsionTitulli: { fontSize: 16, fontWeight: "700", color: "#2E1065" },
   opsionPershkrimi: { fontSize: 13, color: "#6B7280", lineHeight: 18 },
