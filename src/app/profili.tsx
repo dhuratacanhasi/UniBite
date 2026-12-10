@@ -546,6 +546,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 12,
   },
+  porositeButoni: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#EDE9FE",
+  },
   fshiButoni: {
     width: 40,
     height: 40,

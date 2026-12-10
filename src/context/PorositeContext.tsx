@@ -1,10 +1,10 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import "expo-sqlite/localStorage/install";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 
 import { useSesioni } from "@/lib/sesioni";
+import { supabase } from "@/lib/supabase";
 
-// Historiku i porosive dhe ndjekja e statusit. Ruhet lokalisht në telefon,
-// i ndarë për çdo llogari, sepse app-i nuk ka tabelë porosish në Supabase.
+// Porositë ruhen në Supabase (tabelat orders / order_items).
+// Statusi ndryshohet nga pronari i restorantit, jo me kohëmatës.
 export type StatusiPorosise = "konfirmuar" | "pergatitje" | "rruges" | "derguar";
 
 export type ArtikullPorosie = {
@@ -18,6 +18,7 @@ export type Porosi = {
   kodi: string;
   restorantId: string;
   restoranti: string;
+  statusi: StatusiPorosise;
   artikuj: ArtikullPorosie[];
   totali: number;
   zbritja: number;
@@ -42,64 +43,63 @@ export const HAPAT: {
   { id: "derguar", etiketa: "Dorëzuar", ikona: "📦", minuta: 6 },
 ];
 
-const CELESI = "unibite_porosite_histori";
-
-export function statusiPorosise(porosi: Porosi, tani = Date.now()): StatusiPorosise {
-  const minuta = (tani - new Date(porosi.krijuar).getTime()) / 60000;
-  let statusi: StatusiPorosise = "konfirmuar";
-  for (const hap of HAPAT) {
-    if (minuta >= hap.minuta) statusi = hap.id;
-  }
-  return statusi;
-}
-
 export function indeksiStatusit(statusi: StatusiPorosise): number {
   const indeksi = HAPAT.findIndex((h) => h.id === statusi);
   return indeksi < 0 ? 0 : indeksi;
 }
 
-function celesi(perdoruesId: string): string {
-  return `${CELESI}:${perdoruesId}`;
-}
+type OrderRow = {
+  id: string;
+  kodi: string;
+  restaurant_id: string | null;
+  restaurant_name: string | null;
+  status: StatusiPorosise | null;
+  total: number | null;
+  zbritja: number | null;
+  totali_fundit: number | null;
+  qyteti: string | null;
+  adresa: string | null;
+  telefoni: string | null;
+  pagesa: string | null;
+  shenime: string | null;
+  created_at: string | null;
+};
 
-// Historiku i vjetër ishte i përbashkët për gjithë telefonin; kalon te llogaria
-// e parë që hyn, pastaj çelësi i vjetër fshihet.
-function migroTeLlogaria(perdoruesId: string) {
-  try {
-    const iRi = celesi(perdoruesId);
-    if (localStorage.getItem(iRi) !== null) return;
-    const iVjeter = localStorage.getItem(CELESI);
-    if (iVjeter !== null) {
-      localStorage.setItem(iRi, iVjeter);
-      localStorage.removeItem(CELESI);
-    }
-  } catch {
-    // ignore
-  }
-}
+type OrderItemRow = {
+  order_id: string;
+  emri: string | null;
+  sasia: number | null;
+  cmimi: number | null;
+};
 
-function lexoPorosite(perdoruesId: string): Porosi[] {
-  try {
-    const vlera = JSON.parse(localStorage.getItem(celesi(perdoruesId)) ?? "[]");
-    return Array.isArray(vlera) ? (vlera as Porosi[]) : [];
-  } catch {
-    return [];
-  }
-}
-
-function ruajPorosite(perdoruesId: string, porosite: Porosi[]) {
-  try {
-    localStorage.setItem(celesi(perdoruesId), JSON.stringify(porosite));
-  } catch {
-    // Ruajtja lokale mund të dështojë në web; app-i vazhdon në kujtesë.
-  }
+function hartaPorosise(rreshti: OrderRow, artikujt: ArtikullPorosie[]): Porosi {
+  return {
+    id: rreshti.id,
+    kodi: rreshti.kodi,
+    restorantId: rreshti.restaurant_id ?? "",
+    restoranti: rreshti.restaurant_name ?? "",
+    statusi: (rreshti.status as StatusiPorosise) ?? "konfirmuar",
+    artikuj: artikujt,
+    totali: Number(rreshti.total ?? 0),
+    zbritja: Number(rreshti.zbritja ?? 0),
+    totaliFundit: Number(rreshti.totali_fundit ?? 0),
+    qyteti: rreshti.qyteti ?? "",
+    adresa: rreshti.adresa ?? "",
+    telefoni: rreshti.telefoni ?? "",
+    pagesa: rreshti.pagesa ?? "",
+    shenime: rreshti.shenime ?? "",
+    krijuar: rreshti.created_at ?? new Date().toISOString(),
+  };
 }
 
 type PorositeContextType = {
   porosite: Porosi[];
   porosiaAktive: Porosi | null;
-  shtoPorosi: (porosi: Omit<Porosi, "id" | "kodi" | "krijuar">) => Porosi | null;
-  pastroHistorikun: () => void;
+  dukeLexuar: boolean;
+  rifresko: () => Promise<void>;
+  shtoPorosi: (porosi: Omit<Porosi, "id" | "kodi" | "krijuar" | "statusi">) => Promise<Porosi | null>;
+  ndryshoStatusin: (porosiId: string, statusi: StatusiPorosise) => Promise<string | null>;
+  lexoPorositeRestorantit: (restaurantId: string) => Promise<Porosi[]>;
 };
 
 const PorositeContext = createContext<PorositeContextType | undefined>(undefined);
@@ -108,44 +108,147 @@ export function PorositeProvider({ children }: { children: ReactNode }) {
   const { perdoruesi } = useSesioni();
   const perdoruesId = perdoruesi?.id ?? null;
   const [porosite, setPorosite] = useState<Porosi[]>([]);
+  const [dukeLexuar, setDukeLexuar] = useState(false);
 
-  useEffect(() => {
-    // Vizitori nuk ka historik porosish.
+  const rifresko = useCallback(async () => {
     if (!perdoruesId) {
       setPorosite([]);
       return;
     }
-    migroTeLlogaria(perdoruesId);
-    setPorosite(lexoPorosite(perdoruesId));
+
+    setDukeLexuar(true);
+    try {
+      const { data: rreshtat, error } = await supabase
+        .from("orders")
+        .select("*")
+        .eq("user_id", perdoruesId)
+        .order("created_at", { ascending: false });
+
+      if (error || !rreshtat) {
+        setPorosite([]);
+        return;
+      }
+
+      const idte = rreshtat.map((r) => r.id);
+      let artikujtSipasPorosise = new Map<string, ArtikullPorosie[]>();
+      if (idte.length > 0) {
+        const { data: artikujt } = await supabase
+          .from("order_items")
+          .select("order_id, emri, sasia, cmimi")
+          .in("order_id", idte);
+
+        for (const r of (artikujt ?? []) as OrderItemRow[]) {
+          const lista = artikujtSipasPorosise.get(r.order_id) ?? [];
+          lista.push({
+            emri: r.emri ?? "",
+            sasia: Number(r.sasia ?? 1),
+            cmimi: Number(r.cmimi ?? 0),
+          });
+          artikujtSipasPorosise.set(r.order_id, lista);
+        }
+      }
+
+      setPorosite(
+        (rreshtat as OrderRow[]).map((r) => hartaPorosise(r, artikujtSipasPorosise.get(r.id) ?? []))
+      );
+    } finally {
+      setDukeLexuar(false);
+    }
   }, [perdoruesId]);
 
-  function shtoPorosi(porosi: Omit<Porosi, "id" | "kodi" | "krijuar">): Porosi | null {
+  useEffect(() => {
+    void rifresko();
+  }, [rifresko]);
+
+  async function shtoPorosi(
+    porosi: Omit<Porosi, "id" | "kodi" | "krijuar" | "statusi">
+  ): Promise<Porosi | null> {
     if (!perdoruesId) return null;
 
-    const eRe: Porosi = {
-      ...porosi,
-      id: `porosi-${Date.now()}`,
-      kodi: `UB-${Math.floor(1000 + Math.random() * 9000)}`,
-      krijuar: new Date().toISOString(),
-    };
-    const lista = [eRe, ...porosite];
-    setPorosite(lista);
-    ruajPorosite(perdoruesId, lista);
+    const kodi = `UB-${Math.floor(1000 + Math.random() * 9000)}`;
+
+    const { data: rreshti, error } = await supabase
+      .from("orders")
+      .insert({
+        kodi,
+        user_id: perdoruesId,
+        restaurant_id: porosi.restorantId || null,
+        restaurant_name: porosi.restoranti,
+        status: "konfirmuar",
+        total: porosi.totali,
+        zbritja: porosi.zbritja,
+        totali_fundit: porosi.totaliFundit,
+        qyteti: porosi.qyteti,
+        adresa: porosi.adresa,
+        telefoni: porosi.telefoni,
+        pagesa: porosi.pagesa,
+        shenime: porosi.shenime,
+      })
+      .select("*")
+      .single();
+
+    if (error || !rreshti) {
+      throw new Error(error?.message ?? "Porosia nuk u ruajt.");
+    }
+
+    if (porosi.artikuj.length > 0) {
+      const { error: gabimArtikujsh } = await supabase.from("order_items").insert(
+        porosi.artikuj.map((a) => ({
+          order_id: rreshti.id,
+          emri: a.emri,
+          sasia: a.sasia,
+          cmimi: a.cmimi,
+        }))
+      );
+      if (gabimArtikujsh) {
+        throw new Error(gabimArtikujsh.message);
+      }
+    }
+
+    const eRe = hartaPorosise(rreshti as OrderRow, porosi.artikuj);
+    setPorosite((lista) => [eRe, ...lista]);
     return eRe;
   }
 
-  function pastroHistorikun() {
-    if (!perdoruesId) return;
-    setPorosite([]);
-    ruajPorosite(perdoruesId, []);
+  async function ndryshoStatusin(porosiId: string, statusi: StatusiPorosise): Promise<string | null> {
+    const { error } = await supabase.from("orders").update({ status: statusi }).eq("id", porosiId);
+    if (error) return error.message;
+
+    setPorosite((lista) => lista.map((p) => (p.id === porosiId ? { ...p, statusi } : p)));
+    return null;
   }
 
-  const porosiaAktive =
-    porosite.find((p) => statusiPorosise(p) !== "derguar") ?? null;
+  async function lexoPorositeRestorantit(restaurantId: string): Promise<Porosi[]> {
+    const { data: rreshtat, error } = await supabase
+      .from("orders")
+      .select("*")
+      .eq("restaurant_id", restaurantId)
+      .order("created_at", { ascending: false });
+
+    if (error || !rreshtat) return [];
+
+    const idte = rreshtat.map((r) => r.id);
+    let artikujtSipasPorosise = new Map<string, ArtikullPorosie[]>();
+    if (idte.length > 0) {
+      const { data: artikujt } = await supabase
+        .from("order_items")
+        .select("order_id, emri, sasia, cmimi")
+        .in("order_id", idte);
+      for (const r of (artikujt ?? []) as OrderItemRow[]) {
+        const lista = artikujtSipasPorosise.get(r.order_id) ?? [];
+        lista.push({ emri: r.emri ?? "", sasia: Number(r.sasia ?? 1), cmimi: Number(r.cmimi ?? 0) });
+        artikujtSipasPorosise.set(r.order_id, lista);
+      }
+    }
+
+    return (rreshtat as OrderRow[]).map((r) => hartaPorosise(r, artikujtSipasPorosise.get(r.id) ?? []));
+  }
+
+  const porosiaAktive = porosite.find((p) => p.statusi !== "derguar") ?? null;
 
   return (
     <PorositeContext.Provider
-      value={{ porosite, porosiaAktive, shtoPorosi, pastroHistorikun }}
+      value={{ porosite, porosiaAktive, dukeLexuar, rifresko, shtoPorosi, ndryshoStatusin, lexoPorositeRestorantit }}
     >
       {children}
     </PorositeContext.Provider>

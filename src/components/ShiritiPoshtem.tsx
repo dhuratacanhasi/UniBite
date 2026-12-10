@@ -2,7 +2,7 @@ import { Href, router, usePathname } from "expo-router";
 import { Image, Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 import { useBesnikeria } from "@/context/BesnikeriaContext";
-import { statusiPorosise, usePorosite } from "@/context/PorositeContext";
+import { usePorosite } from "@/context/PorositeContext";
 import { useTema } from "@/context/TemaContext";
 import { useGjuha } from "@/i18n/GjuhaContext";
 
@@ -21,7 +21,7 @@ export function ShiritiPoshtem() {
   const { porosite } = usePorosite();
 
   const kuponatAktiv = kuponat.filter((k) => !k.perdorur).length;
-  const porositeAktive = porosite.filter((p) => statusiPorosise(p) !== "derguar").length;
+  const porositeAktive = porosite.filter((p) => p.statusi !== "derguar").length;
 
   return (
     <View

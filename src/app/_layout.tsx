@@ -105,8 +105,9 @@ function Harta() {
         <Stack.Screen name="restaurant/[id]" options={{ title: t("Menuja") }} />
         <Stack.Screen name="cart" options={{ title: t("Shporta") }} />
         <Stack.Screen name="checkout" options={{ title: t("Porosia") }} />
-        <Stack.Screen name="shperblimet" options={{ title: t("Shpërblimet") }} />
+                <Stack.Screen name="shperblimet" options={{ title: t("Shpërblimet") }} />
         <Stack.Screen name="porosite" options={{ title: t("Porositë e mia") }} />
+        <Stack.Screen name="porosite-restorantit/[id]" options={{ title: t("Porositë e restorantit") }} />
       </Stack.Protected>
 
       <Stack.Protected guard={eshteOwner}>

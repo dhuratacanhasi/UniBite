@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
   Platform,
@@ -35,11 +36,52 @@ export default function Checkout() {
   const [pagesa, setPagesa] = useState<Pagesa>("cash");
   // Kuponi aplikohet automatikisht; përdoruesi mund ta heqë me një trokitje.
   const [perdorKuponin, setPerdorKuponin] = useState(true);
+  const [dukeDeruar, setDukeDeruar] = useState(false);
 
   const zbritja = perdorKuponin && kuponAktiv ? (total * kuponAktiv.zbritje) / 100 : 0;
   const totaliFundit = Math.max(0, total - zbritja);
 
+  async function perfundoPorosine() {
+    if (zbritja > 0 && kuponAktiv) perdorKupon(kuponAktiv.id);
+
+    await shtoPorosi({
+      restorantId: items[0]?.restaurantId ?? "",
+      restoranti: items[0]?.restaurantName ?? "",
+      artikuj: items.map((item) => ({
+        emri: item.name,
+        sasia: item.quantity,
+        cmimi: item.price,
+      })),
+      totali: total,
+      zbritja,
+      totaliFundit,
+      qyteti,
+      adresa: adresa.trim(),
+      telefoni: telefoni.trim(),
+      pagesa: pagesa === "cash" ? t("Cash në dorëzim") : t("Kartë në dorëzim"),
+      shenime: shenime.trim(),
+    });
+
+    const rezultati = regjistroPorosi();
+    clearCart();
+    router.replace("/porosite" as Href);
+
+    if (rezultati.fitoiKupon && rezultati.kupon) {
+      const kuponIRi = rezultati.kupon;
+      setTimeout(() => {
+        Alert.alert(
+          t("Urime! 🎉"),
+          t(
+            "Fitove një kupon {zbritje}% për porosinë e radhës.\nKodi: {kodi}\n\nDo të aplikohet automatikisht në checkout.",
+            { zbritje: kuponIRi.zbritje, kodi: kuponIRi.kodi }
+          )
+        );
+      }, 500);
+    }
+  }
+
   function porosit() {
+    if (dukeDeruar) return;
     if (!adresa.trim()) {
       Alert.alert(t("Mungon adresa"), t("Shkruani adresën / lokacionin e dorëzimit."));
       return;
@@ -71,7 +113,7 @@ export default function Checkout() {
         : "";
 
     Alert.alert(
-      t("Porosia u dërgua"),
+      t("Konfirmo porosinë"),
       t(
         "Qyteti: {qyteti}\nAdresa: {adresa}\nTelefoni: {telefoni}\nPagesa: {pagesa}\n{shenime}{kupon}\n{rreshtat}\n\nTotali: €{totali}",
         {
@@ -86,44 +128,20 @@ export default function Checkout() {
         }
       ),
       [
+        { text: t("Anulo"), style: "cancel" },
         {
-          text: "OK",
-          onPress: () => {
-            if (zbritja > 0 && kuponAktiv) perdorKupon(kuponAktiv.id);
-
-            shtoPorosi({
-              restorantId: items[0]?.restaurantId ?? "",
-              restoranti: items[0]?.restaurantName ?? "",
-              artikuj: items.map((item) => ({
-                emri: item.name,
-                sasia: item.quantity,
-                cmimi: item.price,
-              })),
-              totali: total,
-              zbritja,
-              totaliFundit,
-              qyteti,
-              adresa: adresa.trim(),
-              telefoni: telefoni.trim(),
-              pagesa: metoda,
-              shenime: shenime.trim(),
-            });
-
-            const rezultati = regjistroPorosi();
-            clearCart();
-            router.replace("/porosite" as Href);
-
-            if (rezultati.fitoiKupon && rezultati.kupon) {
-              const kuponIRi = rezultati.kupon;
-              setTimeout(() => {
-                Alert.alert(
-                  t("Urime! 🎉"),
-                  t(
-                    "Fitove një kupon {zbritje}% për porosinë e radhës.\nKodi: {kodi}\n\nDo të aplikohet automatikisht në checkout.",
-                    { zbritje: kuponIRi.zbritje, kodi: kuponIRi.kodi }
-                  )
-                );
-              }, 500);
+          text: t("Po, dërgoje"),
+          onPress: async () => {
+            setDukeDeruar(true);
+            try {
+              await perfundoPorosine();
+            } catch (err) {
+              Alert.alert(
+                t("Porosia nuk u ruajt"),
+                t("Kontrollo lidhjen dhe provo përsëri.")
+              );
+            } finally {
+              setDukeDeruar(false);
             }
           },
         },
@@ -351,8 +369,16 @@ export default function Checkout() {
           </View>
         </View>
 
-        <TouchableOpacity style={[styles.primaryButton, { backgroundColor: tema.kryesor }]} onPress={porosit}>
-          <Text style={styles.primaryButtonText}>{t("Porosit dhe konfirmo")}</Text>
+        <TouchableOpacity
+          style={[styles.primaryButton, { backgroundColor: tema.kryesor, opacity: dukeDeruar ? 0.7 : 1 }]}
+          onPress={porosit}
+          disabled={dukeDeruar}
+        >
+          {dukeDeruar ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text style={styles.primaryButtonText}>{t("Porosit dhe konfirmo")}</Text>
+          )}
         </TouchableOpacity>
       </ScrollView>
     </KeyboardAvoidingView>
