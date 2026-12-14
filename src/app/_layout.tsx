@@ -54,7 +54,8 @@ function Harta() {
   const eshteOwner = roli === "restaurant_owner";
   const eshteAdmin = roli === "admin";
   const mundTeShfletoje = eshteStudent || eshteVizitor;
-  const kaAkses = !!perdoruesi || eshteVizitor;
+  const kaLlogari = !!perdoruesi;
+  const kaAkses = kaLlogari || eshteVizitor;
   const anon = !perdoruesi && !eshteVizitor && !kaGabimProfili;
 
   return (
@@ -96,18 +97,23 @@ function Harta() {
         />
       </Stack.Protected>
 
-      <Stack.Protected guard={mundTeShfletoje}>
+      <Stack.Protected guard={kaLlogari || eshteVizitor}>
+        <Stack.Screen name="restaurant/[id]" options={{ title: t("Menuja") }} />
+      </Stack.Protected>
+
+      <Stack.Protected guard={kaLlogari}>
         <Stack.Screen name="profili" options={{ title: t("Profili im") }} />
         <Stack.Screen
           name="add-restaurant"
           options={{ title: t("Shto Restorant"), presentation: "modal" }}
         />
-        <Stack.Screen name="restaurant/[id]" options={{ title: t("Menuja") }} />
+      </Stack.Protected>
+
+      <Stack.Protected guard={mundTeShfletoje}>
         <Stack.Screen name="cart" options={{ title: t("Shporta") }} />
         <Stack.Screen name="checkout" options={{ title: t("Porosia") }} />
-                <Stack.Screen name="shperblimet" options={{ title: t("Shpërblimet") }} />
+        <Stack.Screen name="shperblimet" options={{ title: t("Shpërblimet") }} />
         <Stack.Screen name="porosite" options={{ title: t("Porositë e mia") }} />
-        <Stack.Screen name="porosite-restorantit/[id]" options={{ title: t("Porositë e restorantit") }} />
       </Stack.Protected>
 
       <Stack.Protected guard={eshteOwner}>
@@ -117,6 +123,10 @@ function Harta() {
             title: t("Paneli i Pronarit"),
             headerRight: () => <ButoniDil />,
           }}
+        />
+        <Stack.Screen
+          name="porosite-restorantit/[id]"
+          options={{ title: t("Porositë e restorantit") }}
         />
       </Stack.Protected>
 
