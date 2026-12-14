@@ -9,7 +9,7 @@ export function ButoniTema() {
   const neDark = modaliteti === "dark";
 
   return (
-    <View style={[styles.kapsula, neDark && styles.kapsulaDark]} accessibilityRole="toolbar">
+    <View style={styles.kapsula} accessibilityRole="toolbar">
       <Pressable
         onPress={() => caktoModalitetin("light")}
         accessibilityRole="button"
@@ -42,11 +42,10 @@ const styles = StyleSheet.create({
     height: 38,
     padding: 4,
     borderRadius: 22,
-    backgroundColor: "#17212B",
+    backgroundColor: "rgba(255,255,255,0.18)",
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.55)",
+    borderColor: "rgba(255,255,255,0.65)",
   },
-  kapsulaDark: { backgroundColor: "#111A23" },
   opsioni: {
     flex: 1,
     height: 30,
@@ -57,6 +56,6 @@ const styles = StyleSheet.create({
   opsioniAktivLight: { backgroundColor: "#FFFFFF" },
   opsioniAktivDark: { backgroundColor: "#FFFFFF" },
   dielli: { color: "#F5B700", fontSize: 22, lineHeight: 25 },
-  hena: { color: "#CBD5E1", fontSize: 21, lineHeight: 25 },
-  ikonaAktive: { color: "#17212B" },
+  hena: { color: "#F5F3FF", fontSize: 21, lineHeight: 25 },
+  ikonaAktive: { color: "#5B21B6" },
 });
