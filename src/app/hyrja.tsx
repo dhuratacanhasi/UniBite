@@ -13,6 +13,7 @@ import { LinearGradient } from "expo-linear-gradient";
 
 import { ButoniGjuhes } from "@/components/ButoniGjuhes";
 import { ButoniTema } from "@/components/ButoniTema";
+import { useTema, useModaliteti } from "@/context/TemaContext";
 import { useVizitori } from "@/context/VizitoriContext";
 import { useGjuha } from "@/i18n/GjuhaContext";
 import { hyr, krijoLlogari } from "@/lib/sesioni";
@@ -27,6 +28,8 @@ const DOMENET_STUDENTEVE: Record<University, string> = {
 export default function Hyrja() {
   const { hyjSiVizitor } = useVizitori();
   const { t } = useGjuha();
+  const tema = useTema();
+  const { modaliteti } = useModaliteti();
   const [email, setEmail] = useState("");
   const [fjalekalimi, setFjalekalimi] = useState("");
   const [universiteti, setUniversiteti] = useState<University | null>(null);
@@ -78,7 +81,11 @@ export default function Hyrja() {
 
   return (
     <LinearGradient
-      colors={["#4C1D95", "#7C3AED", "#A78BFA"]}
+      colors={
+        modaliteti === "dark"
+          ? ["#15121D", "#211C2B", "#35245A"]
+          : ["#4C1D95", "#7C3AED", "#A78BFA"]
+      }
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={styles.ekrani}
@@ -105,36 +112,72 @@ export default function Hyrja() {
             <Text style={styles.nentitulli}>{t("Ushqimi i kampusit, një porosi larg.")}</Text>
           </View>
 
-          <View style={styles.karta}>
-            <Text style={styles.kartaTitulli}>{t("Mirë se vini")}</Text>
-            <Text style={styles.kartaNentitulli}>{t("Hyni ose krijoni llogarinë tuaj.")}</Text>
+          <View style={[styles.karta, { backgroundColor: tema.kart, shadowColor: tema.tekst }]}>
+            <Text style={[styles.kartaTitulli, { color: tema.tekst }]}>{t("Mirë se vini")}</Text>
+            <Text style={[styles.kartaNentitulli, { color: tema.tekstDytësor }]}>
+              {t("Hyni ose krijoni llogarinë tuaj.")}
+            </Text>
 
-            <Text style={styles.label}>{t("Universiteti *")}</Text>
+            <Text style={[styles.label, { color: tema.tekst }]}>{t("Universiteti *")}</Text>
             <View style={styles.universitetet}>
               <Pressable
-                style={[styles.uniOpsion, universiteti === "umib" && styles.uniOpsionAktiv]}
+                style={[
+                  styles.uniOpsion,
+                  { borderColor: tema.kufi, backgroundColor: tema.sfond },
+                  universiteti === "umib" && {
+                    borderColor: tema.kryesor,
+                    backgroundColor: tema.kryesorSfond,
+                  },
+                ]}
                 onPress={() => setUniversiteti("umib")}
                 accessibilityRole="button"
               >
-                <Text style={[styles.uniEmri, universiteti === "umib" && styles.uniEmriAktiv]}>
+                <Text
+                  style={[
+                    styles.uniEmri,
+                    { color: tema.tekst },
+                    universiteti === "umib" && { color: tema.kryesor },
+                  ]}
+                >
                   {t('Universiteti "Isa Boletini" – Mitrovicë')}
                 </Text>
-                <Text style={[styles.uniDomeni, universiteti === "umib" && styles.uniEmriAktiv]}>
+                <Text
+                  style={[
+                    styles.uniDomeni,
+                    { color: tema.tekstDytësor },
+                    universiteti === "umib" && { color: tema.kryesor },
+                  ]}
+                >
                   @umib.net
                 </Text>
               </Pressable>
               <Pressable
-                style={[styles.uniOpsion, universiteti === "ibcmitrovica" && styles.uniOpsionAktiv]}
+                style={[
+                  styles.uniOpsion,
+                  { borderColor: tema.kufi, backgroundColor: tema.sfond },
+                  universiteti === "ibcmitrovica" && {
+                    borderColor: tema.kryesor,
+                    backgroundColor: tema.kryesorSfond,
+                  },
+                ]}
                 onPress={() => setUniversiteti("ibcmitrovica")}
                 accessibilityRole="button"
               >
                 <Text
-                  style={[styles.uniEmri, universiteti === "ibcmitrovica" && styles.uniEmriAktiv]}
+                  style={[
+                    styles.uniEmri,
+                    { color: tema.tekst },
+                    universiteti === "ibcmitrovica" && { color: tema.kryesor },
+                  ]}
                 >
                   {t("IBCM – Mitrovicë")}
                 </Text>
                 <Text
-                  style={[styles.uniDomeni, universiteti === "ibcmitrovica" && styles.uniEmriAktiv]}
+                  style={[
+                    styles.uniDomeni,
+                    { color: tema.tekstDytësor },
+                    universiteti === "ibcmitrovica" && { color: tema.kryesor },
+                  ]}
                 >
                   @ibcmitrovica.eu
                 </Text>
@@ -142,9 +185,12 @@ export default function Hyrja() {
             </View>
 
             <TextInput
-              style={styles.fusha}
+              style={[
+                styles.fusha,
+                { borderColor: tema.kufi, backgroundColor: tema.sfond, color: tema.tekst },
+              ]}
               placeholder={t("Email-i")}
-              placeholderTextColor="#8B7AB8"
+              placeholderTextColor={tema.tekstDytësor}
               value={email}
               onChangeText={setEmail}
               autoCapitalize="none"
@@ -152,9 +198,12 @@ export default function Hyrja() {
               keyboardType="email-address"
             />
             <TextInput
-              style={styles.fusha}
+              style={[
+                styles.fusha,
+                { borderColor: tema.kufi, backgroundColor: tema.sfond, color: tema.tekst },
+              ]}
               placeholder={t("Fjalëkalimi")}
-              placeholderTextColor="#8B7AB8"
+              placeholderTextColor={tema.tekstDytësor}
               value={fjalekalimi}
               onChangeText={setFjalekalimi}
               secureTextEntry
@@ -162,42 +211,50 @@ export default function Hyrja() {
             />
 
             {mesazhi ? (
-              <Text style={mesazhi.gabim ? styles.gabimi : styles.info}>{mesazhi.tekst}</Text>
+              <Text
+                style={
+                  mesazhi.gabim ? styles.gabimi : [styles.info, { color: tema.tekstDytësor }]
+                }
+              >
+                {mesazhi.tekst}
+              </Text>
             ) : null}
 
             <Pressable
-              style={[styles.butoni, duke && styles.duke]}
+              style={[styles.butoni, { backgroundColor: tema.kryesor }, duke && styles.duke]}
               onPress={() => vepro("hyr")}
               disabled={duke}
               accessibilityRole="button"
             >
-              <Text style={styles.butoniTekst}>{duke ? t("Prisni…") : t("Hyr")}</Text>
+              <Text style={[styles.butoniTekst, modaliteti === "dark" && { color: "#2E1065" }]}>
+                {duke ? t("Prisni…") : t("Hyr")}
+              </Text>
             </Pressable>
 
             <Pressable
-              style={[styles.dytesor, duke && styles.duke]}
+              style={[styles.dytesor, { borderColor: tema.kryesor }, duke && styles.duke]}
               onPress={() => vepro("krijo")}
               disabled={duke}
               accessibilityRole="button"
             >
-              <Text style={styles.dytesorTekst}>{t("Krijo llogari")}</Text>
+              <Text style={[styles.dytesorTekst, { color: tema.kryesor }]}>{t("Krijo llogari")}</Text>
             </Pressable>
 
             <View style={styles.ndaresi}>
               <View style={styles.vija} />
-              <Text style={styles.ose}>{t("ose")}</Text>
+              <Text style={[styles.ose, { color: tema.tekstDytësor }]}>{t("ose")}</Text>
               <View style={styles.vija} />
             </View>
 
             <Pressable
-              style={[styles.vizitor, duke && styles.duke]}
+              style={[styles.vizitor, { backgroundColor: tema.kryesorSfond }, duke && styles.duke]}
               onPress={hyjSiVizitor}
               disabled={duke}
               accessibilityRole="button"
             >
-              <Text style={styles.vizitorTekst}>{t("Vazhdo si vizitor")}</Text>
+              <Text style={[styles.vizitorTekst, { color: tema.kryesor }]}>{t("Vazhdo si vizitor")}</Text>
             </Pressable>
-            <Text style={styles.vizitorShpjegim}>
+            <Text style={[styles.vizitorShpjegim, { color: tema.tekstDytësor }]}>
               {t("Shfletoni restorantet pa llogari. Për të porositur, do t'ju kërkohet të hyni.")}
             </Text>
           </View>
@@ -258,10 +315,8 @@ const styles = StyleSheet.create({
     padding: 12,
     backgroundColor: "#F6F4FF",
   },
-  uniOpsionAktiv: { borderColor: "#7C3AED", backgroundColor: "#EDE9FE" },
   uniEmri: { fontSize: 14, fontWeight: "700", color: "#4C1D95" },
   uniDomeni: { fontSize: 12, color: "#6D28D9", marginTop: 2 },
-  uniEmriAktiv: { color: "#5B21B6" },
   fusha: {
     padding: 14,
     fontSize: 16,
