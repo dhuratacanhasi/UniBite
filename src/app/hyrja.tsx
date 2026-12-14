@@ -10,19 +10,14 @@ import {
   View,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
+import { router } from "expo-router";
 
 import { ButoniGjuhes } from "@/components/ButoniGjuhes";
 import { ButoniTema } from "@/components/ButoniTema";
 import { useTema, useModaliteti } from "@/context/TemaContext";
 import { useVizitori } from "@/context/VizitoriContext";
 import { useGjuha } from "@/i18n/GjuhaContext";
-import { hyr, krijoLlogari } from "@/lib/sesioni";
-import type { University } from "@/types";
-
-const DOMENET_STUDENTEVE: Record<University, string> = {
-  umib: "@umib.net",
-  ibcmitrovica: "@ibcmitrovica.eu",
-};
+import { hyr } from "@/lib/sesioni";
 
 // Ekrani i hyrjes. Pas hyrjes nuk ka router.push: roja në _layout.tsx e çon vetë te lista.
 export default function Hyrja() {
@@ -32,45 +27,18 @@ export default function Hyrja() {
   const { modalitetiAktiv } = useModaliteti();
   const [email, setEmail] = useState("");
   const [fjalekalimi, setFjalekalimi] = useState("");
-  const [universiteti, setUniversiteti] = useState<University | null>(null);
   const [mesazhi, setMesazhi] = useState<{ tekst: string; gabim: boolean } | null>(null);
   const [duke, setDuke] = useState(false);
 
-  function validoRegjistrimin(): string | null {
-    if (!universiteti) return t("Zgjidh universitetin.");
-    const emailPastër = email.trim().toLowerCase();
-    const domeniPritur = DOMENET_STUDENTEVE[universiteti];
-    if (!emailPastër.endsWith(domeniPritur)) {
-      return universiteti === "umib"
-        ? t('Për Universitetin "Isa Boletini" përdor email @umib.net.')
-        : t("Për IBCM përdor email @ibcmitrovica.eu.");
-    }
-    return null;
-  }
-
   // #region veprimi
-  async function vepro(cili: "hyr" | "krijo") {
+  async function vepro() {
     if (!email.trim() || !fjalekalimi)
       return setMesazhi({ tekst: t("Shkruani email-in dhe fjalëkalimin."), gabim: true });
-
-    if (cili === "krijo") {
-      const gabimRegjistrimi = validoRegjistrimin();
-      if (gabimRegjistrimi) return setMesazhi({ tekst: gabimRegjistrimi, gabim: true });
-    }
 
     setDuke(true);
     setMesazhi(null);
     try {
-      if (cili === "hyr") {
-        await hyr(email.trim(), fjalekalimi);
-      } else if (
-        (await krijoLlogari(email.trim(), fjalekalimi, universiteti as University)) === "konfirmo"
-      ) {
-        setMesazhi({
-          tekst: t("Llogaria u krijua. Hapni email-in, konfirmojeni, pastaj hyni."),
-          gabim: false,
-        });
-      }
+      await hyr(email.trim(), fjalekalimi);
     } catch (e) {
       setMesazhi({ tekst: (e as Error).message, gabim: true });
     } finally {
@@ -115,74 +83,8 @@ export default function Hyrja() {
           <View style={[styles.karta, { backgroundColor: tema.kart, shadowColor: tema.tekst }]}>
             <Text style={[styles.kartaTitulli, { color: tema.tekst }]}>{t("Mirë se vini")}</Text>
             <Text style={[styles.kartaNentitulli, { color: tema.tekstDytësor }]}>
-              {t("Hyni ose krijoni llogarinë tuaj.")}
+              {t("Hyni me email-in dhe fjalëkalimin.")}
             </Text>
-
-            <Text style={[styles.label, { color: tema.tekst }]}>{t("Universiteti *")}</Text>
-            <View style={styles.universitetet}>
-              <Pressable
-                style={[
-                  styles.uniOpsion,
-                  { borderColor: tema.kufi, backgroundColor: tema.sfond },
-                  universiteti === "umib" && {
-                    borderColor: tema.kryesor,
-                    backgroundColor: tema.kryesorSfond,
-                  },
-                ]}
-                onPress={() => setUniversiteti("umib")}
-                accessibilityRole="button"
-              >
-                <Text
-                  style={[
-                    styles.uniEmri,
-                    { color: tema.tekst },
-                    universiteti === "umib" && { color: tema.kryesor },
-                  ]}
-                >
-                  {t('Universiteti "Isa Boletini" – Mitrovicë')}
-                </Text>
-                <Text
-                  style={[
-                    styles.uniDomeni,
-                    { color: tema.tekstDytësor },
-                    universiteti === "umib" && { color: tema.kryesor },
-                  ]}
-                >
-                  @umib.net
-                </Text>
-              </Pressable>
-              <Pressable
-                style={[
-                  styles.uniOpsion,
-                  { borderColor: tema.kufi, backgroundColor: tema.sfond },
-                  universiteti === "ibcmitrovica" && {
-                    borderColor: tema.kryesor,
-                    backgroundColor: tema.kryesorSfond,
-                  },
-                ]}
-                onPress={() => setUniversiteti("ibcmitrovica")}
-                accessibilityRole="button"
-              >
-                <Text
-                  style={[
-                    styles.uniEmri,
-                    { color: tema.tekst },
-                    universiteti === "ibcmitrovica" && { color: tema.kryesor },
-                  ]}
-                >
-                  {t("IBCM – Mitrovicë")}
-                </Text>
-                <Text
-                  style={[
-                    styles.uniDomeni,
-                    { color: tema.tekstDytësor },
-                    universiteti === "ibcmitrovica" && { color: tema.kryesor },
-                  ]}
-                >
-                  @ibcmitrovica.eu
-                </Text>
-              </Pressable>
-            </View>
 
             <TextInput
               style={[
@@ -222,7 +124,7 @@ export default function Hyrja() {
 
             <Pressable
               style={[styles.butoni, { backgroundColor: tema.kryesor }, duke && styles.duke]}
-              onPress={() => vepro("hyr")}
+              onPress={vepro}
               disabled={duke}
               accessibilityRole="button"
             >
@@ -231,14 +133,12 @@ export default function Hyrja() {
               </Text>
             </Pressable>
 
-            <Pressable
-              style={[styles.dytesor, { borderColor: tema.kryesor }, duke && styles.duke]}
-              onPress={() => vepro("krijo")}
-              disabled={duke}
-              accessibilityRole="button"
-            >
-              <Text style={[styles.dytesorTekst, { color: tema.kryesor }]}>{t("Krijo llogari")}</Text>
-            </Pressable>
+            <View style={styles.lidhjaRreshti}>
+              <Text style={{ color: tema.tekstDytësor }}>{t("Nuk ke llogari?")}</Text>
+              <Pressable onPress={() => router.push("/regjistrimi")} accessibilityRole="link">
+                <Text style={[styles.lidhja, { color: tema.kryesor }]}>{t("Krijo llogari")}</Text>
+              </Pressable>
+            </View>
 
             <View style={styles.ndaresi}>
               <View style={styles.vija} />
@@ -306,17 +206,6 @@ const styles = StyleSheet.create({
   },
   kartaTitulli: { fontSize: 22, fontWeight: "800", color: "#2E1065" },
   kartaNentitulli: { fontSize: 14, color: "#6D28D9", marginBottom: 2 },
-  label: { fontSize: 14, fontWeight: "700", color: "#2E1065", marginBottom: -4 },
-  universitetet: { gap: 8 },
-  uniOpsion: {
-    borderWidth: 1,
-    borderColor: "#DDD6FE",
-    borderRadius: 14,
-    padding: 12,
-    backgroundColor: "#F6F4FF",
-  },
-  uniEmri: { fontSize: 14, fontWeight: "700", color: "#4C1D95" },
-  uniDomeni: { fontSize: 12, color: "#6D28D9", marginTop: 2 },
   fusha: {
     padding: 14,
     fontSize: 16,
@@ -330,14 +219,8 @@ const styles = StyleSheet.create({
   info: { color: "#5B21B6", fontSize: 14 },
   butoni: { marginTop: 4, padding: 15, borderRadius: 14, backgroundColor: "#7C3AED", alignItems: "center" },
   butoniTekst: { color: "#ffffff", fontWeight: "700", fontSize: 16 },
-  dytesor: {
-    padding: 15,
-    borderRadius: 14,
-    borderWidth: 2,
-    borderColor: "#7C3AED",
-    alignItems: "center",
-  },
-  dytesorTekst: { color: "#7C3AED", fontWeight: "700", fontSize: 16 },
+  lidhjaRreshti: { flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 5 },
+  lidhja: { fontSize: 14, fontWeight: "800" },
   ndaresi: { flexDirection: "row", alignItems: "center", gap: 10, marginVertical: 2 },
   vija: { flex: 1, height: 1, backgroundColor: "#DDD6FE" },
   ose: { color: "#8B7AB8", fontSize: 13 },

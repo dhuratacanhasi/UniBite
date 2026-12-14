@@ -164,6 +164,7 @@ function Harta() {
 
       <Stack.Protected guard={anon}>
         <Stack.Screen name="hyrja" options={{ title: t("Hyrja"), headerShown: false }} />
+        <Stack.Screen name="regjistrimi" options={{ title: t("Krijo llogari"), headerShown: false }} />
       </Stack.Protected>
       </Stack>
     </>
