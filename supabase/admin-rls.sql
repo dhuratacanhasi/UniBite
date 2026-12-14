@@ -1,6 +1,7 @@
 -- UniBite — Politika RLS shtesë për ADMIN
 -- Ekzekutohet në Supabase → SQL Editor (pas roles-profiles.sql).
--- Lejon adminin të lexojë të gjitha restorantet, menutë, porositë dhe artikujt.
+-- Lejon adminin të lexojë të gjitha restorantet, menutë, porositë dhe artikujt,
+-- si dhe të ndryshojë gjendjen aktiv/joaktiv të restoranteve.
 --
 -- RËNDËSISHME: nëse SQL Editor lejon vetëm NJË deklaratë për "Run",
 -- ekzekuto secilën deklaratë veç e veç.
@@ -28,3 +29,10 @@ drop policy if exists "admin lexon artikujt e porosive" on public.order_items;
 create policy "admin lexon artikujt e porosive"
   on public.order_items for select to authenticated
   using (public.is_admin());
+
+-- 5) Restorantet: admini mund të ndryshojë is_active (aktiv/joaktiv)
+drop policy if exists "admin ndryshon restorantet" on public.restaurants;
+create policy "admin ndryshon restorantet"
+  on public.restaurants for update to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
