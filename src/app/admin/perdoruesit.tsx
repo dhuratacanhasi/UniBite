@@ -1,10 +1,11 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Alert, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useFocusEffect } from "expo-router";
 
 import { useGjuha } from "@/i18n/GjuhaContext";
+import { useSesioni } from "@/lib/sesioni";
 import { supabase } from "@/lib/supabase";
-import type { Profile } from "@/types";
+import type { Profile, UserRole } from "@/types";
 
 const ROLE_LABELS: Record<string, string> = {
   student: "Student",
@@ -12,10 +13,14 @@ const ROLE_LABELS: Record<string, string> = {
   admin: "Admin",
 };
 
+const ROLE_OPTIONS: UserRole[] = ["student", "restaurant_owner", "admin"];
+
 export default function AdminPerdoruesit() {
   const { t } = useGjuha();
+  const { perdoruesi } = useSesioni();
   const [lista, setLista] = useState<Profile[]>([]);
   const [dukeNgarkuar, setDukeNgarkuar] = useState(true);
+  const [dukeNdryshuar, setDukeNdryshuar] = useState<string | null>(null);
   const [gabim, setGabim] = useState<string | null>(null);
 
   const ngarko = useCallback(async () => {
@@ -39,6 +44,50 @@ export default function AdminPerdoruesit() {
       void ngarko();
     }, [ngarko])
   );
+
+  async function ndryshoRolin(p: Profile, roli: UserRole) {
+    if (p.role === roli) return;
+
+    if (p.id === perdoruesi?.id) {
+      Alert.alert(t("Nuk lejohet"), t("Nuk mund ta ndryshosh rolin tënd nga paneli i adminit."));
+      return;
+    }
+
+    const emri = p.full_name || p.email;
+    Alert.alert(
+      t("Ndrysho rolin"),
+      t('Cakto "{emri}" si {roli}?', { emri, roli: t(ROLE_LABELS[roli]) }),
+      [
+        { text: t("Anulo"), style: "cancel" },
+        {
+          text: t("Ndrysho"),
+          onPress: async () => {
+            setDukeNdryshuar(p.id);
+            try {
+              const { error } = await supabase
+                .from("profiles")
+                .update({ role: roli })
+                .eq("id", p.id);
+
+              if (error) {
+                Alert.alert(t("Nuk u ndryshua"), error.message);
+                return;
+              }
+
+              setLista((teGjitha) =>
+                teGjitha.map((x) => (x.id === p.id ? { ...x, role: roli } : x))
+              );
+              Alert.alert(t("Sukses"), t("Roli u ndryshua me sukses."));
+            } catch (e) {
+              Alert.alert(t("Gabim"), (e as Error).message);
+            } finally {
+              setDukeNdryshuar(null);
+            }
+          },
+        },
+      ]
+    );
+  }
 
   return (
     <ScrollView
@@ -79,6 +128,31 @@ export default function AdminPerdoruesit() {
           <Text style={styles.meta}>
             {t("Universiteti")}: {p.university ? p.university.toUpperCase() : "—"}
           </Text>
+
+          <View style={styles.roliRresht}>
+            {ROLE_OPTIONS.map((roli) => {
+              const aktual = p.role === roli;
+              const vetja = p.id === perdoruesi?.id;
+              return (
+                <TouchableOpacity
+                  key={roli}
+                  style={[styles.roliButon, aktual && styles.roliButonAktual]}
+                  onPress={() => ndryshoRolin(p, roli)}
+                  disabled={aktual || vetja || dukeNdryshuar === p.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("Cakto si {roli}", { roli: t(ROLE_LABELS[roli]) })}
+                >
+                  <Text style={[styles.roliTekst, aktual && styles.roliTekstAktual]}>
+                    {t(ROLE_LABELS[roli])}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+
+          {p.id === perdoruesi?.id ? (
+            <Text style={styles.vetja}>{t("Llogaria jote — roli nuk mund të ndryshohet këtu")}</Text>
+          ) : null}
         </View>
       ))}
 
@@ -97,6 +171,20 @@ const styles = StyleSheet.create({
   emri: { flex: 1, fontSize: 15, fontWeight: "700", color: "#2E1065" },
   email: { fontSize: 13, color: "#4B5563" },
   meta: { fontSize: 12, color: "#6B7280" },
+  roliRresht: { flexDirection: "row", gap: 6, marginTop: 4 },
+  roliButon: {
+    flex: 1,
+    paddingVertical: 7,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "#DDD6FE",
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+  },
+  roliButonAktual: { backgroundColor: "#7C3AED", borderColor: "#7C3AED" },
+  roliTekst: { fontSize: 11, fontWeight: "700", color: "#6B21A8" },
+  roliTekstAktual: { color: "#FFFFFF" },
+  vetja: { fontSize: 11, color: "#9CA3AF", fontStyle: "italic", marginTop: 2 },
   badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
   badgeAdmin: { backgroundColor: "#FEE2E2" },
   badgeOwner: { backgroundColor: "#FEF3C7" },

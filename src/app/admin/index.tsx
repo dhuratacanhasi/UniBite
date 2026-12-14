@@ -71,7 +71,7 @@ export default function AdminDashboard() {
       </View>
 
       <Text style={styles.shenim}>
-        {t("Shënim: për menaxhim të plotë (ndryshim rolesh/fshirje), përdor Supabase Dashboard.")}
+        {t("Shënim: ndryshimi i roleve bëhet te 'Përdoruesit'. Fshirja e llogarive bëhet vetëm në Supabase Dashboard.")}
       </Text>
     </ScrollView>
   );
