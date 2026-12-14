@@ -225,7 +225,10 @@ export default function Home() {
 
           return (
             <Link href={`/restaurant/${item.id}`} asChild>
-              <TouchableOpacity style={[styles.card, joaktiv && styles.cardJoaktiv]} activeOpacity={0.85}>
+              <TouchableOpacity
+                style={StyleSheet.flatten([styles.card, joaktiv && styles.cardJoaktiv])}
+                activeOpacity={0.85}
+              >
                 <View style={styles.cardMedia}>
                   {item.image_url ? (
                     <Image
