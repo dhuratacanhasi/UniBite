@@ -20,6 +20,7 @@ import { useTema } from "@/context/TemaContext";
 import { useVizitori } from "@/context/VizitoriContext";
 import { useGjuha } from "@/i18n/GjuhaContext";
 import { supabase } from "@/lib/supabase";
+import { periudhaJoaktive } from "@/lib/datat";
 
 type Pagesa = "cash" | "karte";
 
@@ -42,24 +43,26 @@ export default function Checkout() {
   const zbritja = perdorKuponin && kuponAktiv ? (total * kuponAktiv.zbritje) / 100 : 0;
   const totaliFundit = Math.max(0, total - zbritja);
 
-  async function restorantiEshteJoaktiv(): Promise<boolean> {
+  async function periudhaJoaktivePorosise(): Promise<string | null> {
     const restorantId = items[0]?.restaurantId;
-    if (!restorantId) return false;
+    if (!restorantId) return null;
 
     const { data } = await supabase
       .from("restaurants")
-      .select("is_active")
+      .select("is_active, joaktiv_nga, joaktiv_deri")
       .eq("id", restorantId)
       .maybeSingle();
 
-    return data?.is_active === false;
+    if (data?.is_active !== false) return null;
+    return periudhaJoaktive(data.joaktiv_nga, data.joaktiv_deri) || t("—");
   }
 
   async function perfundoPorosine() {
-    if (await restorantiEshteJoaktiv()) {
+    const periudha = await periudhaJoaktivePorosise();
+    if (periudha) {
       Alert.alert(
         t("Restoranti është joaktiv"),
-        t("Nuk mund të porosisni nga ky restorant. Zgjidhni një restorant tjetër.")
+        t("Nuk mund të porosisni deri më {periudha}. Zgjidhni një restorant tjetër.", { periudha })
       );
       return;
     }
@@ -120,10 +123,11 @@ export default function Checkout() {
       return;
     }
 
-    if (await restorantiEshteJoaktiv()) {
+    const periudha = await periudhaJoaktivePorosise();
+    if (periudha) {
       Alert.alert(
         t("Restoranti është joaktiv"),
-        t("Nuk mund të porosisni nga ky restorant. Zgjidhni një restorant tjetër.")
+        t("Nuk mund të porosisni deri më {periudha}. Zgjidhni një restorant tjetër.", { periudha })
       );
       return;
     }

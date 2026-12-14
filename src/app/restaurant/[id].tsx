@@ -9,6 +9,7 @@ import {
   plotesoRestorantin,
 } from "@/lib/katalogu";
 import { supabase } from "@/lib/supabase";
+import { periudhaJoaktive } from "@/lib/datat";
 import { MenuItem, Restaurant } from "@/types";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
@@ -152,7 +153,10 @@ export default function RestaurantDetail() {
       <View style={[styles.centerContainer, { backgroundColor: tema.sfond }]}>
         <Text style={styles.errorTitle}>{t("Restoranti është joaktiv")}</Text>
         <Text style={[styles.errorText, { color: tema.tekstDytësor, textAlign: "center" }]}>
-          {t("Ky restorant nuk pranon porosi momentalisht. Provoni një restorant tjetër.")}
+          {t("Nuk mund të porositet deri më {periudha}. Provoni një restorant tjetër.", {
+            periudha:
+              periudhaJoaktive(restoranti?.joaktiv_nga, restoranti?.joaktiv_deri) || t("—"),
+          })}
         </Text>
         <TouchableOpacity
           style={[styles.joaktivButon, { backgroundColor: tema.kryesor }]}
