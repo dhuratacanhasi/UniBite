@@ -4,6 +4,7 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  Image,
   StyleSheet,
   Text,
   TextInput,
@@ -73,10 +74,12 @@ export default function Hyrja() {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.marka}>
-            <View style={styles.logoja}>
-              <Text style={styles.logojaTekst}>U</Text>
-            </View>
-            <Text style={styles.titulli}>UniBite</Text>
+            <Image
+              source={require("../../assets/images/unibite-logo.png")}
+              style={styles.logoPlote}
+              resizeMode="contain"
+              accessibilityLabel="UniBite"
+            />
             <Text style={styles.nentitulli}>{t("Ushqimi i kampusit, një porosi larg.")}</Text>
           </View>
 
@@ -180,18 +183,12 @@ const styles = StyleSheet.create({
     gap: 26,
   },
   marka: { alignItems: "center", gap: 8 },
-  logoja: {
-    width: 78,
-    height: 78,
-    borderRadius: 24,
-    backgroundColor: "rgba(255,255,255,0.16)",
-    borderWidth: 1.5,
-    borderColor: "rgba(255,255,255,0.45)",
-    alignItems: "center",
-    justifyContent: "center",
+  logoPlote: {
+    width: "100%",
+    height: 112,
+    borderRadius: 16,
+    backgroundColor: "#FFFFFF",
   },
-  logojaTekst: { color: "#ffffff", fontSize: 44, fontWeight: "800", lineHeight: 52 },
-  titulli: { fontSize: 40, fontWeight: "800", color: "#ffffff", letterSpacing: 0.5 },
   nentitulli: { fontSize: 15, color: "#EDE9FE" },
   karta: {
     backgroundColor: "#ffffff",

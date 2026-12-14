@@ -4,6 +4,7 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  Image,
   StyleSheet,
   Text,
   TextInput,
@@ -84,10 +85,12 @@ export default function Regjistrimi() {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.marka}>
-            <View style={styles.logoja}>
-              <Text style={styles.logojaTekst}>U</Text>
-            </View>
-            <Text style={styles.titulli}>UniBite</Text>
+            <Image
+              source={require("../../assets/images/unibite-logo.png")}
+              style={styles.logoPlote}
+              resizeMode="contain"
+              accessibilityLabel="UniBite"
+            />
           </View>
 
           <View style={[styles.karta, { backgroundColor: tema.kart, shadowColor: tema.tekst }]}>
@@ -190,18 +193,12 @@ const styles = StyleSheet.create({
   },
   permbajtja: { flexGrow: 1, justifyContent: "center", padding: 22, paddingTop: 70, paddingBottom: 40, gap: 26 },
   marka: { alignItems: "center", gap: 8 },
-  logoja: {
-    width: 70,
-    height: 70,
-    borderRadius: 22,
-    backgroundColor: "rgba(255,255,255,0.16)",
-    borderWidth: 1.5,
-    borderColor: "rgba(255,255,255,0.45)",
-    alignItems: "center",
-    justifyContent: "center",
+  logoPlote: {
+    width: "100%",
+    height: 112,
+    borderRadius: 16,
+    backgroundColor: "#FFFFFF",
   },
-  logojaTekst: { color: "#FFFFFF", fontSize: 40, fontWeight: "800", lineHeight: 48 },
-  titulli: { fontSize: 36, fontWeight: "800", color: "#FFFFFF", letterSpacing: 0.5 },
   karta: {
     borderRadius: 26,
     padding: 22,
