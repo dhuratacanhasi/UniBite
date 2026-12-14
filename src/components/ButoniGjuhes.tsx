@@ -1,8 +1,6 @@
-import { Image, Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 import { useGjuha } from "@/i18n/GjuhaContext";
-
-const ikona = require("../../assets/images/nav/translation.png");
 
 // Butoni i gjuhës në krye të ekranit: trokitje e shpejtë SQ ⇄ EN.
 export function ButoniGjuhes() {
@@ -16,7 +14,6 @@ export function ButoniGjuhes() {
       accessibilityLabel={t("Ndrysho gjuhën")}
       hitSlop={8}
     >
-      <Image source={ikona} style={styles.ikona} resizeMode="contain" />
       <Text style={styles.teksti}>{gjuha === "sq" ? "SQ" : "EN"}</Text>
     </Pressable>
   );
@@ -29,7 +26,6 @@ export function ZgjedhesiGjuhes() {
   return (
     <View style={styles.karta}>
       <View style={styles.kartaKoka}>
-        <Image source={ikona} style={styles.kartaIkona} resizeMode="contain" />
         <View style={{ flex: 1 }}>
           <Text style={styles.kartaTitulli}>{t("Gjuha")}</Text>
           <Text style={styles.kartaNentitulli}>Shqip / English</Text>
@@ -74,11 +70,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 5,
   },
-  ikona: {
-    width: 16,
-    height: 16,
-    tintColor: "#ffffff",
-  },
   teksti: {
     color: "#ffffff",
     fontSize: 11,
@@ -96,11 +87,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-  },
-  kartaIkona: {
-    width: 24,
-    height: 24,
-    tintColor: "#7C3AED",
   },
   kartaTitulli: {
     fontSize: 15,
