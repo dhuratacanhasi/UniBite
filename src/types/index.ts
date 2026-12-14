@@ -12,6 +12,9 @@ export type Restaurant = {
   delivery_time: string | null;
   rating: number | null;
   is_active: boolean | null;
+  /** Periudha që pronari e cakton si joaktive (YYYY-MM-DD). */
+  joaktiv_nga?: string | null;
+  joaktiv_deri?: string | null;
   created_at: string | null;
 };
 
