@@ -24,6 +24,9 @@ const ANGLISHT: Record<string, string> = {
   "Për të shtuar restorant duhet të hyni ose të krijoni llogari.":
     "To add a restaurant, sign in or create an account.",
   "Ndrysho gjuhën": "Change language",
+  "Pamja e aplikacionit": "App appearance",
+  Light: "Light",
+  Dark: "Dark",
   // #endregion
 
   // #region menuja dhe titujt

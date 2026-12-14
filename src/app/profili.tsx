@@ -15,7 +15,7 @@ import { ZgjedhesiGjuhes } from "@/components/ButoniGjuhes";
 import { PRAGU_KUPONIT, useBesnikeria } from "@/context/BesnikeriaContext";
 import { useCart } from "@/context/CartContext";
 import { QYTETET, useLokacioni } from "@/context/LokacioniContext";
-import { useTema } from "@/context/TemaContext";
+import { useModaliteti, useTema } from "@/context/TemaContext";
 import { useVizitori } from "@/context/VizitoriContext";
 import { useGjuha } from "@/i18n/GjuhaContext";
 import { plotesoRestorantin } from "@/lib/katalogu";
@@ -32,6 +32,7 @@ export default function Profili() {
   const { porosite, progresi, kuponat } = useBesnikeria();
   const { qytetiLlogarise, ndryshoQytetinLlogarise } = useLokacioni();
   const tema = useTema();
+  const { modaliteti, caktoModalitetin } = useModaliteti();
   const { t } = useGjuha();
   const [restorantet, setRestorantet] = useState<Restaurant[]>([]);
   const [loading, setLoading] = useState(true);
@@ -379,6 +380,32 @@ export default function Profili() {
         <ZgjedhesiGjuhes />
       </View>
 
+      <View
+        style={[
+          styles.seksioni,
+          { backgroundColor: tema.kart, borderColor: tema.kufi, borderRadius: 14, borderWidth: 1, padding: 14, marginHorizontal: 16 },
+        ]}
+      >
+        <Text style={[styles.modalitetTitulli, { color: tema.tekst }]}>{t("Pamja e aplikacionit")}</Text>
+        <View style={styles.modalitetRreshti}>
+          {(["light", "dark"] as const).map((opsioni) => {
+            const aktiv = modaliteti === opsioni;
+            const etiketa = opsioni === "light" ? t("Light") : t("Dark");
+            return (
+              <TouchableOpacity
+                key={opsioni}
+                accessibilityRole="button"
+                accessibilityState={{ selected: aktiv }}
+                onPress={() => caktoModalitetin(opsioni)}
+                style={[styles.modalitetButoni, { backgroundColor: aktiv ? tema.kryesor : tema.sfond, borderColor: tema.kufi }]}
+              >
+                <Text style={{ color: aktiv ? tema.butonTekst : tema.tekst, fontWeight: "700" }}>{etiketa}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </View>
+
       <TouchableOpacity
         style={[styles.dalja, { borderColor: "#FCA5A5" }, dukeDale && styles.duke]}
         onPress={dale}
@@ -399,6 +426,9 @@ export default function Profili() {
 }
 
 const styles = StyleSheet.create({
+  modalitetTitulli: { fontSize: 15, fontWeight: "700", marginBottom: 10 },
+  modalitetRreshti: { flexDirection: "row", gap: 10 },
+  modalitetButoni: { flex: 1, alignItems: "center", paddingVertical: 11, borderRadius: 10, borderWidth: 1 },
   qendra: {
     flex: 1,
     alignItems: "center",

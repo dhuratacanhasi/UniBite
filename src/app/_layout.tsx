@@ -9,7 +9,7 @@ import { BesnikeriaProvider } from "@/context/BesnikeriaContext";
 import { CartProvider } from "@/context/CartContext";
 import { LokacioniProvider } from "@/context/LokacioniContext";
 import { PorositeProvider } from "@/context/PorositeContext";
-import { useTema } from "@/context/TemaContext";
+import { TemaProvider, useTema } from "@/context/TemaContext";
 import { VizitoriProvider, useVizitori } from "@/context/VizitoriContext";
 import { GjuhaProvider, useGjuha } from "@/i18n/GjuhaContext";
 import { SesioniProvider, useSesioni } from "@/lib/sesioni";
@@ -19,19 +19,21 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   return (
     <GjuhaProvider>
-      <SesioniProvider>
-        <VizitoriProvider>
-          <LokacioniProvider>
-            <BesnikeriaProvider>
-              <CartProvider>
-                <PorositeProvider>
-                  <Harta />
-                </PorositeProvider>
-              </CartProvider>
-            </BesnikeriaProvider>
-          </LokacioniProvider>
-        </VizitoriProvider>
-      </SesioniProvider>
+      <TemaProvider>
+        <SesioniProvider>
+          <VizitoriProvider>
+            <LokacioniProvider>
+              <BesnikeriaProvider>
+                <CartProvider>
+                  <PorositeProvider>
+                    <Harta />
+                  </PorositeProvider>
+                </CartProvider>
+              </BesnikeriaProvider>
+            </LokacioniProvider>
+          </VizitoriProvider>
+        </SesioniProvider>
+      </TemaProvider>
     </GjuhaProvider>
   );
 }
