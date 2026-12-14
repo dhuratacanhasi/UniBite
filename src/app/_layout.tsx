@@ -1,5 +1,6 @@
 import { View } from "react-native";
 import { SplashScreen, Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 
 import { ButoniDil } from "@/components/ButoniDil";
 import { ButoniGjuhes } from "@/components/ButoniGjuhes";
@@ -9,7 +10,7 @@ import { BesnikeriaProvider } from "@/context/BesnikeriaContext";
 import { CartProvider } from "@/context/CartContext";
 import { LokacioniProvider } from "@/context/LokacioniContext";
 import { PorositeProvider } from "@/context/PorositeContext";
-import { TemaProvider, useTema } from "@/context/TemaContext";
+import { TemaProvider, useModaliteti, useTema } from "@/context/TemaContext";
 import { VizitoriProvider, useVizitori } from "@/context/VizitoriContext";
 import { GjuhaProvider, useGjuha } from "@/i18n/GjuhaContext";
 import { SesioniProvider, useSesioni } from "@/lib/sesioni";
@@ -46,6 +47,7 @@ function Harta() {
   const { eshteVizitor } = useVizitori();
   const { t } = useGjuha();
   const tema = useTema();
+  const { modaliteti } = useModaliteti();
   if (!dukeLexuar) SplashScreen.hide();
 
   if (dukeLexuar) return null;
@@ -61,15 +63,17 @@ function Harta() {
   const anon = !perdoruesi && !eshteVizitor && !kaGabimProfili;
 
   return (
-    <Stack
-      screenOptions={{
-        headerStyle: { backgroundColor: tema.kryesor },
-        headerTintColor: tema.butonTekst,
-        headerTitleStyle: { fontWeight: "700" },
-        headerShadowVisible: false,
-        contentStyle: { backgroundColor: tema.sfond },
-      }}
-    >
+    <>
+      <StatusBar style={modaliteti === "dark" ? "light" : "light"} />
+      <Stack
+        screenOptions={{
+          headerStyle: { backgroundColor: tema.kryesor },
+          headerTintColor: tema.butonTekst,
+          headerTitleStyle: { fontWeight: "700" },
+          headerShadowVisible: false,
+          contentStyle: { backgroundColor: tema.sfond },
+        }}
+      >
       <Stack.Protected guard={kaGabimProfili}>
         <Stack.Screen name="gabim-profili" options={{ title: "UniBite", headerShown: false }} />
       </Stack.Protected>
@@ -148,7 +152,8 @@ function Harta() {
       <Stack.Protected guard={anon}>
         <Stack.Screen name="hyrja" options={{ title: t("Hyrja"), headerShown: false }} />
       </Stack.Protected>
-    </Stack>
+      </Stack>
+    </>
   );
 }
 // #endregion

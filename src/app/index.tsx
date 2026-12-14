@@ -226,7 +226,11 @@ export default function Home() {
           return (
             <Link href={`/restaurant/${item.id}`} asChild>
               <TouchableOpacity
-                style={StyleSheet.flatten([styles.card, joaktiv && styles.cardJoaktiv])}
+                style={StyleSheet.flatten([
+                  styles.card,
+                  { backgroundColor: tema.kart, shadowColor: tema.tekst },
+                  joaktiv && { backgroundColor: tema.kryesorSfond, borderWidth: 1, borderColor: tema.kufi },
+                ])}
                 activeOpacity={0.85}
               >
                 <View style={styles.cardMedia}>
@@ -306,24 +310,32 @@ export default function Home() {
         onRequestClose={() => setZgjedhesiHapur(false)}
       >
         <Pressable style={styles.modalSfond} onPress={() => setZgjedhesiHapur(false)}>
-          <Pressable style={styles.modalKarta} onPress={() => {}}>
-            <View style={styles.modalDoreza} />
-            <Text style={styles.modalTitulli}>{t("Zgjidh qytetin")}</Text>
-            <Text style={styles.modalNentitulli}>{t("Restorantet do të filtrohen sipas qytetit.")}</Text>
+          <Pressable style={[styles.modalKarta, { backgroundColor: tema.kart }]} onPress={() => {}}>
+            <View style={[styles.modalDoreza, { backgroundColor: tema.kufi }]} />
+            <Text style={[styles.modalTitulli, { color: tema.tekst }]}>{t("Zgjidh qytetin")}</Text>
+            <Text style={[styles.modalNentitulli, { color: tema.tekstDytësor }]}>
+              {t("Restorantet do të filtrohen sipas qytetit.")}
+            </Text>
 
             {QYTETET.map((q) => {
               const zgjedhur = q === qyteti;
               return (
                 <Pressable
                   key={q}
-                  style={[styles.qytetiRresht, zgjedhur && styles.qytetiRreshtZgjedhur]}
+                  style={[
+                    styles.qytetiRresht,
+                    { backgroundColor: tema.sfond, borderColor: tema.kufi },
+                    zgjedhur && { backgroundColor: tema.kryesorSfond, borderColor: tema.kryesor },
+                  ]}
                   onPress={() => {
                     ndryshoQytetin(q);
                     setZgjedhesiHapur(false);
                   }}
                 >
-                  <Text style={[styles.qytetiEmri, zgjedhur && styles.qytetiEmriZgjedhur]}>📍 {q}</Text>
-                  {zgjedhur ? <Text style={styles.qytetiShenja}>✓</Text> : null}
+                  <Text style={[styles.qytetiEmri, { color: tema.tekst }, zgjedhur && { color: tema.kryesor }]}>
+                    📍 {q}
+                  </Text>
+                  {zgjedhur ? <Text style={[styles.qytetiShenja, { color: tema.kryesor }]}>✓</Text> : null}
                 </Pressable>
               );
             })}
@@ -337,14 +349,12 @@ export default function Home() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F6F4FF",
   },
   centerContainer: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
     padding: 20,
-    backgroundColor: "#F6F4FF",
   },
   header: {
     marginHorizontal: -16,
