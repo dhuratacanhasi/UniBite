@@ -5,10 +5,12 @@ import { useLokacioni } from "@/context/LokacioniContext";
 import { useTema } from "@/context/TemaContext";
 import { useVizitori } from "@/context/VizitoriContext";
 import { useGjuha } from "@/i18n/GjuhaContext";
+import { useSesioni } from "@/lib/sesioni";
 import { supabase } from "@/lib/supabase";
 
 export default function AddRestaurant() {
   const { eshteVizitor, dilSiVizitor } = useVizitori();
+  const { perdoruesi } = useSesioni();
   const { qyteti } = useLokacioni();
   const tema = useTema();
   const { t } = useGjuha();
@@ -66,6 +68,20 @@ export default function AddRestaurant() {
         </Text>
         <TouchableOpacity style={[styles.button, { backgroundColor: tema.kryesor }]} onPress={dilSiVizitor}>
           <Text style={styles.buttonText}>{t("Hyr / Krijo llogari")}</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  if (perdoruesi?.role !== "restaurant_owner" && perdoruesi?.role !== "admin") {
+    return (
+      <View style={[styles.container, { backgroundColor: tema.sfond }]}>
+        <Text style={[styles.title, { color: tema.kryesor }]}>{t("Nuk lejohet")}</Text>
+        <Text style={[styles.guardText, { color: tema.tekstDytësor }]}>
+          {t("Vetëm pronarët e restoranteve ose admini mund të shtojnë restorant.")}
+        </Text>
+        <TouchableOpacity style={[styles.button, { backgroundColor: tema.kryesor }]} onPress={() => router.back()}>
+          <Text style={styles.buttonText}>{t("Kthehu")}</Text>
         </TouchableOpacity>
       </View>
     );

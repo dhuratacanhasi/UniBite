@@ -38,13 +38,14 @@ export default function Profili() {
   const [dukeFshire, setDukeFshire] = useState<string | null>(null);
 
   const iniciali = (perdoruesi?.email ?? "?").charAt(0).toUpperCase();
+  const mundTeShoheRestorantet = perdoruesi?.role === "restaurant_owner" || perdoruesi?.role === "admin";
 
   useFocusEffect(
     useCallback(() => {
       let aktiv = true;
 
       async function lexoRestorantet() {
-        if (!perdoruesi) {
+        if (!perdoruesi || (perdoruesi.role !== "restaurant_owner" && perdoruesi.role !== "admin")) {
           setRestorantet([]);
           setLoading(false);
           return;
@@ -293,70 +294,72 @@ export default function Profili() {
         </View>
       </View>
 
-      <View style={styles.seksioni}>
-        <View style={styles.seksioniKoka}>
-          <Text style={[styles.seksioniTitulli, { color: tema.tekst }]}>{t("Restorantet e mia")}</Text>
-          <TouchableOpacity onPress={() => router.push("/add-restaurant")}>
-            <Text style={[styles.shtoLink, { color: tema.kryesor }]}>{t("+ Shto")}</Text>
-          </TouchableOpacity>
-        </View>
-
-        {loading ? (
-          <ActivityIndicator color={tema.kryesor} style={{ marginVertical: 24 }} />
-        ) : restorantet.length === 0 ? (
-          <View style={[styles.bosh, { backgroundColor: tema.kart, borderColor: tema.kufi }]}>
-            <Text style={styles.boshFigura}>{boshRestorantet.figura}</Text>
-            <Text style={[styles.boshTitulli, { color: tema.tekst }]}>
-              {t(boshRestorantet.titulli)}
-            </Text>
-            <Text style={[styles.boshTeksti, { color: tema.tekstDytësor }]}>
-              {t(boshRestorantet.mesazhi)}
-            </Text>
-            <TouchableOpacity
-              style={[styles.butoni, styles.butoniVogel, { backgroundColor: tema.kryesor }]}
-              onPress={() => router.push("/add-restaurant")}
-            >
-              <Text style={styles.butoniTeksti}>{t(boshRestorantet.veprimi)}</Text>
+      {mundTeShoheRestorantet && (
+        <View style={styles.seksioni}>
+          <View style={styles.seksioniKoka}>
+            <Text style={[styles.seksioniTitulli, { color: tema.tekst }]}>{t("Restorantet e mia")}</Text>
+            <TouchableOpacity onPress={() => router.push("/add-restaurant")}>
+              <Text style={[styles.shtoLink, { color: tema.kryesor }]}>{t("+ Shto")}</Text>
             </TouchableOpacity>
           </View>
-        ) : (
-          restorantet.map((r) => (
-            <View key={r.id} style={[styles.restorantiRresht, { backgroundColor: tema.kart }]}>
-              <TouchableOpacity
-                style={styles.restorantiMaja}
-                onPress={() => router.push(`/restaurant/${r.id}`)}
-                activeOpacity={0.85}
-              >
-                {r.image_url ? (
-                  <Image source={{ uri: r.image_url }} style={styles.restorantiFoto} resizeMode="cover" />
-                ) : (
-                  <View style={[styles.restorantiFoto, styles.restorantiFotoBosh]}>
-                    <Text style={{ fontSize: 22 }}>🍽️</Text>
-                  </View>
-                )}
-                <View style={styles.restorantiTeksti}>
-                  <Text style={[styles.restorantiEmri, { color: tema.tekst }]} numberOfLines={1}>
-                    {r.name_sq || r.name}
-                  </Text>
-                  <Text style={[styles.restorantiMeta, { color: tema.tekstDytësor }]} numberOfLines={1}>
-                    {[r.category, r.city].filter(Boolean).join(" · ") || t("Pa kategori")}
-                  </Text>
-                </View>
-                <Text style={[styles.shigjeta, { color: tema.kryesor }]}>›</Text>
-              </TouchableOpacity>
 
+          {loading ? (
+            <ActivityIndicator color={tema.kryesor} style={{ marginVertical: 24 }} />
+          ) : restorantet.length === 0 ? (
+            <View style={[styles.bosh, { backgroundColor: tema.kart, borderColor: tema.kufi }]}>
+              <Text style={styles.boshFigura}>{boshRestorantet.figura}</Text>
+              <Text style={[styles.boshTitulli, { color: tema.tekst }]}>
+                {t(boshRestorantet.titulli)}
+              </Text>
+              <Text style={[styles.boshTeksti, { color: tema.tekstDytësor }]}>
+                {t(boshRestorantet.mesazhi)}
+              </Text>
               <TouchableOpacity
-                style={styles.fshiButoni}
-                onPress={() => fshiRestorantin(r)}
-                disabled={dukeFshire === r.id}
-                accessibilityLabel={t("Fshi restorantin")}
+                style={[styles.butoni, styles.butoniVogel, { backgroundColor: tema.kryesor }]}
+                onPress={() => router.push("/add-restaurant")}
               >
-                <Text style={styles.fshiIkona}>{dukeFshire === r.id ? "…" : "🗑️"}</Text>
+                <Text style={styles.butoniTeksti}>{t(boshRestorantet.veprimi)}</Text>
               </TouchableOpacity>
             </View>
-          ))
-        )}
-      </View>
+          ) : (
+            restorantet.map((r) => (
+              <View key={r.id} style={[styles.restorantiRresht, { backgroundColor: tema.kart }]}>
+                <TouchableOpacity
+                  style={styles.restorantiMaja}
+                  onPress={() => router.push(`/restaurant/${r.id}`)}
+                  activeOpacity={0.85}
+                >
+                  {r.image_url ? (
+                    <Image source={{ uri: r.image_url }} style={styles.restorantiFoto} resizeMode="cover" />
+                  ) : (
+                    <View style={[styles.restorantiFoto, styles.restorantiFotoBosh]}>
+                      <Text style={{ fontSize: 22 }}>🍽️</Text>
+                    </View>
+                  )}
+                  <View style={styles.restorantiTeksti}>
+                    <Text style={[styles.restorantiEmri, { color: tema.tekst }]} numberOfLines={1}>
+                      {r.name_sq || r.name}
+                    </Text>
+                    <Text style={[styles.restorantiMeta, { color: tema.tekstDytësor }]} numberOfLines={1}>
+                      {[r.category, r.city].filter(Boolean).join(" · ") || t("Pa kategori")}
+                    </Text>
+                  </View>
+                  <Text style={[styles.shigjeta, { color: tema.kryesor }]}>›</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.fshiButoni}
+                  onPress={() => fshiRestorantin(r)}
+                  disabled={dukeFshire === r.id}
+                  accessibilityLabel={t("Fshi restorantin")}
+                >
+                  <Text style={styles.fshiIkona}>{dukeFshire === r.id ? "…" : "🗑️"}</Text>
+                </TouchableOpacity>
+              </View>
+            ))
+          )}
+        </View>
+      )}
 
       <View style={styles.seksioni}>
         <ZgjedhesiGjuhes />

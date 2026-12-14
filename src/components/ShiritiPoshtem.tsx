@@ -52,7 +52,7 @@ export function ShiritiPoshtem() {
             accessibilityRole="button"
             accessibilityLabel={t(tab.emri)}
           >
-            <View>
+            <View style={[styles.ikonaKuti, aktiv && { backgroundColor: tema.kryesorSfond }]}>
               <Image
                 source={tab.ikona}
                 style={[
@@ -105,6 +105,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 2,
     paddingVertical: 4,
+  },
+  ikonaKuti: {
+    alignItems: "center",
+    justifyContent: "center",
+    width: 38,
+    height: 30,
+    borderRadius: 15,
   },
   ikona: {
     width: 23,

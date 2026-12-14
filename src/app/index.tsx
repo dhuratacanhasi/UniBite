@@ -1,7 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   FlatList,
   Image,
   Modal,
@@ -12,7 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { Link, Redirect, router, useFocusEffect, type Href } from "expo-router";
+import { Link, Redirect, useFocusEffect, type Href } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { OfertatJaves } from "@/components/OfertatJaves";
 import { ShiritiPoshtem } from "@/components/ShiritiPoshtem";
@@ -106,17 +105,6 @@ export default function Home() {
     [restaurants, qyteti]
   );
 
-  function shtoRestorant() {
-    if (eshteVizitor) {
-      Alert.alert(t("Kërkohet llogari"), t("Për të shtuar restorant duhet të hyni ose të krijoni llogari."), [
-        { text: t("Anulo"), style: "cancel" },
-        { text: t("Hyr"), onPress: dilSiVizitor },
-      ]);
-      return;
-    }
-    router.push("/add-restaurant");
-  }
-
   if (perdoruesi?.role === "restaurant_owner") return <Redirect href={"/owner" as Href} />;
   if (perdoruesi?.role === "admin") return <Redirect href={"/admin" as Href} />;
 
@@ -149,67 +137,68 @@ export default function Home() {
 
   return (
     <View style={[styles.container, { backgroundColor: tema.sfond }]}>
-      <LinearGradient
-        colors={["#7C3AED", "#5B21B6"]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.header}
-      >
-        <View style={styles.headerTop}>
-          <View style={styles.headerTeksti}>
-            <Text style={styles.pershendetje}>{t("Përshëndetje 👋")}</Text>
-            <Text style={styles.heading}>{t("Çka po hajmë sot?")}</Text>
-          </View>
-
-          <Pressable
-            style={styles.lokacioni}
-            onPress={() => setZgjedhesiHapur(true)}
-            accessibilityRole="button"
-            accessibilityLabel={t("Ndrysho qytetin, aktualisht {qyteti}", { qyteti })}
-          >
-            <Text style={styles.lokacioniEmri} numberOfLines={1}>
-              📍 {qyteti}
-            </Text>
-            <Text style={styles.lokacioniShigjeta}>▾</Text>
-          </Pressable>
-        </View>
-
-        <Text style={styles.subtitle}>
-          {eshteVizitor
-            ? t("{n} restorante · po shfletoni si vizitor", { n: teFiltruara.length })
-            : t("{n} restorante · gati për porosi", { n: teFiltruara.length })}
-        </Text>
-
-        <View style={styles.headerButtons}>
-          <Link href="/cart" asChild>
-            <TouchableOpacity style={styles.cartButton}>
-              <Text style={styles.cartButtonText}>{t("🛒 Shporta · {n}", { n: itemCount })}</Text>
-            </TouchableOpacity>
-          </Link>
-          <TouchableOpacity style={styles.addButton} onPress={shtoRestorant}>
-            <Text style={styles.addButtonText}>{t("+ Shto")}</Text>
-          </TouchableOpacity>
-        </View>
-      </LinearGradient>
-
-      {eshteVizitor && (
-        <TouchableOpacity
-          style={[styles.vizitorBanner, { backgroundColor: tema.kryesorSfond, borderColor: tema.kryesor }]}
-          onPress={dilSiVizitor}
-        >
-          <Text style={[styles.vizitorBannerText, { color: tema.kryesor }]}>
-            {t("Vizitor · Hyni për të porositur ose për të shtuar restorant")}
-          </Text>
-        </TouchableOpacity>
-      )}
-
       <FlatList
         data={teFiltruara}
         keyExtractor={(item) => item.id}
         style={{ flex: 1 }}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
-        ListHeaderComponent={<OfertatJaves />}
+        ListHeaderComponent={
+          <>
+            <LinearGradient
+              colors={["#7C3AED", "#5B21B6"]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.header}
+            >
+              <View style={styles.headerTop}>
+                <View style={styles.headerTeksti}>
+                  <Text style={styles.pershendetje}>{t("Përshëndetje 👋")}</Text>
+                  <Text style={styles.heading}>{t("Çka po hajmë sot?")}</Text>
+                </View>
+
+                <Pressable
+                  style={styles.lokacioni}
+                  onPress={() => setZgjedhesiHapur(true)}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("Ndrysho qytetin, aktualisht {qyteti}", { qyteti })}
+                >
+                  <Text style={styles.lokacioniEmri} numberOfLines={1}>
+                    📍 {qyteti}
+                  </Text>
+                  <Text style={styles.lokacioniShigjeta}>▾</Text>
+                </Pressable>
+              </View>
+
+              <Text style={styles.subtitle}>
+                {eshteVizitor
+                  ? t("{n} restorante · po shfletoni si vizitor", { n: teFiltruara.length })
+                  : t("{n} restorante · gati për porosi", { n: teFiltruara.length })}
+              </Text>
+
+              <View style={styles.headerButtons}>
+                <Link href="/cart" asChild>
+                  <TouchableOpacity style={styles.cartButton}>
+                    <Text style={styles.cartButtonText}>{t("🛒 Shporta · {n}", { n: itemCount })}</Text>
+                  </TouchableOpacity>
+                </Link>
+              </View>
+            </LinearGradient>
+
+            {eshteVizitor && (
+              <TouchableOpacity
+                style={[styles.vizitorBanner, { backgroundColor: tema.kryesorSfond, borderColor: tema.kryesor }]}
+                onPress={dilSiVizitor}
+              >
+                <Text style={[styles.vizitorBannerText, { color: tema.kryesor }]}>
+                  {t("Vizitor · Hyni për të porositur")}
+                </Text>
+              </TouchableOpacity>
+            )}
+
+            <OfertatJaves />
+          </>
+        }
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={() => fetchRestaurants(true)} colors={[tema.kryesor]} />
         }
@@ -334,6 +323,8 @@ const styles = StyleSheet.create({
     backgroundColor: "#F6F4FF",
   },
   header: {
+    marginHorizontal: -16,
+    marginTop: -16,
     paddingHorizontal: 20,
     paddingTop: 22,
     paddingBottom: 20,
