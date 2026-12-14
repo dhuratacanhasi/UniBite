@@ -23,6 +23,7 @@ import { useSesioni } from "@/lib/sesioni";
 import { DEMO_RESTAURANTS } from "@/data/demo";
 import { useGjuha } from "@/i18n/GjuhaContext";
 import { bashkoKatalogun } from "@/lib/katalogu";
+import { periudhaJoaktive } from "@/lib/datat";
 import {
   AFATI_I_PRITJES_MS,
   gjendjaBosh,
@@ -70,7 +71,6 @@ export default function Home() {
         const { data, error } = await supabase
           .from("restaurants")
           .select("*")
-          .eq("is_active", true)
           .order("name", { ascending: true })
           .abortSignal(kontrolluesi.signal);
 
@@ -219,58 +219,79 @@ export default function Home() {
             </Pressable>
           </View>
         }
-        renderItem={({ item }) => (
-          <Link href={`/restaurant/${item.id}`} asChild>
-            <TouchableOpacity style={styles.card} activeOpacity={0.85}>
-              <View style={styles.cardMedia}>
-                {item.image_url ? (
-                  <Image source={{ uri: item.image_url }} style={styles.cardImage} resizeMode="cover" />
-                ) : (
-                  <View style={styles.cardImageFallback}>
-                    <Text style={styles.cardImageFallbackText}>🍽️</Text>
-                  </View>
-                )}
-                <LinearGradient
-                  colors={["transparent", "rgba(46,16,101,0.75)"]}
-                  style={styles.cardOverlay}
-                />
-                {item.rating ? (
-                  <View style={styles.ratingBadge}>
-                    <Text style={styles.ratingBadgeText}>★ {item.rating}</Text>
-                  </View>
-                ) : null}
-                <View style={styles.cardMediaTekst}>
-                  <Text style={styles.restaurantName} numberOfLines={1}>
-                    {eshteAnglisht
-                      ? item.name_en || item.name_sq || item.name
-                      : item.name_sq || item.name}
-                  </Text>
-                  {item.category ? <Text style={styles.category}>{item.category}</Text> : null}
-                </View>
-              </View>
+        renderItem={({ item }) => {
+          const joaktiv = item.is_active === false;
+          const periudha = periudhaJoaktive(item.joaktiv_nga, item.joaktiv_deri);
 
-              <View style={styles.cardBody}>
-                {(eshteAnglisht
-                  ? item.description_en || item.description_sq
-                  : item.description_sq) ? (
-                  <Text style={[styles.description, { color: tema.tekstDytësor }]} numberOfLines={2}>
-                    {eshteAnglisht
-                      ? item.description_en || item.description_sq
-                      : item.description_sq}
-                  </Text>
-                ) : null}
-                <View style={styles.cardFooter}>
-                  {item.delivery_time ? (
-                    <Text style={[styles.infoText, { color: tema.tekstDytësor }]}>🕒 {item.delivery_time}</Text>
+          return (
+            <Link href={`/restaurant/${item.id}`} asChild>
+              <TouchableOpacity style={[styles.card, joaktiv && styles.cardJoaktiv]} activeOpacity={0.85}>
+                <View style={styles.cardMedia}>
+                  {item.image_url ? (
+                    <Image
+                      source={{ uri: item.image_url }}
+                      style={[styles.cardImage, joaktiv && styles.cardImageJoaktiv]}
+                      resizeMode="cover"
+                    />
+                  ) : (
+                    <View style={styles.cardImageFallback}>
+                      <Text style={styles.cardImageFallbackText}>🍽️</Text>
+                    </View>
+                  )}
+                  <LinearGradient
+                    colors={["transparent", "rgba(46,16,101,0.75)"]}
+                    style={styles.cardOverlay}
+                  />
+                  {item.rating ? (
+                    <View style={styles.ratingBadge}>
+                      <Text style={styles.ratingBadgeText}>★ {item.rating}</Text>
+                    </View>
                   ) : null}
-                  {item.city ? (
-                    <Text style={[styles.infoText, { color: tema.tekstDytësor }]}>📍 {item.city}</Text>
+                  {joaktiv ? (
+                    <View style={styles.joaktivBadge}>
+                      <Text style={styles.joaktivBadgeTeksti}>
+                        {t("Joaktiv: {periudha}", { periudha: periudha || t("—") })}
+                      </Text>
+                    </View>
                   ) : null}
+                  <View style={styles.cardMediaTekst}>
+                    <Text style={styles.restaurantName} numberOfLines={1}>
+                      {eshteAnglisht
+                        ? item.name_en || item.name_sq || item.name
+                        : item.name_sq || item.name}
+                    </Text>
+                    {item.category ? <Text style={styles.category}>{item.category}</Text> : null}
+                  </View>
                 </View>
-              </View>
-            </TouchableOpacity>
-          </Link>
-        )}
+
+                <View style={styles.cardBody}>
+                  {joaktiv ? (
+                    <Text style={[styles.joaktivMesazh, { color: tema.tekstDytësor }]}>
+                      {t("Nuk mund të porositet deri më {periudha}", { periudha: periudha || t("—") })}
+                    </Text>
+                  ) : null}
+                  {(eshteAnglisht
+                    ? item.description_en || item.description_sq
+                    : item.description_sq) ? (
+                    <Text style={[styles.description, { color: tema.tekstDytësor }]} numberOfLines={2}>
+                      {eshteAnglisht
+                        ? item.description_en || item.description_sq
+                        : item.description_sq}
+                    </Text>
+                  ) : null}
+                  <View style={styles.cardFooter}>
+                    {item.delivery_time ? (
+                      <Text style={[styles.infoText, { color: tema.tekstDytësor }]}>🕒 {item.delivery_time}</Text>
+                    ) : null}
+                    {item.city ? (
+                      <Text style={[styles.infoText, { color: tema.tekstDytësor }]}>📍 {item.city}</Text>
+                    ) : null}
+                  </View>
+                </View>
+              </TouchableOpacity>
+            </Link>
+          );
+        }}
       />
 
       <ShiritiPoshtem />
@@ -441,6 +462,11 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
     elevation: 4,
   },
+  cardJoaktiv: {
+    backgroundColor: "#E5E7EB",
+    borderWidth: 1,
+    borderColor: "#D1D5DB",
+  },
   cardMedia: {
     height: 160,
     backgroundColor: "#EDE9FE",
@@ -453,6 +479,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
   },
+  cardImageJoaktiv: { opacity: 0.45 },
   cardImageFallback: {
     position: "absolute",
     top: 0,
@@ -481,6 +508,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
+  joaktivBadge: {
+    position: "absolute",
+    top: 12,
+    left: 12,
+    backgroundColor: "rgba(107,114,128,0.95)",
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  joaktivBadgeTeksti: { color: "#FFFFFF", fontSize: 11, fontWeight: "700" },
+  joaktivMesazh: { fontSize: 12, fontStyle: "italic", marginBottom: 4 },
   ratingBadgeText: {
     color: "#B45309",
     fontSize: 12,
