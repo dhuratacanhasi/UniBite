@@ -3,9 +3,12 @@ import {
   ActivityIndicator,
   Alert,
   Image,
+  Modal,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -20,6 +23,7 @@ import { useVizitori } from "@/context/VizitoriContext";
 import { useGjuha } from "@/i18n/GjuhaContext";
 import { plotesoRestorantin } from "@/lib/katalogu";
 import { gjendjaBoshRestorantet } from "@/lib/gjendja";
+import { formatoDatën, ngaTeksti } from "@/lib/datat";
 import { dil, useSesioni } from "@/lib/sesioni";
 import { supabase } from "@/lib/supabase";
 import { Restaurant } from "@/types";
@@ -36,6 +40,10 @@ export default function Profili() {
   const [loading, setLoading] = useState(true);
   const [dukeDale, setDukeDale] = useState(false);
   const [dukeFshire, setDukeFshire] = useState<string | null>(null);
+  const [menaxhoRestorantin, setMenaxhoRestorantin] = useState<Restaurant | null>(null);
+  const [dataNga, setDataNga] = useState("");
+  const [dataDeri, setDataDeri] = useState("");
+  const [dukeRuajtur, setDukeRuajtur] = useState(false);
 
   const iniciali = (perdoruesi?.email ?? "?").charAt(0).toUpperCase();
   const mundTeShoheRestorantet = perdoruesi?.role === "restaurant_owner" || perdoruesi?.role === "admin";
@@ -132,6 +140,68 @@ export default function Profili() {
         },
       ]
     );
+  }
+
+  function hapPeriudhen(r: Restaurant) {
+    setMenaxhoRestorantin(r);
+    setDataNga(r.joaktiv_nga ? formatoDatën(r.joaktiv_nga) : "");
+    setDataDeri(r.joaktiv_deri ? formatoDatën(r.joaktiv_deri) : "");
+  }
+
+  async function ruajPeriudhen(aktiv: boolean) {
+    const r = menaxhoRestorantin;
+    if (!r || !perdoruesi) return;
+
+    let nga: string | null = null;
+    let deri: string | null = null;
+
+    if (!aktiv) {
+      if (dataNga.trim() && !ngaTeksti(dataNga)) {
+        Alert.alert(t("Data nuk është e vlefshme"), t("Përdor formatin DD.MM.YYYY, p.sh. 01.01.2027."));
+        return;
+      }
+      if (dataDeri.trim() && !ngaTeksti(dataDeri)) {
+        Alert.alert(t("Data nuk është e vlefshme"), t("Përdor formatin DD.MM.YYYY, p.sh. 10.01.2027."));
+        return;
+      }
+      nga = ngaTeksti(dataNga);
+      deri = ngaTeksti(dataDeri);
+      if (nga && deri && deri < nga) {
+        Alert.alert(t("Data nuk është e vlefshme"), t("Data 'deri' duhet të jetë pas datës 'nga'."));
+        return;
+      }
+    }
+
+    setDukeRuajtur(true);
+    try {
+      const { error } = await supabase
+        .from("restaurants")
+        .update({ is_active: aktiv, joaktiv_nga: aktiv ? null : nga, joaktiv_deri: aktiv ? null : deri })
+        .eq("id", r.id)
+        .eq("pronari_id", perdoruesi.id);
+
+      if (error) {
+        Alert.alert(
+          t("Nuk u ruajt"),
+          `${error.message}${t("\n\nEkzekuto supabase/j8-joaktiv-data.sql në Supabase → SQL Editor.")}`
+        );
+        return;
+      }
+
+      setRestorantet((lista) =>
+        lista.map((x) =>
+          x.id === r.id
+            ? { ...x, is_active: aktiv, joaktiv_nga: aktiv ? null : nga, joaktiv_deri: aktiv ? null : deri }
+            : x
+        )
+      );
+      setMenaxhoRestorantin(null);
+      Alert.alert(t("Sukses"), t(aktiv ? "Restoranti u aktivizua." : "Periudha joaktive u ruajt."));
+    } catch (e) {
+      Alert.alert(t("Gabim"), (e as Error).message);
+    } finally {
+      setDukeRuajtur(false);
+    }
   }
 
   // Vizitori nuk ka llogari: i ofrojmë hyrjen.
@@ -348,6 +418,14 @@ export default function Profili() {
                 </TouchableOpacity>
 
                 <TouchableOpacity
+                  style={styles.periudhaButoni}
+                  onPress={() => hapPeriudhen(r)}
+                  accessibilityLabel={t("Cakto periudhën joaktive")}
+                >
+                  <Text style={styles.periudhaTeksti}>{t("Periudha")}</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
                   style={styles.fshiButoni}
                   onPress={() => fshiRestorantin(r)}
                   disabled={dukeFshire === r.id}
@@ -374,6 +452,62 @@ export default function Profili() {
       </TouchableOpacity>
 
       <Text style={[styles.versioni, { color: tema.tekstDytësor }]}>{t("UniBite · versioni 1.0.0")}</Text>
+
+      <Modal
+        visible={menaxhoRestorantin !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setMenaxhoRestorantin(null)}
+      >
+        <Pressable style={styles.periudhaSfond} onPress={() => setMenaxhoRestorantin(null)}>
+          <Pressable style={[styles.periudhaKarta, { backgroundColor: tema.kart }]} onPress={() => {}}>
+            <Text style={[styles.periudhaTitulli, { color: tema.tekst }]}>{t("Periudha joaktive")}</Text>
+            <Text style={[styles.periudhaPershkrimi, { color: tema.tekstDytësor }]}>
+              {t("Cakto datat kur ky restorant nuk mund të përdoret. Klientët do ta shohin shënimin.")}
+            </Text>
+
+            <Text style={[styles.periudhaEtiketa, { color: tema.tekst }]}>{t("Nga (DD.MM.YYYY)")}</Text>
+            <TextInput
+              style={[styles.periudhaFusha, { borderColor: tema.kufi, color: tema.tekst }]}
+              value={dataNga}
+              onChangeText={setDataNga}
+              placeholder="01.01.2027"
+              placeholderTextColor={tema.tekstDytësor}
+            />
+
+            <Text style={[styles.periudhaEtiketa, { color: tema.tekst }]}>{t("Deri (DD.MM.YYYY)")}</Text>
+            <TextInput
+              style={[styles.periudhaFusha, { borderColor: tema.kufi, color: tema.tekst }]}
+              value={dataDeri}
+              onChangeText={setDataDeri}
+              placeholder="10.01.2027"
+              placeholderTextColor={tema.tekstDytësor}
+            />
+
+            <TouchableOpacity
+              style={[styles.periudhaRuaj, { backgroundColor: "#DCFCE7" }]}
+              onPress={() => ruajPeriudhen(false)}
+              disabled={dukeRuajtur}
+            >
+              <Text style={styles.periudhaRuajTeksti}>
+                {dukeRuajtur ? t("Po ruhet...") : t("Ruaj si joaktiv")}
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.periudhaRuaj, { backgroundColor: tema.kryesor }]}
+              onPress={() => ruajPeriudhen(true)}
+              disabled={dukeRuajtur}
+            >
+              <Text style={[styles.periudhaRuajTeksti, { color: "#FFFFFF" }]}>{t("Aktivizo")}</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity onPress={() => setMenaxhoRestorantin(null)}>
+              <Text style={[styles.periudhaAnulo, { color: tema.tekstDytësor }]}>{t("Anulo")}</Text>
+            </TouchableOpacity>
+          </Pressable>
+        </Pressable>
+      </Modal>
     </ScrollView>
   );
 }
@@ -557,6 +691,15 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: "#EDE9FE",
   },
+  periudhaButoni: {
+    paddingHorizontal: 10,
+    height: 40,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#F3E8FF",
+  },
+  periudhaTeksti: { fontSize: 11, fontWeight: "700", color: "#6B21A8" },
   fshiButoni: {
     width: 40,
     height: 40,
@@ -565,6 +708,33 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: "#FEE2E2",
   },
+  periudhaSfond: {
+    flex: 1,
+    backgroundColor: "rgba(17,12,30,0.5)",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 20,
+  },
+  periudhaKarta: {
+    width: "100%",
+    maxWidth: 380,
+    borderRadius: 18,
+    padding: 20,
+    gap: 8,
+  },
+  periudhaTitulli: { fontSize: 19, fontWeight: "800" },
+  periudhaPershkrimi: { fontSize: 13, lineHeight: 18 },
+  periudhaEtiketa: { fontSize: 12, fontWeight: "700", marginTop: 4 },
+  periudhaFusha: {
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 14,
+  },
+  periudhaRuaj: { paddingVertical: 11, borderRadius: 12, alignItems: "center", marginTop: 4 },
+  periudhaRuajTeksti: { fontSize: 13, fontWeight: "700", color: "#374151" },
+  periudhaAnulo: { textAlign: "center", fontSize: 13, paddingVertical: 8 },
   fshiIkona: {
     fontSize: 18,
   },
