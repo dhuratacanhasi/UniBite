@@ -29,7 +29,7 @@ export default function Hyrja() {
   const { hyjSiVizitor } = useVizitori();
   const { t } = useGjuha();
   const tema = useTema();
-  const { modaliteti } = useModaliteti();
+  const { modalitetiAktiv } = useModaliteti();
   const [email, setEmail] = useState("");
   const [fjalekalimi, setFjalekalimi] = useState("");
   const [universiteti, setUniversiteti] = useState<University | null>(null);
@@ -82,7 +82,7 @@ export default function Hyrja() {
   return (
     <LinearGradient
       colors={
-        modaliteti === "dark"
+        modalitetiAktiv === "dark"
           ? ["#15121D", "#211C2B", "#35245A"]
           : ["#4C1D95", "#7C3AED", "#A78BFA"]
       }
@@ -226,7 +226,7 @@ export default function Hyrja() {
               disabled={duke}
               accessibilityRole="button"
             >
-              <Text style={[styles.butoniTekst, modaliteti === "dark" && { color: "#2E1065" }]}>
+              <Text style={[styles.butoniTekst, modalitetiAktiv === "dark" && { color: "#2E1065" }]}>
                 {duke ? t("Prisni…") : t("Hyr")}
               </Text>
             </Pressable>

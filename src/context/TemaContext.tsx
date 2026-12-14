@@ -1,8 +1,8 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { Appearance } from "react-native";
+import { Appearance, useColorScheme } from "react-native";
 import "expo-sqlite/localStorage/install";
 
-export type Modaliteti = "light" | "dark";
+export type Modaliteti = "light" | "dark" | "system";
 
 export type Tema = {
   kryesor: string;
@@ -43,28 +43,35 @@ const temat: Record<Modaliteti, Tema> = {
 type TemaContextValue = {
   tema: Tema;
   modaliteti: Modaliteti;
+  modalitetiAktiv: "light" | "dark";
   caktoModalitetin: (modaliteti: Modaliteti) => void;
 };
 
 const TemaContext = createContext<TemaContextValue>({
   tema: temat.light,
-  modaliteti: "light",
+  modaliteti: "system",
+  modalitetiAktiv: "light",
   caktoModalitetin: () => {},
 });
 
 export function TemaProvider({ children }: { children: ReactNode }) {
+  const skemaPajisjes = useColorScheme();
   const [modaliteti, caktoModalitetin] = useState<Modaliteti>(() => {
     const ruajtur = globalThis.localStorage?.getItem(CELESI);
-    return ruajtur === "dark" ? "dark" : "light";
+    if (ruajtur === "dark" || ruajtur === "light" || ruajtur === "system") return ruajtur;
+    return "system";
   });
+  const modalitetiAktiv = modaliteti === "system" ? skemaPajisjes ?? "light" : modaliteti;
 
   useEffect(() => {
     globalThis.localStorage?.setItem(CELESI, modaliteti);
-    Appearance.setColorScheme(modaliteti);
+    Appearance.setColorScheme(modaliteti === "system" ? "auto" : modaliteti);
   }, [modaliteti]);
 
   return (
-    <TemaContext.Provider value={{ tema: temat[modaliteti], modaliteti, caktoModalitetin }}>
+    <TemaContext.Provider
+      value={{ tema: temat[modalitetiAktiv], modaliteti, modalitetiAktiv, caktoModalitetin }}
+    >
       {children}
     </TemaContext.Provider>
   );
@@ -75,6 +82,6 @@ export function useTema(): Tema {
 }
 
 export function useModaliteti() {
-  const { modaliteti, caktoModalitetin } = useContext(TemaContext);
-  return { modaliteti, caktoModalitetin };
+  const { modaliteti, modalitetiAktiv, caktoModalitetin } = useContext(TemaContext);
+  return { modaliteti, modalitetiAktiv, caktoModalitetin };
 }

@@ -6,30 +6,32 @@ import { useGjuha } from "@/i18n/GjuhaContext";
 export function ButoniTema() {
   const { modaliteti, caktoModalitetin } = useModaliteti();
   const { t } = useGjuha();
-  const neDark = modaliteti === "dark";
+  const opsionet = [
+    { id: "light" as const, ikona: "☼", etiketa: t("Light"), ngjyra: "#F5B700" },
+    { id: "dark" as const, ikona: "☾", etiketa: t("Dark"), ngjyra: "#F5F3FF" },
+    { id: "system" as const, ikona: "◐", etiketa: t("Sipas pajisjes"), ngjyra: "#F5F3FF" },
+  ];
 
   return (
     <View style={styles.kapsula} accessibilityRole="toolbar">
-      <Pressable
-        onPress={() => caktoModalitetin("light")}
-        accessibilityRole="button"
-        accessibilityLabel={t("Light")}
-        accessibilityState={{ selected: !neDark }}
-        hitSlop={5}
-        style={[styles.opsioni, !neDark && styles.opsioniAktivLight]}
-      >
-        <Text style={[styles.dielli, !neDark && styles.ikonaAktive]}>☼</Text>
-      </Pressable>
-      <Pressable
-        onPress={() => caktoModalitetin("dark")}
-        accessibilityRole="button"
-        accessibilityLabel={t("Dark")}
-        accessibilityState={{ selected: neDark }}
-        hitSlop={5}
-        style={[styles.opsioni, neDark && styles.opsioniAktivDark]}
-      >
-        <Text style={[styles.hena, neDark && styles.ikonaAktive]}>☾</Text>
-      </Pressable>
+      {opsionet.map((opsioni) => {
+        const aktiv = modaliteti === opsioni.id;
+        return (
+          <Pressable
+            key={opsioni.id}
+            onPress={() => caktoModalitetin(opsioni.id)}
+            accessibilityRole="button"
+            accessibilityLabel={opsioni.etiketa}
+            accessibilityState={{ selected: aktiv }}
+            hitSlop={5}
+            style={[styles.opsioni, aktiv && styles.opsioniAktiv]}
+          >
+            <Text style={[styles.ikona, { color: aktiv ? "#5B21B6" : opsioni.ngjyra }]}>
+              {opsioni.ikona}
+            </Text>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
@@ -38,7 +40,7 @@ const styles = StyleSheet.create({
   kapsula: {
     flexDirection: "row",
     alignItems: "center",
-    width: 64,
+    width: 78,
     height: 32,
     padding: 3,
     borderRadius: 22,
@@ -53,9 +55,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  opsioniAktivLight: { backgroundColor: "#FFFFFF" },
-  opsioniAktivDark: { backgroundColor: "#FFFFFF" },
-  dielli: { color: "#F5B700", fontSize: 17, lineHeight: 20 },
-  hena: { color: "#F5F3FF", fontSize: 17, lineHeight: 20 },
-  ikonaAktive: { color: "#5B21B6" },
+  opsioniAktiv: { backgroundColor: "#FFFFFF" },
+  ikona: { fontSize: 16, lineHeight: 20 },
 });

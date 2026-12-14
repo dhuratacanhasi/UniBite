@@ -27,6 +27,7 @@ const ANGLISHT: Record<string, string> = {
   "Pamja e aplikacionit": "App appearance",
   Light: "Light",
   Dark: "Dark",
+  "Sipas pajisjes": "Use device setting",
   // #endregion
 
   // #region menuja dhe titujt
