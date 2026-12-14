@@ -12,6 +12,7 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 
 import { ButoniGjuhes } from "@/components/ButoniGjuhes";
+import { ButoniTema } from "@/components/ButoniTema";
 import { useVizitori } from "@/context/VizitoriContext";
 import { useGjuha } from "@/i18n/GjuhaContext";
 import { hyr, krijoLlogari } from "@/lib/sesioni";
@@ -86,6 +87,7 @@ export default function Hyrja() {
       <View pointerEvents="none" style={[styles.rrethi, styles.rrethiDy]} />
 
       <View style={styles.gjuha}>
+        <ButoniTema />
         <ButoniGjuhes />
       </View>
 
@@ -208,7 +210,7 @@ export default function Hyrja() {
 const styles = StyleSheet.create({
   ekrani: { flex: 1 },
   flex: { flex: 1 },
-  gjuha: { position: "absolute", top: 54, right: 18, zIndex: 10 },
+  gjuha: { position: "absolute", top: 54, right: 18, zIndex: 10, flexDirection: "row", alignItems: "center", gap: 8 },
   rrethi: { position: "absolute", borderRadius: 999, backgroundColor: "#ffffff" },
   rrethiNje: { width: 260, height: 260, top: -80, right: -70, opacity: 0.1 },
   rrethiDy: { width: 180, height: 180, bottom: 40, left: -60, opacity: 0.08 },

@@ -6,6 +6,7 @@ import { ButoniDil } from "@/components/ButoniDil";
 import { ButoniGjuhes } from "@/components/ButoniGjuhes";
 import { ButoniHyr } from "@/components/ButoniHyr";
 import { ButoniProfili } from "@/components/ButoniProfili";
+import { ButoniTema } from "@/components/ButoniTema";
 import { BesnikeriaProvider } from "@/context/BesnikeriaContext";
 import { CartProvider } from "@/context/CartContext";
 import { LokacioniProvider } from "@/context/LokacioniContext";
@@ -72,6 +73,7 @@ function Harta() {
           headerTitleStyle: { fontWeight: "700" },
           headerShadowVisible: false,
           contentStyle: { backgroundColor: tema.sfond },
+          headerRight: () => <ButoniTema />,
         }}
       >
       <Stack.Protected guard={kaGabimProfili}>
@@ -85,7 +87,8 @@ function Harta() {
             title: eshteVizitor ? t("UniBite · Vizitor") : "UniBite",
             headerRight: () =>
               eshteStudent || eshteVizitor ? (
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingRight: 4 }}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingRight: 4 }}>
+                  <ButoniTema />
                   <ButoniGjuhes />
                   {perdoruesi ? (
                     <>
@@ -127,7 +130,12 @@ function Harta() {
           name="owner/index"
           options={{
             title: t("Paneli i Pronarit"),
-            headerRight: () => <ButoniDil />,
+            headerRight: () => (
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                <ButoniTema />
+                <ButoniDil />
+              </View>
+            ),
           }}
         />
         <Stack.Screen
@@ -141,7 +149,12 @@ function Harta() {
           name="admin/index"
           options={{
             title: t("Paneli i Administratorit"),
-            headerRight: () => <ButoniDil />,
+            headerRight: () => (
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                <ButoniTema />
+                <ButoniDil />
+              </View>
+            ),
           }}
         />
         <Stack.Screen name="admin/perdoruesit" options={{ title: t("Përdoruesit") }} />
