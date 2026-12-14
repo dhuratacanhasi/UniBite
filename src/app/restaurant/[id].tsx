@@ -11,7 +11,7 @@ import {
 import { supabase } from "@/lib/supabase";
 import { MenuItem, Restaurant } from "@/types";
 import { LinearGradient } from "expo-linear-gradient";
-import { Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { router, Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -36,6 +36,7 @@ export default function RestaurantDetail() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [joaktiv, setJoaktiv] = useState(false);
 
   async function fetchMenu(isRefreshing = false) {
     try {
@@ -45,6 +46,7 @@ export default function RestaurantDetail() {
         setLoading(true);
       }
       setError(null);
+      setJoaktiv(false);
 
       // Vizitori lexon menunë demo; përdoruesi i kyçur lexon Supabase.
       if (eshteVizitor) {
@@ -75,6 +77,14 @@ export default function RestaurantDetail() {
 
       if (menuError) {
         setError(menuError.message);
+        return;
+      }
+
+      // Restoranti joaktiv nuk shfahet te klienti dhe nuk mund të porositet.
+      if (restData && restData.is_active === false) {
+        setRestoranti(plotesoRestorantin(restData));
+        setMenuItems([]);
+        setJoaktiv(true);
         return;
       }
 
@@ -133,6 +143,23 @@ export default function RestaurantDetail() {
         <Text style={[styles.errorText, { color: tema.tekstDytësor }]}>
           {error}
         </Text>
+      </View>
+    );
+  }
+
+  if (joaktiv) {
+    return (
+      <View style={[styles.centerContainer, { backgroundColor: tema.sfond }]}>
+        <Text style={styles.errorTitle}>{t("Restoranti është joaktiv")}</Text>
+        <Text style={[styles.errorText, { color: tema.tekstDytësor, textAlign: "center" }]}>
+          {t("Ky restorant nuk pranon porosi momentalisht. Provoni një restorant tjetër.")}
+        </Text>
+        <TouchableOpacity
+          style={[styles.joaktivButon, { backgroundColor: tema.kryesor }]}
+          onPress={() => router.back()}
+        >
+          <Text style={styles.joaktivButonTeksti}>{t("Kthehu te restorantet")}</Text>
+        </TouchableOpacity>
       </View>
     );
   }
@@ -321,6 +348,13 @@ const styles = StyleSheet.create({
     padding: 20,
     backgroundColor: "#F6F4FF",
   },
+  joaktivButon: {
+    marginTop: 18,
+    paddingHorizontal: 18,
+    paddingVertical: 11,
+    borderRadius: 12,
+  },
+  joaktivButonTeksti: { color: "#FFFFFF", fontWeight: "700", fontSize: 14 },
   listContent: {
     paddingBottom: 30,
   },

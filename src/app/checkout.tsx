@@ -19,6 +19,7 @@ import { usePorosite } from "@/context/PorositeContext";
 import { useTema } from "@/context/TemaContext";
 import { useVizitori } from "@/context/VizitoriContext";
 import { useGjuha } from "@/i18n/GjuhaContext";
+import { supabase } from "@/lib/supabase";
 
 type Pagesa = "cash" | "karte";
 
@@ -41,7 +42,28 @@ export default function Checkout() {
   const zbritja = perdorKuponin && kuponAktiv ? (total * kuponAktiv.zbritje) / 100 : 0;
   const totaliFundit = Math.max(0, total - zbritja);
 
+  async function restorantiEshteJoaktiv(): Promise<boolean> {
+    const restorantId = items[0]?.restaurantId;
+    if (!restorantId) return false;
+
+    const { data } = await supabase
+      .from("restaurants")
+      .select("is_active")
+      .eq("id", restorantId)
+      .maybeSingle();
+
+    return data?.is_active === false;
+  }
+
   async function perfundoPorosine() {
+    if (await restorantiEshteJoaktiv()) {
+      Alert.alert(
+        t("Restoranti është joaktiv"),
+        t("Nuk mund të porosisni nga ky restorant. Zgjidhni një restorant tjetër.")
+      );
+      return;
+    }
+
     if (zbritja > 0 && kuponAktiv) perdorKupon(kuponAktiv.id);
 
     await shtoPorosi({
@@ -80,7 +102,7 @@ export default function Checkout() {
     }
   }
 
-  function porosit() {
+  async function porosit() {
     if (dukeDeruar) return;
     if (!adresa.trim()) {
       Alert.alert(t("Mungon adresa"), t("Shkruani adresën / lokacionin e dorëzimit."));
@@ -95,6 +117,14 @@ export default function Checkout() {
 
     if (items.length === 0) {
       Alert.alert(t("Shporta është bosh"), t("Shtoni produkte para se të porosisni."));
+      return;
+    }
+
+    if (await restorantiEshteJoaktiv()) {
+      Alert.alert(
+        t("Restoranti është joaktiv"),
+        t("Nuk mund të porosisni nga ky restorant. Zgjidhni një restorant tjetër.")
+      );
       return;
     }
 
