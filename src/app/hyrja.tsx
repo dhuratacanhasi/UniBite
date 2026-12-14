@@ -184,10 +184,8 @@ const styles = StyleSheet.create({
   },
   marka: { alignItems: "center", gap: 8 },
   logoPlote: {
-    width: "100%",
-    height: 112,
-    borderRadius: 16,
-    backgroundColor: "#FFFFFF",
+    width: 230,
+    height: 214,
   },
   nentitulli: { fontSize: 15, color: "#EDE9FE" },
   karta: {

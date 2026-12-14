@@ -194,10 +194,8 @@ const styles = StyleSheet.create({
   permbajtja: { flexGrow: 1, justifyContent: "center", padding: 22, paddingTop: 70, paddingBottom: 40, gap: 26 },
   marka: { alignItems: "center", gap: 8 },
   logoPlote: {
-    width: "100%",
-    height: 112,
-    borderRadius: 16,
-    backgroundColor: "#FFFFFF",
+    width: 230,
+    height: 214,
   },
   karta: {
     borderRadius: 26,
