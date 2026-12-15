@@ -20,7 +20,7 @@ UniBite është një aplikacion mobil i ndërtuar me **Expo (React Native)** dhe
 - 🏙️ **Filtrimi sipas qytetit** (7 qytete) me katalog prej 20 restorantesh dhe 160 artikujsh.
 - 🛒 **Shportë dhe checkout** — qytet, adresë, telefon, mënyrë pagese (cash/kartë), shënime dhe përmbledhje e porosisë.
 - 🎁 **Programi i besnikërisë** — çdo 10 porosi të përfunduara fiton një kupon **−10%**, i cili aplikohet automatikisht në checkout. Ekran i dedikuar shpërblimesh.
-- 📦 **Ndjekja e porosisë** — statusi përditësohet automatikisht në kohë reale (Konfirmuar → Në përgatitje → Në rrugë → Dorëzuar).
+- 📦 **Porositë reale** — porositë ruhen në Supabase (`orders` / `order_items`) dhe statusi ndryshohet nga pronari i restorantit (pa timer automatik).
 - 🏪 **Menaxhimi i restoranteve** — përdoruesi mund të shtojë dhe të fshijë restorantin e vet; restorantet e tjera mbeten të pandryshueshme falë RLS-së.
 - 🌐 **Ndërfaqe dygjuhëshe** — shqip (parazgjedhur) dhe anglisht, duke përfshirë përmbajtjen e katalogut; zgjedhja ruhet në pajisje.
 - 📍 **Lokacion i pavarur** — qyteti i llogarisë (profili) është i ndarë nga qyteti i porosisë/dorëzimit.
@@ -60,9 +60,14 @@ src/
 └── types/               # Tipet TypeScript
 
 supabase/
-├── j6-hyrja-rls.sql     # Politikat RLS për restaurants / menu_items
-├── j6-fshirja.sql       # Politikat për fshirjen e restorantit të vet
-└── seed-katalogu.sql    # Të dhëna fillestare për katalogun
+├── seed-katalogu.sql      # Të dhëna fillestare për katalogun
+├── j6-hyrja-rls.sql       # Politikat RLS për restaurants / menu_items
+├── j6-fshirja.sql         # Politikat për fshirjen e restorantit të vet
+├── roles-profiles.sql     # Profilet, rolet dhe regjistrimi universitar
+├── j7-porosite.sql        # Porositë reale (orders / order_items) + RLS
+├── j8-joaktiv-data.sql    # Periudha joaktive për restorantet
+├── j9-menu-pronari.sql    # Menaxhimi i menusë nga pronari + RLS
+└── admin-rls.sql          # Politika shtesë leximi për adminin
 ```
 
 ## Instalimi dhe nisja
@@ -102,9 +107,16 @@ EXPO_PUBLIC_SUPABASE_ANON_KEY=<anon-key>
 
 Në **Supabase → SQL Editor**, ekzekuto skriptet sipas radhës:
 
-1. `supabase/seed-katalogu.sql` — krijon/plotëson katalogun e restoranteve dhe menutë.
-2. `supabase/j6-hyrja-rls.sql` — aktivizon RLS dhe politikat e qasjes për përdoruesit e kyçur.
-3. `supabase/j6-fshirja.sql` — lejon fshirjen e restorantit të vetëm të pronarit.
+1. `supabase/seed-katalogu.sql` — katalogu i restoranteve dhe menusë.
+2. `supabase/j6-hyrja-rls.sql` — RLS për restaurants/menu_items.
+3. `supabase/j6-fshirja.sql` — fshirja e restorantit të pronarit.
+4. `supabase/roles-profiles.sql` — profilet, rolet (student/pronar/admin).
+5. `supabase/j7-porosite.sql` — porositë reale dhe statusi.
+6. `supabase/j8-joaktiv-data.sql` — periudha joaktive e restorantit.
+7. `supabase/j9-menu-pronari.sql` — menaxhimi i menusë nga pronari.
+8. `supabase/admin-rls.sql` — qasja e adminit për lexim të të dhënave.
+
+> Nëse SQL Editor lejon vetëm një deklaratë për “Run”, ekzekuto secilën deklaratë veç e veç.
 
 ### Modeli i sigurisë (RLS)
 
@@ -113,17 +125,23 @@ Në **Supabase → SQL Editor**, ekzekuto skriptet sipas radhës:
 - `pronari_id` mbushet automatikisht nga serveri me `auth.uid()`; klienti nuk e dërgon.
 - Shtimi dhe ndryshimi lejohen vetëm për rreshtat e pronarit.
 
-## Të dhënat dhe gjendja lokale
+## Të dhënat dhe ruajtja
 
 | Të dhëna | Ruajtja |
 | --- | --- |
-| Porositë e përfunduara | `unibite_porosite:<userId>` |
-| Kuponat | `unibite_kuponat:<userId>` |
-| Historiku i porosive | `unibite_porosite_histori:<userId>` |
-| Gjuha | `unibite_gjuha` |
-| Qyteti i llogarisë | `unibite_qyteti_llogarise:<userId>` |
+| Porositë dhe artikujt e porosisë | Supabase (`orders`, `order_items`) |
+| Profili/roli i përdoruesit | Supabase (`profiles`) |
+| Kuponat/besnikëria | Lokale në pajisje (`unibite_kuponat:<userId>`) |
+| Gjuha | Lokale në pajisje (`unibite_gjuha`) |
+| Qyteti i llogarisë | Lokale në pajisje (`unibite_qyteti_llogarise:<userId>`) |
 
-Porositë dhe kuponat janë lokale për çdo llogari; vizitorët nuk shohin të dhëna të llogarive tjera.
+Porositë ruhen në server (Supabase) dhe statusi i tyre ndryshohet nga pronari i restorantit. Kuponat dhe preferencat ruhen lokalisht për çdo llogari.
+
+## Dorëzimi (16 dhjetor 2026)
+
+- Checklist: [docs/checklist-dorezimi-16-dhjetor.md](docs/checklist-dorezimi-16-dhjetor.md)
+- Politika e privatësisë: [docs/privacy-policy.html](docs/privacy-policy.html)
+- Pas aktivizimit të GitHub Pages (main / `docs`), URL publike: `https://dhuratacanhasi.github.io/UniBite/privacy-policy.html`
 
 ## Ekipi
 
