@@ -11,7 +11,7 @@ import {
   View,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { router } from "expo-router";
+import { Href, router } from "expo-router";
 
 import { ButoniGjuhes } from "@/components/ButoniGjuhes";
 import { ButoniTema } from "@/components/ButoniTema";
@@ -138,7 +138,7 @@ export default function Hyrja() {
 
             <View style={styles.lidhjaRreshti}>
               <Text style={{ color: tema.tekstDytësor }}>{t("Nuk ke llogari?")}</Text>
-              <Pressable onPress={() => router.push("/regjistrimi")} accessibilityRole="link">
+              <Pressable onPress={() => router.push("/regjistrimi" as Href)} accessibilityRole="link">
                 <Text style={[styles.lidhja, { color: tema.kryesor }]}>{t("Krijo llogari")}</Text>
               </Pressable>
             </View>

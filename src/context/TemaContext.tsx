@@ -17,7 +17,7 @@ export type Tema = {
 
 const CELESI = "unibite_tema";
 
-const temat: Record<Modaliteti, Tema> = {
+const temat: Record<"light" | "dark", Tema> = {
   light: {
     kryesor: "#7C3AED",
     kryesorSfond: "#EDE9FE",
