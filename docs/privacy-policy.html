@@ -5,216 +5,245 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>UniBite - Politika e Privatësisë / Privacy Policy</title>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 900px; margin: 40px auto; padding: 0 20px; line-height: 1.7; color: #1f2937; }
-    h1, h2, h3 { color: #5B21B6; }
+    :root {
+      --bg: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --heading: #5B21B6;
+      --card: #faf7ff;
+      --border: #e9d5ff;
+      --link: #5B21B6;
+      --btn-bg: #f3f4f6;
+      --btn-text: #374151;
+      --btn-active-bg: #5B21B6;
+      --btn-active-text: #ffffff;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #111827;
+        --text: #e5e7eb;
+        --muted: #9ca3af;
+        --heading: #c4b5fd;
+        --card: #1f2937;
+        --border: #374151;
+        --link: #c4b5fd;
+        --btn-bg: #374151;
+        --btn-text: #e5e7eb;
+        --btn-active-bg: #7c3aed;
+        --btn-active-text: #ffffff;
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #111827;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --heading: #c4b5fd;
+      --card: #1f2937;
+      --border: #374151;
+      --link: #c4b5fd;
+      --btn-bg: #374151;
+      --btn-text: #e5e7eb;
+      --btn-active-bg: #7c3aed;
+      --btn-active-text: #ffffff;
+    }
+    :root[data-theme="light"] {
+      --bg: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --heading: #5B21B6;
+      --card: #faf7ff;
+      --border: #e9d5ff;
+      --link: #5B21B6;
+      --btn-bg: #f3f4f6;
+      --btn-text: #374151;
+      --btn-active-bg: #5B21B6;
+      --btn-active-text: #ffffff;
+    }
+    body { font-family: Arial, sans-serif; max-width: 920px; margin: 32px auto; padding: 0 20px; line-height: 1.75; color: var(--text); background: var(--bg); }
+    h1, h2, h3 { color: var(--heading); }
     h1 { margin-bottom: 4px; }
-    h2 { margin-top: 28px; }
-    h3 { margin-top: 20px; color: #374151; }
-    .muted { color: #6b7280; }
-    a { color: #5B21B6; }
-    hr { border: none; border-top: 2px solid #e5e7eb; margin: 40px 0; }
+    h3 { margin-top: 22px; }
+    .muted { color: var(--muted); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; margin: 16px 0; }
+    a { color: var(--link); }
+    hr { border: none; border-top: 2px solid var(--border); margin: 40px 0; }
     ul { padding-left: 22px; }
     li { margin: 6px 0; }
-    .brand { margin-top: 28px; font-weight: 700; color: #5B21B6; }
+    .topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
+    .theme-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .theme-label { font-size: 13px; color: var(--muted); margin-right: 4px; }
+    .theme-btn { border: 1px solid var(--border); background: var(--btn-bg); color: var(--btn-text); padding: 6px 12px; border-radius: 999px; cursor: pointer; font-size: 13px; }
+    .theme-btn.active { background: var(--btn-active-bg); color: var(--btn-active-text); border-color: var(--btn-active-bg); }
   </style>
 </head>
 <body>
-  <h1>POLITIKA E PRIVATËSISË</h1>
-  <p class="muted"><strong>UniBite – Aplikacion për porositjen e ushqimit</strong><br />Përditësuar më / Last updated: 16.04.2026</p>
+  <div class="topbar">
+    <div>
+      <h1>UniBite – Politika e Privatësisë</h1>
+      <p class="muted"><strong>Përditësuar më: 16.12.2026</strong></p>
+    </div>
+    <div class="theme-controls" aria-label="Zgjedh pamjen">
+      <span class="theme-label">Pamja:</span>
+      <button class="theme-btn" data-theme-choice="system" type="button">Default</button>
+      <button class="theme-btn" data-theme-choice="light" type="button">Light</button>
+      <button class="theme-btn" data-theme-choice="dark" type="button">Dark</button>
+    </div>
+  </div>
 
-  <h2>1. Hyrje</h2>
-  <p>Mirë se vini në <strong>UniBite</strong>!</p>
-  <p>UniBite është një aplikacion mobil që synon të lehtësojë porositjen e ushqimit nga restorantet lokale, duke u mundësuar përdoruesve të shfletojnë restorantet, të zgjedhin produktet dhe të menaxhojnë porositë e tyre në mënyrë të thjeshtë dhe praktike.</p>
-  <p>Respektimi i privatësisë dhe mbrojtja e të dhënave personale të përdoruesve janë të rëndësishme për ne. Kjo Politikë e Privatësisë shpjegon se cilat të dhëna mund të mbledhim, për çfarë qëllimesh i përdorim, ku i ruajmë dhe me kë mund t'i ndajmë.</p>
-  <p>Duke përdorur UniBite, ju pranoni praktikat e përshkruara në këtë politikë.</p>
+  <div class="card">
+    <p>UniBite është një aplikacion mobil për porositjen e ushqimit nga restorantet lokale në Mitrovicë. Kjo politikë shpjegon qartë se cilat të dhëna mbledhim, pse i mbledhim, ku i ruajmë dhe çfarë të drejtash keni ju si përdorues.</p>
+  </div>
 
-  <h2>2. Të dhënat personale që mbledhim</h2>
-  <p>Në varësi të mënyrës se si e përdorni aplikacionin, mund të përpunojmë kategoritë e mëposhtme të të dhënave:</p>
+  <h3>1. Hyrje</h3>
+  <p>Mirë se vini në <strong>UniBite</strong>. Duke përdorur aplikacionin, ju pranoni praktikat e përshkruara në këtë politikë. Nëse nuk pajtoheni me këtë politikë, ju lutemi mos e përdorni aplikacionin.</p>
 
-  <h3>2.1. Të dhënat e llogarisë</h3>
+  <h3>2. Të dhënat që mbledhim</h3>
+  <p>Mund të mbledhim këto kategori të dhënash, në varësi të mënyrës se si e përdorni aplikacionin:</p>
   <ul>
-    <li>Adresa e email-it.</li>
-    <li>Fjalëkalimi, i cili menaxhohet përmes shërbimit Supabase Auth.</li>
-    <li>Informacioni bazë i profilit dhe institucioni arsimor, nëse është dhënë gjatë regjistrimit.</li>
+    <li><strong>Të dhënat e llogarisë:</strong> adresa e email-it, fjalëkalimi (i menaxhuar përmes Supabase Auth) dhe informacione bazë të profilit që vendosni ju.</li>
+    <li><strong>Të dhënat e porosisë:</strong> restoranti i zgjedhur, produktet, sasia, qyteti, adresa e dorëzimit, numri i telefonit, mënyra e pagesës, shënimet/udhëzimet dhe statusi i porosisë.</li>
+    <li><strong>Të dhënat lokale në pajisje:</strong> shporta, gjuha e zgjedhur, qyteti, preferencat e aplikacionit dhe cilësime të tjera lokale.</li>
   </ul>
 
-  <h3>2.2. Të dhënat e porosive</h3>
+  <h3>3. Si i përdorim të dhënat</h3>
+  <p>Të dhënat i përdorim vetëm për qëllime të lidhura me funksionimin e UniBite, përfshirë:</p>
   <ul>
-    <li>Emri i restorantit të përzgjedhur.</li>
-    <li>Produktet dhe artikujt e porositur.</li>
-    <li>Qyteti dhe adresa e dorëzimit.</li>
-    <li>Numri i telefonit, nëse kërkohet për porosinë.</li>
-    <li>Mënyra e pagesës.</li>
-    <li>Shënimet ose udhëzimet shtesë të dhëna nga përdoruesi.</li>
-    <li>Informacioni mbi statusin dhe historikun e porosive.</li>
-  </ul>
-
-  <h3>2.3. Të dhënat e ruajtura në pajisje</h3>
-  <p>Aplikacioni mund të ruajë lokalisht disa informacione për të përmirësuar përvojën e përdorimit, si:</p>
-  <ul>
-    <li>Përmbajtja e shportës.</li>
-    <li>Gjuha e përzgjedhur.</li>
-    <li>Qyteti i përzgjedhur.</li>
-    <li>Preferencat dhe cilësimet e aplikacionit.</li>
-  </ul>
-
-  <h2>3. Qëllimi i përpunimit të të dhënave</h2>
-  <p>Të dhënat përdoren vetëm për qëllime që lidhen me funksionimin dhe përmirësimin e shërbimeve të UniBite, përfshirë:</p>
-  <ul>
-    <li>Krijimin dhe menaxhimin e llogarive të përdoruesve.</li>
-    <li>Identifikimin dhe autentifikimin e përdoruesve.</li>
+    <li>Krijimin dhe menaxhimin e llogarisë suaj.</li>
+    <li>Identifikimin dhe autentifikimin e përdoruesit.</li>
     <li>Shfaqjen e restoranteve dhe produkteve.</li>
     <li>Krijimin, ruajtjen dhe menaxhimin e porosive.</li>
-    <li>Komunikimin ndërmjet përdoruesit dhe restorantit për realizimin e porosisë.</li>
-    <li>Përmirësimin e funksionalitetit dhe përvojës së përdoruesit.</li>
-    <li>Ruajtjen e sigurisë dhe parandalimin e keqpërdorimit të aplikacionit.</li>
+    <li>Komunikimin me restorantin për realizimin e porosisë (p.sh. adresa/telefoni i dorëzimit).</li>
+    <li>Përmirësimin e funksionalitetit, sigurisë dhe përvojës në aplikacion.</li>
   </ul>
 
-  <h2>4. Ruajtja dhe siguria e të dhënave</h2>
-  <p>UniBite përdor <strong>Supabase</strong> për autentifikimin e përdoruesve dhe ruajtjen e të dhënave në bazën e të dhënave.</p>
-  <p>Ne synojmë të mbrojmë të dhënat personale përmes masave të përshtatshme teknike dhe organizative, duke përfshirë kontrollin e qasjes dhe mekanizmat e sigurisë të platformës.</p>
-  <p>Megjithatë, asnjë sistem elektronik nuk mund të garantojë siguri absolute. Për këtë arsye, ne punojmë vazhdimisht për të zvogëluar rrezikun e qasjes së paautorizuar, humbjes ose keqpërdorimit të të dhënave.</p>
+  <h3>4. Ruajtja dhe siguria</h3>
+  <p>Të dhënat e llogarisë dhe porosive ruhen përmes <strong>Supabase</strong> (autentifikim dhe bazë të dhënash). Disa preferenca ruhen vetëm në pajisjen tuaj.</p>
+  <p>Ne aplikojmë masa të arsyeshme teknike dhe organizative për të mbrojtur të dhënat nga qasja e paautorizuar, humbja ose keqpërdorimi. Megjithatë, asnjë sistem elektronik nuk është plotësisht i sigurt.</p>
 
-  <h2>5. Ndarja e të dhënave me palët e treta</h2>
-  <p>UniBite nuk i shet të dhënat personale të përdoruesve.</p>
-  <p>Të dhënat mund të ndahen vetëm kur kjo është e nevojshme për ofrimin e shërbimit:</p>
-  <p><strong>Restorantet:</strong> Informacioni përkatës i porosisë, përfshirë produktet, adresën dhe numrin e telefonit, mund t'i vihet në dispozicion restorantit të përzgjedhur për përgatitjen dhe dorëzimin e porosisë.</p>
-  <p><strong>Supabase:</strong> Përdoret si ofrues i infrastrukturës për autentifikimin dhe ruajtjen e të dhënave.</p>
-  <p>Të dhënat nuk ndahen me palë të tjera për qëllime marketingu pa një bazë të përshtatshme ligjore.</p>
-
-  <h2>6. Të drejtat e përdoruesve</h2>
-  <p>Përdoruesit kanë të drejtë të kërkojnë, në përputhje me legjislacionin në fuqi:</p>
+  <h3>5. Ndarja e të dhënave</h3>
+  <p>UniBite <strong>nuk i shet</strong> të dhënat personale. Të dhënat ndahen vetëm kur është e nevojshme për ofrimin e shërbimit:</p>
   <ul>
-    <li>Informacion mbi të dhënat personale që përpunohen.</li>
-    <li>Qasje në të dhënat e tyre personale.</li>
-    <li>Korrigjimin e të dhënave të pasakta.</li>
-    <li>Fshirjen e të dhënave personale, kur plotësohen kushtet ligjore.</li>
-    <li>Kufizimin e përpunimit në rastet e parashikuara me ligj.</li>
-    <li>Tërheqjen e pëlqimit, kur përpunimi bazohet në pëlqim.</li>
+    <li><strong>Restorantet:</strong> informacioni i porosisë (produktet, adresa, telefoni, shënimet) i dërgohet restorantit që zgjidhni, që porosia të realizohet.</li>
+    <li><strong>Supabase:</strong> përdoret si ofrues i infrastrukturës për autentifikim dhe ruajtje të të dhënave.</li>
   </ul>
 
-  <h2>7. Fshirja e llogarisë dhe të dhënave</h2>
-  <p>Përdoruesit mund të kërkojnë fshirjen e llogarisë së tyre dhe të të dhënave personale duke na kontaktuar në adresat elektronike të paraqitura në seksionin e kontaktit.</p>
-  <p>Kërkesat do të shqyrtohen dhe do të trajtohen në përputhje me legjislacionin në fuqi.</p>
-  <p>Disa të dhëna mund të ruhen për aq kohë sa kërkohet nga detyrimet ligjore ose për zgjidhjen e çështjeve të hapura.</p>
-
-  <h2>8. Ruajtja e të dhënave</h2>
-  <p>Të dhënat personale ruhen vetëm për aq kohë sa është e nevojshme për qëllimet për të cilat janë mbledhur, për funksionimin e aplikacionit dhe për përmbushjen e detyrimeve ligjore.</p>
-  <p>Të dhënat lokale mund të hiqen duke fshirë të dhënat e aplikacionit ose duke e çinstaluar atë, varësisht nga mënyra e ruajtjes në pajisje. Çinstalimi nuk garanton fshirjen e të dhënave të ruajtura në server.</p>
-
-  <h2>9. Privatësia e të miturve</h2>
-  <p>UniBite nuk synon të mbledhë me vetëdije të dhëna personale nga fëmijët në kundërshtim me legjislacionin në fuqi. Nëse konstatohet se janë mbledhur të dhëna të tilla pa bazën e nevojshme ligjore, do të ndërmerren hapa për trajtimin e tyre.</p>
-
-  <h2>10. Ndryshimet në Politikën e Privatësisë</h2>
-  <p>Kjo politikë mund të përditësohet herë pas here për të reflektuar ndryshimet në funksionalitetin e aplikacionit, praktikat e përpunimit të të dhënave ose kërkesat ligjore.</p>
-  <p>Çdo ndryshim do të publikohet në këtë faqe së bashku me datën e përditësimit.</p>
-
-  <h2>11. Kontakti</h2>
-  <p>Për pyetje, kërkesa ose shqetësime lidhur me privatësinë dhe të dhënat personale, mund të na kontaktoni përmes adresave elektronike:</p>
+  <h3>6. Të drejtat tuaja</h3>
+  <p>Në përputhje me legjislacionin në fuqi, ju mund të kërkoni:</p>
   <ul>
-    <li><strong>Dhurata Canhasi:</strong> <a href="mailto:dhurate.canhasi@umib.net">dhurate.canhasi@umib.net</a></li>
-    <li><strong>Elma Arifi:</strong> <a href="mailto:elma.arifi@umib.net">elma.arifi@umib.net</a></li>
+    <li>Qasje në të dhënat tuaja personale.</li>
+    <li>Korrigjim të të dhënave të pasakta.</li>
+    <li>Fshirje të llogarisë dhe të dhënave, kur është e aplikueshme.</li>
+    <li>Informacion rreth mënyrës së përpunimit të të dhënave.</li>
   </ul>
-  <p class="brand">UniBite – Porosit më lehtë, shijo më shumë!</p>
+
+  <h3>7. Fshirja e llogarisë dhe ruajtja</h3>
+  <p>Mund të kërkoni fshirjen e llogarisë dhe të dhënave personale duke na kontaktuar me email. Kërkesat trajtohen në përputhje me ligjin. Disa të dhëna mund të ruhen për një periudhë të kufizuar kur kërkohet nga detyrime ligjore.</p>
+  <p>Të dhënat lokale në pajisje mund të hiqen duke pastruar të dhënat e aplikacionit ose duke e çinstaluar aplikacionin (kjo nuk fshin automatikisht të dhënat e ruajtura në server).</p>
+
+  <h3>8. Ndryshimet në këtë politikë</h3>
+  <p>Kjo politikë mund të përditësohet herë pas here. Çdo ndryshim do të publikohet në këtë faqe me datën e përditësimit.</p>
+
+  <h3>9. Kontakti</h3>
+  <p>Për pyetje ose kërkesa lidhur me privatësinë, na kontaktoni:</p>
+  <ul>
+    <li><a href="mailto:dhurate.canhasi@umib.net">dhurate.canhasi@umib.net</a></li>
+    <li><a href="mailto:elma.arifi@umib.net">elma.arifi@umib.net</a></li>
+  </ul>
 
   <hr />
 
-  <h1>PRIVACY POLICY</h1>
-  <p class="muted"><strong>UniBite – Food Ordering Application</strong><br />Last updated: 16.04.2026</p>
+  <h1>UniBite – Privacy Policy</h1>
+  <p class="muted"><strong>Last updated: December 16, 2026</strong></p>
 
-  <h2>1. Introduction</h2>
-  <p>Welcome to <strong>UniBite</strong>!</p>
-  <p>UniBite is a mobile application designed to make ordering food from local restaurants easier. It allows users to browse restaurants, explore food products, place orders, and manage their ordering experience.</p>
-  <p>We value your privacy and are committed to protecting your personal information. This Privacy Policy explains what information we may collect, how we use it, where it is stored, and when it may be shared.</p>
-  <p>By using UniBite, you acknowledge the practices described in this policy.</p>
+  <div class="card">
+    <p>UniBite is a mobile application for ordering food from local restaurants in Mitrovica. This policy clearly explains what data we collect, why we collect it, where it is stored, and what rights you have as a user.</p>
+  </div>
 
-  <h2>2. Information We Collect</h2>
-  <p>Depending on how you use the application, we may process the following categories of information:</p>
+  <h3>1. Introduction</h3>
+  <p>Welcome to <strong>UniBite</strong>. By using the app, you agree to the practices described in this policy. If you do not agree with this policy, please do not use the app.</p>
 
-  <h3>2.1. Account Information</h3>
+  <h3>2. Information We Collect</h3>
+  <p>We may collect the following categories of information, depending on how you use the app:</p>
   <ul>
-    <li>Email address.</li>
-    <li>Password, securely managed through Supabase Auth.</li>
-    <li>Basic profile information and educational institution, if provided during registration.</li>
+    <li><strong>Account information:</strong> email address, password (managed through Supabase Auth), and basic profile information you provide.</li>
+    <li><strong>Order information:</strong> selected restaurant, products, quantity, city, delivery address, phone number, payment method, notes/instructions, and order status.</li>
+    <li><strong>Local device data:</strong> cart, selected language, city, app preferences, and other local settings.</li>
   </ul>
 
-  <h3>2.2. Order Information</h3>
+  <h3>3. How We Use Information</h3>
+  <p>We use data only for purposes related to operating UniBite, including:</p>
   <ul>
-    <li>Name of the selected restaurant.</li>
-    <li>Ordered products and items.</li>
-    <li>City and delivery address.</li>
-    <li>Phone number, when required for order fulfillment.</li>
-    <li>Selected payment method.</li>
-    <li>Additional notes or delivery instructions.</li>
-    <li>Order status and order history.</li>
-  </ul>
-
-  <h3>2.3. Information Stored on Your Device</h3>
-  <p>The application may locally store certain information to improve your experience, including:</p>
-  <ul>
-    <li>Shopping cart contents.</li>
-    <li>Selected language.</li>
-    <li>Selected city.</li>
-    <li>Application preferences and settings.</li>
-  </ul>
-
-  <h2>3. How We Use Your Information</h2>
-  <p>We use the collected information for purposes related to operating and improving UniBite, including:</p>
-  <ul>
-    <li>Creating and managing user accounts.</li>
+    <li>Creating and managing your account.</li>
     <li>Authenticating users.</li>
-    <li>Displaying restaurants and food products.</li>
+    <li>Displaying restaurants and products.</li>
     <li>Creating, storing, and managing orders.</li>
-    <li>Facilitating communication between users and restaurants.</li>
-    <li>Improving application functionality and user experience.</li>
-    <li>Maintaining application security and preventing misuse.</li>
+    <li>Communicating with the restaurant to fulfill your order (e.g., delivery address/phone).</li>
+    <li>Improving app functionality, security, and user experience.</li>
   </ul>
 
-  <h2>4. Data Storage and Security</h2>
-  <p>UniBite uses <strong>Supabase</strong> for user authentication and database storage.</p>
-  <p>We aim to protect personal information through appropriate technical and organizational measures, including access controls and the security mechanisms provided by the platform.</p>
-  <p>However, no electronic storage or transmission system can guarantee absolute security. We continuously aim to reduce the risk of unauthorized access, loss, or misuse of personal information.</p>
+  <h3>4. Storage and Security</h3>
+  <p>Account and order data is stored through <strong>Supabase</strong> (authentication and database). Some preferences are stored only on your device.</p>
+  <p>We apply reasonable technical and organizational measures to protect data from unauthorized access, loss, or misuse. However, no electronic system is completely secure.</p>
 
-  <h2>5. Sharing of Information with Third Parties</h2>
-  <p>UniBite does not sell users' personal information.</p>
-  <p>Information may be shared only when necessary to provide the service:</p>
-  <p><strong>Restaurants:</strong> Relevant order information, including ordered items, delivery address, and phone number, may be made available to the selected restaurant so that the order can be prepared and delivered.</p>
-  <p><strong>Supabase:</strong> Used as an infrastructure provider for authentication and data storage.</p>
-  <p>Information is not shared with other parties for marketing purposes without an appropriate legal basis.</p>
-
-  <h2>6. Your Privacy Rights</h2>
-  <p>Subject to applicable law, users may have the right to:</p>
+  <h3>5. Information Sharing</h3>
+  <p>UniBite <strong>does not sell</strong> personal data. Data is shared only when necessary to provide the service:</p>
   <ul>
-    <li>Request information about the processing of their personal data.</li>
-    <li>Access their personal information.</li>
-    <li>Request correction of inaccurate information.</li>
-    <li>Request deletion of their personal information where legally applicable.</li>
-    <li>Request restriction of processing where provided by law.</li>
-    <li>Withdraw consent where processing is based on consent.</li>
+    <li><strong>Restaurants:</strong> order information (items, address, phone, notes) is shared with the restaurant you choose so the order can be fulfilled.</li>
+    <li><strong>Supabase:</strong> used as the infrastructure provider for authentication and data storage.</li>
   </ul>
 
-  <h2>7. Account and Data Deletion</h2>
-  <p>Users may request the deletion of their account and associated personal information by contacting us through the email addresses listed in the Contact section.</p>
-  <p>Requests will be reviewed and handled in accordance with applicable legal requirements.</p>
-  <p>Certain information may need to be retained where required by law or necessary to resolve outstanding matters.</p>
-
-  <h2>8. Data Retention</h2>
-  <p>Personal information is retained only for as long as necessary to fulfill the purposes for which it was collected, operate the application, and comply with applicable legal obligations.</p>
-  <p>Locally stored information may be removed by clearing application data or uninstalling the application, depending on the storage method. Uninstalling the application does not guarantee deletion of information stored on our servers.</p>
-
-  <h2>9. Children's Privacy</h2>
-  <p>UniBite does not knowingly collect children's personal information in violation of applicable laws. If we become aware that such information has been collected without the necessary legal basis, we will take appropriate steps to address it.</p>
-
-  <h2>10. Changes to This Privacy Policy</h2>
-  <p>We may update this Privacy Policy from time to time to reflect changes in application functionality, data processing practices, or legal requirements.</p>
-  <p>Any updates will be published on this page together with the revised date.</p>
-
-  <h2>11. Contact Us</h2>
-  <p>If you have any questions, requests, or concerns regarding privacy and personal information, please contact us:</p>
+  <h3>6. Your Rights</h3>
+  <p>Subject to applicable law, you may request:</p>
   <ul>
-    <li><strong>Dhurata Canhasi:</strong> <a href="mailto:dhurate.canhasi@umib.net">dhurate.canhasi@umib.net</a></li>
-    <li><strong>Elma Arifi:</strong> <a href="mailto:elma.arifi@umib.net">elma.arifi@umib.net</a></li>
+    <li>Access to your personal data.</li>
+    <li>Correction of inaccurate data.</li>
+    <li>Deletion of your account and data, where applicable.</li>
+    <li>Information about how your data is processed.</li>
   </ul>
-  <p class="brand">UniBite – Order easier, enjoy more!</p>
+
+  <h3>7. Account Deletion and Retention</h3>
+  <p>You can request deletion of your account and personal data by contacting us by email. Requests are handled in accordance with applicable law. Some data may be retained for a limited period when required by legal obligations.</p>
+  <p>Local device data can be removed by clearing app data or uninstalling the app (this does not automatically delete data stored on the server).</p>
+
+  <h3>8. Changes to This Policy</h3>
+  <p>This policy may be updated from time to time. Any changes will be published on this page with the updated date.</p>
+
+  <h3>9. Contact</h3>
+  <p>For privacy-related questions or requests, contact us:</p>
+  <ul>
+    <li><a href="mailto:dhurate.canhasi@umib.net">dhurate.canhasi@umib.net</a></li>
+    <li><a href="mailto:elma.arifi@umib.net">elma.arifi@umib.net</a></li>
+  </ul>
+
+  <script>
+    (function () {
+      var key = "unibite-privacy-theme";
+      var root = document.documentElement;
+      var buttons = Array.prototype.slice.call(document.querySelectorAll("[data-theme-choice]"));
+
+      function apply(choice) {
+        if (choice === "light" || choice === "dark") {
+          root.setAttribute("data-theme", choice);
+        } else {
+          root.removeAttribute("data-theme");
+          choice = "system";
+        }
+        buttons.forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-theme-choice") === choice);
+        });
+      }
+
+      var saved = localStorage.getItem(key) || "system";
+      apply(saved);
+
+      buttons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var choice = btn.getAttribute("data-theme-choice") || "system";
+          localStorage.setItem(key, choice);
+          apply(choice);
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
