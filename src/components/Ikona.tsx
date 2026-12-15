@@ -5,9 +5,9 @@ import { useTema } from "@/context/TemaContext";
 export type LlojiIkone = "lokacioni" | "shporta" | "restoranti";
 
 const BURIMET: Record<LlojiIkone, number> = {
-  lokacioni: require("../assets/images/location-icon.png"),
-  shporta: require("../assets/images/cart-icon.png"),
-  restoranti: require("../assets/images/restaurant-icon.png"),
+  lokacioni: require("../../assets/images/location-icon.png"),
+  shporta: require("../../assets/images/cart-icon.png"),
+  restoranti: require("../../assets/images/restaurant-icon.png"),
 };
 
 type IkonaProps = {
