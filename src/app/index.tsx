@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { Link, Redirect, useFocusEffect, type Href } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
+import { Ikona } from "@/components/Ikona";
 import { OfertatJaves } from "@/components/OfertatJaves";
 import { ShiritiPoshtem } from "@/components/ShiritiPoshtem";
 import { useCart } from "@/context/CartContext";
@@ -118,7 +119,11 @@ export default function Home() {
   if (gjendja) {
     return (
       <View style={[styles.centerContainer, { backgroundColor: tema.sfond }]}>
-        <Text style={styles.gjendjaFigura}>{gjendja.figura}</Text>
+        {gjendja.figura === "restoranti" ? (
+          <Ikona lloji="restoranti" velicina={48} boja={tema.kryesor} />
+        ) : (
+          <Text style={styles.gjendjaFigura}>{gjendja.figura}</Text>
+        )}
         <Text style={[styles.errorTitle, { color: tema.tekst }]}>{t(gjendja.titulli)}</Text>
         <Text style={[styles.errorText, { color: tema.tekstDytësor }]}>{t(gjendja.mesazhi)}</Text>
         <TouchableOpacity
@@ -159,8 +164,9 @@ export default function Home() {
                   style={styles.lokacioni}
                   accessibilityLabel={t("Qyteti: {qyteti}", { qyteti })}
                 >
+                  <Ikona lloji="lokacioni" velicina={14} boja="#ffffff" />
                   <Text style={styles.lokacioniEmri} numberOfLines={1}>
-                    📍 {qyteti}
+                    {qyteti}
                   </Text>
                 </View>
               </View>
@@ -174,7 +180,8 @@ export default function Home() {
               <View style={styles.headerButtons}>
                 <Link href="/cart" asChild>
                   <TouchableOpacity style={styles.cartButton}>
-                    <Text style={styles.cartButtonText}>{t("🛒 Shporta · {n}", { n: itemCount })}</Text>
+                    <Ikona lloji="shporta" velicina={17} boja="#5B21B6" />
+                    <Text style={styles.cartButtonText}>{t("Shporta · {n}", { n: itemCount })}</Text>
                   </TouchableOpacity>
                 </Link>
               </View>
@@ -199,7 +206,7 @@ export default function Home() {
         }
         ListEmptyComponent={
           <View style={styles.emptyBox}>
-            <Text style={styles.emptyIcon}>{bosh.figura}</Text>
+            <Ikona lloji="restoranti" velicina={48} boja={tema.kryesor} />
             <Text style={[styles.emptyTitle, { color: tema.tekst }]}>
               {t(bosh.titulli, { qyteti })}
             </Text>
@@ -286,7 +293,10 @@ export default function Home() {
                       <Text style={[styles.infoText, { color: tema.tekstDytësor }]}>🕒 {item.delivery_time}</Text>
                     ) : null}
                     {item.city ? (
-                      <Text style={[styles.infoText, { color: tema.tekstDytësor }]}>📍 {item.city}</Text>
+                      <View style={styles.infoRresht}>
+                        <Ikona lloji="lokacioni" velicina={12} boja={tema.tekstDytësor} />
+                        <Text style={[styles.infoText, { color: tema.tekstDytësor }]}>{item.city}</Text>
+                      </View>
                     ) : null}
                   </View>
                 </View>
@@ -373,11 +383,14 @@ const styles = StyleSheet.create({
   },
   cartButton: {
     flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
     backgroundColor: "#ffffff",
     paddingHorizontal: 14,
     paddingVertical: 11,
     borderRadius: 12,
-    alignItems: "center",
   },
   cartButtonText: {
     color: "#5B21B6",
@@ -519,15 +532,16 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "600",
   },
+  infoRresht: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+  },
   emptyBox: {
     alignItems: "center",
     paddingVertical: 50,
     paddingHorizontal: 24,
     gap: 8,
-  },
-  emptyIcon: {
-    fontSize: 48,
-    marginBottom: 4,
   },
   emptyTitle: {
     fontSize: 18,

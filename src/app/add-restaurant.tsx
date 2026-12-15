@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { router } from "expo-router";
+import { Ikona } from "@/components/Ikona";
 import { useLokacioni } from "@/context/LokacioniContext";
 import { useTema } from "@/context/TemaContext";
 import { useVizitori } from "@/context/VizitoriContext";
@@ -127,7 +128,8 @@ export default function AddRestaurant() {
             { borderColor: tema.kufi, backgroundColor: tema.kryesorSfond },
           ]}
         >
-          <Text style={[styles.qytetiTeksti, { color: tema.tekst }]}>📍 {qyteti}</Text>
+          <Ikona lloji="lokacioni" velicina={16} boja={tema.kryesor} />
+          <Text style={[styles.qytetiTeksti, { color: tema.tekst }]}>{qyteti}</Text>
         </View>
         <Text style={[styles.ndihme, { color: tema.tekstDytësor }]}>
           {t("Qyteti merret nga zgjedhja në krye të aplikacionit.")}
@@ -192,7 +194,10 @@ const styles = StyleSheet.create({
     color: "#2E1065",
   },
   qytetiFusha: {
+    flexDirection: "row",
+    alignItems: "center",
     justifyContent: "center",
+    gap: 8,
   },
   qytetiTeksti: {
     fontSize: 16,

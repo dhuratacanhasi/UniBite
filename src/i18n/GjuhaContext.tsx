@@ -49,7 +49,7 @@ const ANGLISHT: Record<string, string> = {
   "Çka po hajmë sot?": "What are we eating today?",
   "{n} restorante · po shfletoni si vizitor": "{n} restaurants · browsing as visitor",
   "{n} restorante · gati për porosi": "{n} restaurants · ready to order",
-  "🛒 Shporta · {n}": "🛒 Cart · {n}",
+  "Shporta · {n}": "Cart · {n}",
   "+ Shto": "+ Add",
   "Vizitor · Hyni për të porositur ose për të shtuar restorant":
     "Visitor · Sign in to order or add a restaurant",

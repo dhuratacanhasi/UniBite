@@ -63,7 +63,7 @@ export function gjendjaGabim(): Gjendja {
 export function gjendjaBosh(): Gjendja {
   return {
     lloji: "bosh",
-    figura: "🍽️",
+    figura: "restoranti",
     titulli: "Nuk ka restorante aktualisht",
     mesazhi: "Provoni përsëri më vonë ose kontaktoni administratorin.",
     veprimi: "Rifresko",
@@ -74,7 +74,7 @@ export function gjendjaBosh(): Gjendja {
 export function gjendjaBoshRestorantet(): Gjendja {
   return {
     lloji: "bosh",
-    figura: "🏪",
+    figura: "restoranti",
     titulli: "Nuk keni restorante",
     mesazhi: "Shtoni restorantin tuaj të parë dhe do të shfaqet këtu.",
     veprimi: "Shto restorant",

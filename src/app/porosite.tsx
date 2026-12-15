@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import { ActivityIndicator, Alert, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 
+import { Ikona } from "@/components/Ikona";
 import { ShiritiPoshtem } from "@/components/ShiritiPoshtem";
 import { useCart } from "@/context/CartContext";
 import { HAPAT, Porosi, indeksiStatusit, usePorosite } from "@/context/PorositeContext";
@@ -149,7 +150,12 @@ export default function Porosite() {
                     <Text style={[styles.totali, { color: tema.kryesor }]}>€{porosi.totaliFundit.toFixed(2)}</Text>
                   </View>
 
-                  <Text style={[styles.adresa, { color: tema.tekstDytësor }]}>📍 {porosi.adresa}, {porosi.qyteti} • ☎ {porosi.telefoni}</Text>
+                  <View style={styles.adresaRresht}>
+                    <Ikona lloji="lokacioni" velicina={13} boja={tema.tekstDytësor} />
+                    <Text style={[styles.adresa, { color: tema.tekstDytësor }]}>
+                      {porosi.adresa}, {porosi.qyteti} • ☎ {porosi.telefoni}
+                    </Text>
+                  </View>
                   <Text style={[styles.adresa, { color: tema.tekstDytësor }]}>💳 {t(porosi.pagesa)}</Text>
                   {porosi.shenime ? <Text style={[styles.adresa, { color: tema.tekstDytësor }]}>📝 {porosi.shenime}</Text> : null}
 
@@ -202,7 +208,8 @@ const styles = StyleSheet.create({
   totaliRresht: { flexDirection: "row", justifyContent: "space-between", marginTop: 6 },
   totaliEtiketa: { fontSize: 15, fontWeight: "800" },
   totali: { fontSize: 17, fontWeight: "800" },
-  adresa: { fontSize: 12, marginTop: 2 },
+  adresa: { fontSize: 12, marginTop: 2, flexShrink: 1 },
+  adresaRresht: { flexDirection: "row", alignItems: "center", gap: 5 },
   porositPerseri: { borderWidth: 1.5, borderRadius: 12, paddingVertical: 10, alignItems: "center", marginTop: 8 },
   porositPerseriTeksti: { fontSize: 14, fontWeight: "700" },
 });

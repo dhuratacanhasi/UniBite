@@ -13,6 +13,7 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect } from "expo-router";
 import { ZgjedhesiGjuhes } from "@/components/ButoniGjuhes";
+import { Ikona } from "@/components/Ikona";
 import { PRAGU_KUPONIT, useBesnikeria } from "@/context/BesnikeriaContext";
 import { useCart } from "@/context/CartContext";
 import { useLokacioni } from "@/context/LokacioniContext";
@@ -181,17 +182,17 @@ export default function Profili() {
 
       <View style={styles.statistika}>
         <View style={[styles.statistikaKarta, { backgroundColor: tema.kart }]}>
-          <Text style={styles.statistikaFigura}>🛒</Text>
+          <Ikona lloji="shporta" velicina={22} boja={tema.kryesor} />
           <Text style={[styles.statistikaVlera, { color: tema.kryesor }]}>{itemCount}</Text>
           <Text style={[styles.statistikaEmri, { color: tema.tekstDytësor }]}>{t("në shportë")}</Text>
         </View>
         <View style={[styles.statistikaKarta, { backgroundColor: tema.kart }]}>
-          <Text style={styles.statistikaFigura}>🏪</Text>
+          <Ikona lloji="restoranti" velicina={22} boja={tema.kryesor} />
           <Text style={[styles.statistikaVlera, { color: tema.kryesor }]}>{restorantet.length}</Text>
           <Text style={[styles.statistikaEmri, { color: tema.tekstDytësor }]}>{t("restorante")}</Text>
         </View>
         <View style={[styles.statistikaKarta, { backgroundColor: tema.kart }]}>
-          <Text style={styles.statistikaFigura}>📍</Text>
+          <Ikona lloji="lokacioni" velicina={22} boja={tema.kryesor} />
           <Text style={[styles.statistikaVlera, { color: tema.kryesor }]} numberOfLines={1}>
             {qytetiLlogarise}
           </Text>
@@ -206,7 +207,7 @@ export default function Profili() {
           <Text style={[styles.seksioniTitulli, { color: tema.tekst }]}>
             {t("Lokacioni i llogarisë")}
           </Text>
-          <Text style={[styles.shtoLink, { color: tema.kryesor }]}>📍</Text>
+          <Ikona lloji="lokacioni" velicina={16} boja={tema.kryesor} />
         </View>
         <Text style={[styles.lokacioniShenim, { color: tema.tekstDytësor }]}>
           {t("UniBite është dedikuar studentëve në Mitrovicë.")}
@@ -284,7 +285,7 @@ export default function Profili() {
             <ActivityIndicator color={tema.kryesor} style={{ marginVertical: 24 }} />
           ) : restorantet.length === 0 ? (
             <View style={[styles.bosh, { backgroundColor: tema.kart, borderColor: tema.kufi }]}>
-              <Text style={styles.boshFigura}>{boshRestorantet.figura}</Text>
+              <Ikona lloji="restoranti" velicina={44} boja={tema.kryesor} />
               <Text style={[styles.boshTitulli, { color: tema.tekst }]}>
                 {t(boshRestorantet.titulli)}
               </Text>
@@ -310,7 +311,7 @@ export default function Profili() {
                     <Image source={{ uri: r.image_url }} style={styles.restorantiFoto} resizeMode="cover" />
                   ) : (
                     <View style={[styles.restorantiFoto, styles.restorantiFotoBosh]}>
-                      <Text style={{ fontSize: 22 }}>🍽️</Text>
+                      <Ikona lloji="restoranti" velicina={26} boja={tema.kryesor} />
                     </View>
                   )}
                   <View style={styles.restorantiTeksti}>
