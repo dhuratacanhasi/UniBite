@@ -1,4 +1,4 @@
-﻿import { useCallback, useState } from "react";
+import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -76,7 +76,7 @@ export default function Profili() {
   );
 
   async function dale() {
-    Alert.alert(t("Dil nga llogaria"), t("A jeni i sigurt qÃ« dÃ«shironi tÃ« dilni?"), [
+    Alert.alert(t("Dil nga llogaria"), t("A jeni i sigurt që dëshironi të dilni?"), [
       { text: t("Anulo"), style: "cancel" },
       {
         text: t("Dil"),
@@ -101,7 +101,7 @@ export default function Profili() {
 
     Alert.alert(
       t("Fshi restorantin"),
-      t('A jeni i sigurt qÃ« dÃ«shironi tÃ« fshini "{emri}"? Ky veprim nuk kthehet.', { emri }),
+      t('A jeni i sigurt që dëshironi të fshini "{emri}"? Ky veprim nuk kthehet.', { emri }),
       [
         { text: t("Anulo"), style: "cancel" },
         {
@@ -110,7 +110,7 @@ export default function Profili() {
           onPress: async () => {
             setDukeFshire(r.id);
             try {
-              // FshijmÃ« mÃ« parÃ« artikujt e menusÃ«, pastaj restorantin.
+              // Fshijmë më parë artikujt e menusë, pastaj restorantin.
               await supabase.from("menu_items").delete().eq("restaurant_id", r.id);
               const { error } = await supabase
                 .from("restaurants")
@@ -121,7 +121,7 @@ export default function Profili() {
               if (error) {
                 Alert.alert(
                   t("Nuk u fshi"),
-                  `${error.message}${t("\n\nPÃ«r tÃ« lejuar fshirjen, ekzekuto skedarin supabase/j6-fshirja.sql nÃ« Supabase â†’ SQL Editor.")}`
+                  `${error.message}${t("\n\nPër të lejuar fshirjen, ekzekuto skedarin supabase/j6-fshirja.sql në Supabase → SQL Editor.")}`
                 );
                 return;
               }
@@ -142,14 +142,14 @@ export default function Profili() {
     setMenaxhoRestorantin(r);
   }
 
-  // Vizitori nuk ka llogari: i ofrojmÃ« hyrjen.
+  // Vizitori nuk ka llogari: i ofrojmë hyrjen.
   if (!perdoruesi) {
     return (
       <View style={[styles.qendra, { backgroundColor: tema.sfond }]}>
-        <Text style={styles.figura}>ðŸ‘¤</Text>
-        <Text style={[styles.paLLogariTitulli, { color: tema.tekst }]}>{t("Nuk jeni i kyÃ§ur")}</Text>
-        <Text style={[styles.paLLogariTeksti, { color: tema.tekstDytÃ«sor }]}>
-          {t("Hyni ose krijoni llogari pÃ«r tÃ« parÃ« profilin dhe restorantet tuaja.")}
+        <Text style={styles.figura}>👤</Text>
+        <Text style={[styles.paLLogariTitulli, { color: tema.tekst }]}>{t("Nuk jeni i kyçur")}</Text>
+        <Text style={[styles.paLLogariTeksti, { color: tema.tekstDytësor }]}>
+          {t("Hyni ose krijoni llogari për të parë profilin dhe restorantet tuaja.")}
         </Text>
         <TouchableOpacity style={[styles.butoni, { backgroundColor: tema.kryesor }]} onPress={dilSiVizitor}>
           <Text style={styles.butoniTeksti}>{t("Hyr / Krijo llogari")}</Text>
@@ -176,7 +176,7 @@ export default function Profili() {
           <Text style={styles.avatarTeksti}>{iniciali}</Text>
         </View>
         <Text style={styles.email}>{perdoruesi.email}</Text>
-        <Text style={styles.anetari}>{t("AnÃ«tar i UniBite")}</Text>
+        <Text style={styles.anetari}>{t("Anëtar i UniBite")}</Text>
         {eshteVizitor ? <Text style={styles.vizitorShenim}>{t("Po shfletoni si vizitor")}</Text> : null}
       </LinearGradient>
 
@@ -184,20 +184,20 @@ export default function Profili() {
         <View style={[styles.statistikaKarta, { backgroundColor: tema.kart }]}>
           <Ikona lloji="shporta" velicina={22} boja={tema.kryesor} />
           <Text style={[styles.statistikaVlera, { color: tema.kryesor }]}>{itemCount}</Text>
-          <Text style={[styles.statistikaEmri, { color: tema.tekstDytÃ«sor }]}>{t("nÃ« shportÃ«")}</Text>
+          <Text style={[styles.statistikaEmri, { color: tema.tekstDytësor }]}>{t("në shportë")}</Text>
         </View>
         <View style={[styles.statistikaKarta, { backgroundColor: tema.kart }]}>
           <Ikona lloji="restoranti" velicina={22} boja={tema.kryesor} />
           <Text style={[styles.statistikaVlera, { color: tema.kryesor }]}>{restorantet.length}</Text>
-          <Text style={[styles.statistikaEmri, { color: tema.tekstDytÃ«sor }]}>{t("restorante")}</Text>
+          <Text style={[styles.statistikaEmri, { color: tema.tekstDytësor }]}>{t("restorante")}</Text>
         </View>
         <View style={[styles.statistikaKarta, { backgroundColor: tema.kart }]}>
           <Ikona lloji="lokacioni" velicina={22} boja={tema.kryesor} />
           <Text style={[styles.statistikaVlera, { color: tema.kryesor }]} numberOfLines={1}>
             {qytetiLlogarise}
           </Text>
-          <Text style={[styles.statistikaEmri, { color: tema.tekstDytÃ«sor }]}>
-            {t("qyteti i llogarisÃ«")}
+          <Text style={[styles.statistikaEmri, { color: tema.tekstDytësor }]}>
+            {t("qyteti i llogarisë")}
           </Text>
         </View>
       </View>
@@ -205,12 +205,12 @@ export default function Profili() {
       <View style={styles.seksioni}>
         <View style={styles.seksioniKoka}>
           <Text style={[styles.seksioniTitulli, { color: tema.tekst }]}>
-            {t("Lokacioni i llogarisÃ«")}
+            {t("Lokacioni i llogarisë")}
           </Text>
           <Ikona lloji="lokacioni" velicina={16} boja={tema.kryesor} />
         </View>
-        <Text style={[styles.lokacioniShenim, { color: tema.tekstDytÃ«sor }]}>
-          {t("UniBite Ã«shtÃ« dedikuar studentÃ«ve nÃ« MitrovicÃ«.")}
+        <Text style={[styles.lokacioniShenim, { color: tema.tekstDytësor }]}>
+          {t("UniBite është dedikuar studentëve në Mitrovicë.")}
         </Text>
         <View style={[styles.qytetiChip, { borderColor: tema.kryesor, backgroundColor: tema.kryesor }]}>
           <Text style={{ color: tema.butonTekst, fontWeight: "600", fontSize: 13 }}>
@@ -221,37 +221,37 @@ export default function Profili() {
 
       <View style={styles.seksioni}>
         <View style={styles.seksioniKoka}>
-          <Text style={[styles.seksioniTitulli, { color: tema.tekst }]}>{t("BesnikÃ«ria UniBite")}</Text>
-          <Text style={[styles.shtoLink, { color: tema.kryesor }]}>ðŸŽŸï¸</Text>
+          <Text style={[styles.seksioniTitulli, { color: tema.tekst }]}>{t("Besnikëria UniBite")}</Text>
+          <Text style={[styles.shtoLink, { color: tema.kryesor }]}>🎟️</Text>
         </View>
 
         <View style={[styles.besnikKarta, { backgroundColor: tema.kart, borderColor: tema.kufi }]}>
           <View style={styles.besnikRresht}>
             <Text style={[styles.besnikNumri, { color: tema.kryesor }]}>{porosite}</Text>
-            <Text style={[styles.besnikTeksti, { color: tema.tekstDytÃ«sor }]}>
-              {t("porosi tÃ« pÃ«rfunduara")}
+            <Text style={[styles.besnikTeksti, { color: tema.tekstDytësor }]}>
+              {t("porosi të përfunduara")}
             </Text>
           </View>
 
           {kuponat.filter((k) => !k.perdorur).length > 0 ? (
             <View style={styles.kuponRresht}>
-              <Text style={styles.kuponIkona}>ðŸŽŸï¸</Text>
+              <Text style={styles.kuponIkona}>🎟️</Text>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.kuponTitulli, { color: tema.tekst }]}>
-                  {t("{n} kuponÃ« aktivÃ« âˆ’10%", { n: kuponat.filter((k) => !k.perdorur).length })}
+                  {t("{n} kuponë aktivë −10%", { n: kuponat.filter((k) => !k.perdorur).length })}
                 </Text>
-                <Text style={[styles.kuponKodi, { color: tema.tekstDytÃ«sor }]}>
+                <Text style={[styles.kuponKodi, { color: tema.tekstDytësor }]}>
                   {kuponat
                     .filter((k) => !k.perdorur)
                     .map((k) => k.kodi)
-                    .join(" Â· ")}
+                    .join(" · ")}
                 </Text>
               </View>
             </View>
           ) : (
             <>
-              <Text style={[styles.kuponKodi, { color: tema.tekstDytÃ«sor }]}>
-                {t("{progresi}/{pragu} porosi drejt kuponit tÃ« radhÃ«s âˆ’10%", {
+              <Text style={[styles.kuponKodi, { color: tema.tekstDytësor }]}>
+                {t("{progresi}/{pragu} porosi drejt kuponit të radhës −10%", {
                   progresi,
                   pragu: PRAGU_KUPONIT,
                 })}
@@ -289,7 +289,7 @@ export default function Profili() {
               <Text style={[styles.boshTitulli, { color: tema.tekst }]}>
                 {t(boshRestorantet.titulli)}
               </Text>
-              <Text style={[styles.boshTeksti, { color: tema.tekstDytÃ«sor }]}>
+              <Text style={[styles.boshTeksti, { color: tema.tekstDytësor }]}>
                 {t(boshRestorantet.mesazhi)}
               </Text>
               <TouchableOpacity
@@ -318,17 +318,17 @@ export default function Profili() {
                     <Text style={[styles.restorantiEmri, { color: tema.tekst }]} numberOfLines={1}>
                       {r.name_sq || r.name}
                     </Text>
-                    <Text style={[styles.restorantiMeta, { color: tema.tekstDytÃ«sor }]} numberOfLines={1}>
-                      {[r.category, r.city].filter(Boolean).join(" Â· ") || t("Pa kategori")}
+                    <Text style={[styles.restorantiMeta, { color: tema.tekstDytësor }]} numberOfLines={1}>
+                      {[r.category, r.city].filter(Boolean).join(" · ") || t("Pa kategori")}
                     </Text>
                   </View>
-                  <Text style={[styles.shigjeta, { color: tema.kryesor }]}>â€º</Text>
+                  <Text style={[styles.shigjeta, { color: tema.kryesor }]}>›</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
                   style={styles.periudhaButoni}
                   onPress={() => hapPeriudhen(r)}
-                  accessibilityLabel={t("Cakto periudhÃ«n joaktive")}
+                  accessibilityLabel={t("Cakto periudhën joaktive")}
                 >
                   <Text style={styles.periudhaTeksti}>{t("Periudha")}</Text>
                 </TouchableOpacity>
@@ -339,7 +339,7 @@ export default function Profili() {
                   disabled={dukeFshire === r.id}
                   accessibilityLabel={t("Fshi restorantin")}
                 >
-                  <Text style={styles.fshiIkona}>{dukeFshire === r.id ? "â€¦" : "ðŸ—‘ï¸"}</Text>
+                  <Text style={styles.fshiIkona}>{dukeFshire === r.id ? "…" : "🗑️"}</Text>
                 </TouchableOpacity>
               </View>
             ))
@@ -355,8 +355,8 @@ export default function Profili() {
         <View style={styles.seksioniKoka}>
           <Text style={[styles.seksioniTitulli, { color: tema.tekst }]}>{t("Rreth aplikacionit")}</Text>
         </View>
-        <Text style={[styles.rrethTeksti, { color: tema.tekstDytÃ«sor }]}>
-          UniBite 1.0.0 Â· {t("Zhvilluar nga Dhurata Canhasi dhe Elma Arifi.")}
+        <Text style={[styles.rrethTeksti, { color: tema.tekstDytësor }]}>
+          UniBite 1.0.0 · {t("Zhvilluar nga Dhurata Canhasi dhe Elma Arifi.")}
         </Text>
         <TouchableOpacity
           onPress={() => Linking.openURL("mailto:dhurate.canhasi@umib.net")}
@@ -385,10 +385,10 @@ export default function Profili() {
         onPress={dale}
         disabled={dukeDale}
       >
-        <Text style={styles.daljaTeksti}>{dukeDale ? t("Po dilniâ€¦") : t("Dil nga llogaria")}</Text>
+        <Text style={styles.daljaTeksti}>{dukeDale ? t("Po dilni…") : t("Dil nga llogaria")}</Text>
       </TouchableOpacity>
 
-      <Text style={[styles.versioni, { color: tema.tekstDytÃ«sor }]}>{t("UniBite Â· versioni 1.0.0")}</Text>
+      <Text style={[styles.versioni, { color: tema.tekstDytësor }]}>{t("UniBite · versioni 1.0.0")}</Text>
 
       <PeriudhaModal
         restaurant={menaxhoRestorantin}
