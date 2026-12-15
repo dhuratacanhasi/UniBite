@@ -74,12 +74,14 @@ export default function Hyrja() {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.marka}>
-            <Image
-              source={require("../../assets/images/unibite-logo.png")}
-              style={styles.logoPlote}
-              resizeMode="contain"
-              accessibilityLabel="UniBite"
-            />
+            <View style={[styles.logoRreth, modalitetiAktiv === "light" && styles.logoRrethLight]}>
+              <Image
+                source={require("../../assets/images/unibite-logo.png")}
+                style={styles.logoPlote}
+                resizeMode="contain"
+                accessibilityLabel="UniBite"
+              />
+            </View>
             <Text style={styles.nentitulli}>{t("Ushqimi i kampusit, një porosi larg.")}</Text>
           </View>
 
@@ -183,9 +185,16 @@ const styles = StyleSheet.create({
     gap: 26,
   },
   marka: { alignItems: "center", gap: 8 },
+  logoRreth: {
+    borderRadius: 28,
+    padding: 10,
+  },
+  logoRrethLight: {
+    backgroundColor: "rgba(255,255,255,0.18)",
+  },
   logoPlote: {
-    width: 230,
-    height: 214,
+    width: 220,
+    height: 204,
   },
   nentitulli: { fontSize: 15, color: "#EDE9FE" },
   karta: {

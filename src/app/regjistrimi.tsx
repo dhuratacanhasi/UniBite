@@ -85,12 +85,14 @@ export default function Regjistrimi() {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.marka}>
-            <Image
-              source={require("../../assets/images/unibite-logo.png")}
-              style={styles.logoPlote}
-              resizeMode="contain"
-              accessibilityLabel="UniBite"
-            />
+            <View style={[styles.logoRreth, modalitetiAktiv === "light" && styles.logoRrethLight]}>
+              <Image
+                source={require("../../assets/images/unibite-logo.png")}
+                style={styles.logoPlote}
+                resizeMode="contain"
+                accessibilityLabel="UniBite"
+              />
+            </View>
           </View>
 
           <View style={[styles.karta, { backgroundColor: tema.kart, shadowColor: tema.tekst }]}>
@@ -193,9 +195,16 @@ const styles = StyleSheet.create({
   },
   permbajtja: { flexGrow: 1, justifyContent: "center", padding: 22, paddingTop: 70, paddingBottom: 40, gap: 26 },
   marka: { alignItems: "center", gap: 8 },
+  logoRreth: {
+    borderRadius: 28,
+    padding: 10,
+  },
+  logoRrethLight: {
+    backgroundColor: "rgba(255,255,255,0.18)",
+  },
   logoPlote: {
-    width: 230,
-    height: 214,
+    width: 220,
+    height: 204,
   },
   karta: {
     borderRadius: 26,
