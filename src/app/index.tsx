@@ -3,7 +3,6 @@ import {
   ActivityIndicator,
   FlatList,
   Image,
-  Modal,
   Pressable,
   RefreshControl,
   StyleSheet,
@@ -16,7 +15,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { OfertatJaves } from "@/components/OfertatJaves";
 import { ShiritiPoshtem } from "@/components/ShiritiPoshtem";
 import { useCart } from "@/context/CartContext";
-import { QYTETET, useLokacioni } from "@/context/LokacioniContext";
+import { useLokacioni } from "@/context/LokacioniContext";
 import { useTema } from "@/context/TemaContext";
 import { useVizitori } from "@/context/VizitoriContext";
 import { useSesioni } from "@/lib/sesioni";
@@ -38,14 +37,13 @@ export default function Home() {
   const { itemCount } = useCart();
   const { eshteVizitor, dilSiVizitor } = useVizitori();
   const { perdoruesi } = useSesioni();
-  const { qyteti, ndryshoQytetin } = useLokacioni();
+  const { qyteti } = useLokacioni();
   const tema = useTema();
   const { t, eshteAnglisht } = useGjuha();
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [gjendja, setGjendja] = useState<Gjendja | null>(null);
-  const [zgjedhesiHapur, setZgjedhesiHapur] = useState(false);
 
   async function fetchRestaurants(isRefreshing = false) {
     try {
@@ -99,7 +97,7 @@ export default function Home() {
     }, [eshteVizitor])
   );
 
-  // Restorantet filtrohen sipas qytetit të zgjedhur në krye.
+  // Aplikacioni është dedikuar Mitrovicës; qyteti është fiks në krye.
   const teFiltruara = useMemo(
     () => restaurants.filter((r) => (r.city ?? "Mitrovicë") === qyteti),
     [restaurants, qyteti]
@@ -157,17 +155,14 @@ export default function Home() {
                   <Text style={styles.heading}>{t("Çka po hajmë sot?")}</Text>
                 </View>
 
-                <Pressable
+                <View
                   style={styles.lokacioni}
-                  onPress={() => setZgjedhesiHapur(true)}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("Ndrysho qytetin, aktualisht {qyteti}", { qyteti })}
+                  accessibilityLabel={t("Qyteti: {qyteti}", { qyteti })}
                 >
                   <Text style={styles.lokacioniEmri} numberOfLines={1}>
                     📍 {qyteti}
                   </Text>
-                  <Text style={styles.lokacioniShigjeta}>▾</Text>
-                </Pressable>
+                </View>
               </View>
 
               <Text style={styles.subtitle}>
@@ -213,7 +208,7 @@ export default function Home() {
             </Text>
             <Pressable
               style={[styles.emptyButton, { backgroundColor: tema.kryesor }]}
-              onPress={() => setZgjedhesiHapur(true)}
+              onPress={() => fetchRestaurants(true)}
             >
               <Text style={styles.emptyButtonText}>{t(bosh.veprimi)}</Text>
             </Pressable>
@@ -303,45 +298,6 @@ export default function Home() {
 
       <ShiritiPoshtem />
 
-      <Modal
-        visible={zgjedhesiHapur}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setZgjedhesiHapur(false)}
-      >
-        <Pressable style={styles.modalSfond} onPress={() => setZgjedhesiHapur(false)}>
-          <Pressable style={[styles.modalKarta, { backgroundColor: tema.kart }]} onPress={() => {}}>
-            <View style={[styles.modalDoreza, { backgroundColor: tema.kufi }]} />
-            <Text style={[styles.modalTitulli, { color: tema.tekst }]}>{t("Zgjidh qytetin")}</Text>
-            <Text style={[styles.modalNentitulli, { color: tema.tekstDytësor }]}>
-              {t("Restorantet do të filtrohen sipas qytetit.")}
-            </Text>
-
-            {QYTETET.map((q) => {
-              const zgjedhur = q === qyteti;
-              return (
-                <Pressable
-                  key={q}
-                  style={[
-                    styles.qytetiRresht,
-                    { backgroundColor: tema.sfond, borderColor: tema.kufi },
-                    zgjedhur && { backgroundColor: tema.kryesorSfond, borderColor: tema.kryesor },
-                  ]}
-                  onPress={() => {
-                    ndryshoQytetin(q);
-                    setZgjedhesiHapur(false);
-                  }}
-                >
-                  <Text style={[styles.qytetiEmri, { color: tema.tekst }, zgjedhur && { color: tema.kryesor }]}>
-                    📍 {q}
-                  </Text>
-                  {zgjedhur ? <Text style={[styles.qytetiShenja, { color: tema.kryesor }]}>✓</Text> : null}
-                </Pressable>
-              );
-            })}
-          </Pressable>
-        </Pressable>
-      </Modal>
     </View>
   );
 }
@@ -404,11 +360,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "700",
     flexShrink: 1,
-  },
-  lokacioniShigjeta: {
-    color: "#ffffff",
-    fontSize: 12,
-    fontWeight: "700",
   },
   subtitle: {
     fontSize: 14,
@@ -597,63 +548,6 @@ const styles = StyleSheet.create({
     color: "#ffffff",
     fontSize: 14,
     fontWeight: "700",
-  },
-  modalSfond: {
-    flex: 1,
-    backgroundColor: "rgba(46,16,101,0.45)",
-    justifyContent: "flex-end",
-  },
-  modalKarta: {
-    backgroundColor: "#ffffff",
-    borderTopLeftRadius: 26,
-    borderTopRightRadius: 26,
-    paddingHorizontal: 20,
-    paddingTop: 10,
-    paddingBottom: 32,
-    gap: 6,
-  },
-  modalDoreza: {
-    alignSelf: "center",
-    width: 44,
-    height: 5,
-    borderRadius: 999,
-    backgroundColor: "#DDD6FE",
-    marginBottom: 10,
-  },
-  modalTitulli: {
-    fontSize: 21,
-    fontWeight: "800",
-    color: "#2E1065",
-  },
-  modalNentitulli: {
-    fontSize: 13,
-    color: "#6D28D9",
-    marginBottom: 10,
-  },
-  qytetiRresht: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingVertical: 13,
-    paddingHorizontal: 14,
-    borderRadius: 12,
-  },
-  qytetiRreshtZgjedhur: {
-    backgroundColor: "#EDE9FE",
-  },
-  qytetiEmri: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#2E1065",
-  },
-  qytetiEmriZgjedhur: {
-    color: "#5B21B6",
-    fontWeight: "800",
-  },
-  qytetiShenja: {
-    fontSize: 16,
-    fontWeight: "800",
-    color: "#7C3AED",
   },
   loadingText: {
     marginTop: 10,

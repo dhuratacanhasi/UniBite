@@ -59,14 +59,14 @@ export function gjendjaGabim(): Gjendja {
   };
 }
 
-/** Lista e restoranteve është bosh për qytetin e zgjedhur. */
+/** Lista e restoranteve është bosh momentalisht. */
 export function gjendjaBosh(): Gjendja {
   return {
     lloji: "bosh",
     figura: "🍽️",
-    titulli: "Nuk ka restorante në {qyteti}",
-    mesazhi: "Provo një qytet tjetër ose shiko të gjitha restorantet.",
-    veprimi: "Ndrysho qytetin",
+    titulli: "Nuk ka restorante aktualisht",
+    mesazhi: "Provoni përsëri më vonë ose kontaktoni administratorin.",
+    veprimi: "Rifresko",
   };
 }
 

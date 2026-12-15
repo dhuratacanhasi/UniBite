@@ -3,12 +3,10 @@ import "expo-sqlite/localStorage/install";
 
 import { useSesioni } from "@/lib/sesioni";
 
-// Dy lokacione të ndryshme:
-//  - qyteti: zgjidhet në krye të app-it / në checkout dhe filtron restorantet
-//    (qyteti ku dëshiron të porosisësh tani).
-//  - qytetiLlogarise: ruhet me llogarinë dhe nuk ndryshon kur porosit në një
-//    qytet tjetër. Shfaqet në profil.
-export const QYTETET = ["Mitrovicë", "Prishtinë", "Pejë", "Prizren", "Gjakovë", "Ferizaj", "Gjilan"] as const;
+// Aplikacioni është dedikuar studentëve në Mitrovicë, prandaj qyteti është fiks.
+//  - qyteti: përdoret për filtrimin e restoranteve dhe adresën e dorëzimit.
+//  - qytetiLlogarise: ruhet me llogarinë dhe shfaqet në profil.
+export const QYTETET = ["Mitrovicë"] as const;
 
 export type Qyteti = (typeof QYTETET)[number];
 

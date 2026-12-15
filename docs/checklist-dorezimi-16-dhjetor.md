@@ -3,6 +3,7 @@
 Kjo listë përmbledh kërkesat e profesorit dhe hapat e dorëzimit për UniBite.
 
 ## 1. Lokal real (afër fakultetit)
+- [x] Aplikacioni është shënjestruar vetëm në Mitrovicë (pa zgjedhje qytetesh demo).
 - [ ] Është siguruar një “po” nga një lokal real afër fakultetit.
 - [ ] Janë shënuar: emri i lokalit dhe data.
 

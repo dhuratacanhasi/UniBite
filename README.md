@@ -17,13 +17,13 @@ UniBite është një aplikacion mobil i ndërtuar me **Expo (React Native)** dhe
 
 - 🔐 **Autentifikim** me email dhe fjalëkalim përmes Supabase Auth.
 - 👤 **Modaliteti vizitor** — shfletim i katalogut demo pa llogari; porositja dhe shtimi i restorantit kërkojnë llogari. Shporta ruhet edhe pas hyrjes në llogari.
-- 🏙️ **Filtrimi sipas qytetit** (7 qytete) me katalog prej 20 restorantesh dhe 160 artikujsh.
-- 🛒 **Shportë dhe checkout** — qytet, adresë, telefon, mënyrë pagese (cash/kartë), shënime dhe përmbledhje e porosisë.
+- 🏙️ **Fokus në Mitrovicë** — aplikacioni është dedikuar studentëve në Mitrovicë; nga katalogu demo prej 20 restorantesh dhe 160 artikujsh, në ekranin kryesor shfaqen vetëm restorantet në Mitrovicë.
+- 🛒 **Shportë dhe checkout** — qytet i dorëzimit (Mitrovicë), adresë, telefon, mënyrë pagese (cash/kartë), shënime dhe përmbledhje e porosisë.
 - 🎁 **Programi i besnikërisë** — çdo 10 porosi të përfunduara fiton një kupon **−10%**, i cili aplikohet automatikisht në checkout. Ekran i dedikuar shpërblimesh.
 - 📦 **Porositë reale** — porositë ruhen në Supabase (`orders` / `order_items`) dhe statusi ndryshohet nga pronari i restorantit (pa timer automatik).
 - 🏪 **Menaxhimi i restoranteve** — përdoruesi mund të shtojë dhe të fshijë restorantin e vet; restorantet e tjera mbeten të pandryshueshme falë RLS-së.
 - 🌐 **Ndërfaqe dygjuhëshe** — shqip (parazgjedhur) dhe anglisht, duke përfshirë përmbajtjen e katalogut; zgjedhja ruhet në pajisje.
-- 📍 **Lokacion i pavarur** — qyteti i llogarisë (profili) është i ndarë nga qyteti i porosisë/dorëzimit.
+- 📍 **Lokacion i qartë** — profili dhe checkout-i tregojnë Mitrovicën si qytet të aplikacionit; adresa e dorëzimit plotësohet në checkout.
 - 🎨 **Identitet vizual** — paletë vjollcë (`#7C3AED` / `#5B21B6`), ikona PNG të personalizuara dhe ekran splash i markës.
 
 ## Teknologjitë
@@ -133,7 +133,7 @@ Në **Supabase → SQL Editor**, ekzekuto skriptet sipas radhës:
 | Profili/roli i përdoruesit | Supabase (`profiles`) |
 | Kuponat/besnikëria | Lokale në pajisje (`unibite_kuponat:<userId>`) |
 | Gjuha | Lokale në pajisje (`unibite_gjuha`) |
-| Qyteti i llogarisë | Lokale në pajisje (`unibite_qyteti_llogarise:<userId>`) |
+| Qyteti i llogarisë (Mitrovicë) | Lokale në pajisje (`unibite_qyteti_llogarise:<userId>`) |
 
 Porositë ruhen në server (Supabase) dhe statusi i tyre ndryshohet nga pronari i restorantit. Kuponat dhe preferencat ruhen lokalisht për çdo llogari.
 

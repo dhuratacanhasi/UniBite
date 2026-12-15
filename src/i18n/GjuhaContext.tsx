@@ -53,13 +53,9 @@ const ANGLISHT: Record<string, string> = {
   "+ Shto": "+ Add",
   "Vizitor · Hyni për të porositur ose për të shtuar restorant":
     "Visitor · Sign in to order or add a restaurant",
-  "Nuk ka restorante në {qyteti}": "No restaurants in {qyteti}",
-  "Provo një qytet tjetër ose shiko të gjitha restorantet.":
-    "Try another city or view all restaurants.",
-  "Ndrysho qytetin": "Change city",
-  "Ndrysho qytetin, aktualisht {qyteti}": "Change city, currently {qyteti}",
-  "Zgjidh qytetin": "Choose city",
-  "Restorantet do të filtrohen sipas qytetit.": "Restaurants will be filtered by city.",
+  "Nuk ka restorante aktualisht": "No restaurants at the moment",
+  "Provoni përsëri më vonë ose kontaktoni administratorin.":
+    "Please try again later or contact the administrator.",
   "Po ngarkohen restorantet...": "Loading restaurants...",
   "Provo përsëri": "Try again",
   // #endregion
@@ -187,9 +183,6 @@ const ANGLISHT: Record<string, string> = {
   qyteti: "city",
   "qyteti i llogarisë": "account city",
   "Lokacioni i llogarisë": "Account location",
-  "Ky qytet ruhet me llogarinë tuaj dhe nuk ndryshon kur zgjidhni një qytet tjetër për porosi.":
-    "This city is saved with your account and does not change when you choose another city for an order.",
-  "Zgjidh qytetin e llogarisë: {qyteti}": "Choose account city: {qyteti}",
   "Nuk jemi të lidhur": "We're not connected",
   "Kontrollo lidhjen e telefonit dhe provo përsëri.":
     "Check your phone's connection and try again.",
@@ -235,6 +228,8 @@ const ANGLISHT: Record<string, string> = {
   "Porositë e fundit në platformë.": "Latest orders on the platform.",
   "Për të parë të gjitha porositë si admin, shto politikën admin në Supabase (shiko supabase/admin-rls.sql).": "To see all orders as admin, add the admin policy in Supabase (see supabase/admin-rls.sql).",
   "Nuk ka porosi për të shfaqur.": "No orders to show.",
+  "Qyteti: {qyteti}": "City: {qyteti}",
+  "UniBite është dedikuar studentëve në Mitrovicë.": "UniBite is dedicated to students in Mitrovica.",
   "Rreth aplikacionit": "About the app",
   "Zhvilluar nga Dhurata Canhasi dhe Elma Arifi.": "Developed by Dhurata Canhasi and Elma Arifi.",
   "Politika e privatësisë": "Privacy policy",

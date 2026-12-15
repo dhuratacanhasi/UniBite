@@ -14,7 +14,7 @@ import {
 import { Href, router } from "expo-router";
 import { useCart } from "@/context/CartContext";
 import { PRAGU_KUPONIT, useBesnikeria } from "@/context/BesnikeriaContext";
-import { QYTETET, useLokacioni } from "@/context/LokacioniContext";
+import { useLokacioni } from "@/context/LokacioniContext";
 import { usePorosite } from "@/context/PorositeContext";
 import { useTema } from "@/context/TemaContext";
 import { useVizitori } from "@/context/VizitoriContext";
@@ -29,7 +29,7 @@ export default function Checkout() {
   const { kuponAktiv, perdorKupon, regjistroPorosi, progresi } = useBesnikeria();
   const { shtoPorosi } = usePorosite();
   const { eshteVizitor, dilSiVizitor } = useVizitori();
-  const { qyteti, ndryshoQytetin } = useLokacioni();
+  const { qyteti } = useLokacioni();
   const tema = useTema();
   const { t } = useGjuha();
   const [adresa, setAdresa] = useState("");
@@ -219,38 +219,11 @@ export default function Checkout() {
         </Text>
 
         <Text style={[styles.label, { color: tema.tekst }]}>{t("Qyteti i dorëzimit")}</Text>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.qytetetRow}
-        >
-          {QYTETET.map((q) => {
-            const zgjedhur = q === qyteti;
-            return (
-              <TouchableOpacity
-                key={q}
-                style={[
-                  styles.qytetiChip,
-                  {
-                    borderColor: tema.kryesor,
-                    backgroundColor: zgjedhur ? tema.kryesor : tema.kart,
-                  },
-                ]}
-                onPress={() => ndryshoQytetin(q)}
-              >
-                <Text
-                  style={{
-                    color: zgjedhur ? tema.butonTekst : tema.kryesor,
-                    fontWeight: "600",
-                    fontSize: 13,
-                  }}
-                >
-                  {q}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
+        <View style={[styles.qytetiChip, { borderColor: tema.kryesor, backgroundColor: tema.kryesor }]}>
+          <Text style={{ color: tema.butonTekst, fontWeight: "600", fontSize: 13 }}>
+            {qyteti}
+          </Text>
+        </View>
 
         <Text style={[styles.label, { color: tema.tekst }]}>{t("Adresa / lokacioni i dorëzimit *")}</Text>
         <TextInput
@@ -451,12 +424,6 @@ const styles = StyleSheet.create({
   pagesaRow: {
     flexDirection: "row",
     gap: 10,
-  },
-  qytetetRow: {
-    flexDirection: "row",
-    gap: 8,
-    paddingVertical: 2,
-    paddingRight: 8,
   },
   qytetiChip: {
     borderWidth: 1.5,

@@ -15,7 +15,7 @@ import { router, useFocusEffect } from "expo-router";
 import { ZgjedhesiGjuhes } from "@/components/ButoniGjuhes";
 import { PRAGU_KUPONIT, useBesnikeria } from "@/context/BesnikeriaContext";
 import { useCart } from "@/context/CartContext";
-import { QYTETET, useLokacioni } from "@/context/LokacioniContext";
+import { useLokacioni } from "@/context/LokacioniContext";
 import { useTema } from "@/context/TemaContext";
 import { useVizitori } from "@/context/VizitoriContext";
 import { useGjuha } from "@/i18n/GjuhaContext";
@@ -31,7 +31,7 @@ export default function Profili() {
   const { eshteVizitor, dilSiVizitor } = useVizitori();
   const { itemCount } = useCart();
   const { porosite, progresi, kuponat } = useBesnikeria();
-  const { qytetiLlogarise, ndryshoQytetinLlogarise } = useLokacioni();
+  const { qytetiLlogarise } = useLokacioni();
   const tema = useTema();
   const { t } = useGjuha();
   const [restorantet, setRestorantet] = useState<Restaurant[]>([]);
@@ -209,43 +209,13 @@ export default function Profili() {
           <Text style={[styles.shtoLink, { color: tema.kryesor }]}>📍</Text>
         </View>
         <Text style={[styles.lokacioniShenim, { color: tema.tekstDytësor }]}>
-          {t(
-            "Ky qytet ruhet me llogarinë tuaj dhe nuk ndryshon kur zgjidhni një qytet tjetër për porosi."
-          )}
+          {t("UniBite është dedikuar studentëve në Mitrovicë.")}
         </Text>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.qytetetRow}
-        >
-          {QYTETET.map((q) => {
-            const zgjedhur = q === qytetiLlogarise;
-            return (
-              <TouchableOpacity
-                key={q}
-                style={[
-                  styles.qytetiChip,
-                  {
-                    borderColor: tema.kryesor,
-                    backgroundColor: zgjedhur ? tema.kryesor : tema.kart,
-                  },
-                ]}
-                onPress={() => ndryshoQytetinLlogarise(q)}
-                accessibilityLabel={t("Zgjidh qytetin e llogarisë: {qyteti}", { qyteti: q })}
-              >
-                <Text
-                  style={{
-                    color: zgjedhur ? tema.butonTekst : tema.kryesor,
-                    fontWeight: "600",
-                    fontSize: 13,
-                  }}
-                >
-                  {q}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
+        <View style={[styles.qytetiChip, { borderColor: tema.kryesor, backgroundColor: tema.kryesor }]}>
+          <Text style={{ color: tema.butonTekst, fontWeight: "600", fontSize: 13 }}>
+            {qytetiLlogarise}
+          </Text>
+        </View>
       </View>
 
       <View style={styles.seksioni}>
@@ -550,11 +520,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 17,
     marginTop: -4,
-  },
-  qytetetRow: {
-    gap: 8,
-    paddingVertical: 4,
-    paddingRight: 8,
   },
   qytetiChip: {
     borderWidth: 1,
