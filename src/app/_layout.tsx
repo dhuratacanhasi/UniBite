@@ -1,4 +1,4 @@
-import { View } from "react-native";
+import { Image, View } from "react-native";
 import { SplashScreen, Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 
@@ -84,7 +84,14 @@ function Harta() {
         <Stack.Screen
           name="index"
           options={{
-            title: eshteVizitor ? t("UniBite · Vizitor") : "UniBite",
+            headerTitle: () => (
+              <Image
+                source={require("../../assets/images/unibite-logo-horizontal.png")}
+                style={{ width: 132, height: 44 }}
+                resizeMode="contain"
+                accessibilityLabel="UniBite"
+              />
+            ),
             headerRight: () =>
               eshteStudent || eshteVizitor ? (
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingRight: 4 }}>
