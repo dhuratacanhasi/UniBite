@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Alert,
   Image,
+  Linking,
   ScrollView,
   StyleSheet,
   Text,
@@ -379,6 +380,35 @@ export default function Profili() {
         <ZgjedhesiGjuhes />
       </View>
 
+      <View style={[styles.seksioni, styles.rreth]}>
+        <View style={styles.seksioniKoka}>
+          <Text style={[styles.seksioniTitulli, { color: tema.tekst }]}>{t("Rreth aplikacionit")}</Text>
+        </View>
+        <Text style={[styles.rrethTeksti, { color: tema.tekstDytësor }]}>
+          UniBite 1.0.0 · {t("Zhvilluar nga Dhurata Canhasi dhe Elma Arifi.")}
+        </Text>
+        <TouchableOpacity
+          onPress={() => Linking.openURL("mailto:dhurata.canhasi@umib.net")}
+          accessibilityRole="link"
+        >
+          <Text style={[styles.rrethLidhja, { color: tema.kryesor }]}>dhurata.canhasi@umib.net</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => Linking.openURL("mailto:elma.arifi@umib.net")}
+          accessibilityRole="link"
+        >
+          <Text style={[styles.rrethLidhja, { color: tema.kryesor }]}>elma.arifi@umib.net</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() =>
+            Linking.openURL("https://dhuratacanhasi.github.io/UniBite/privacy-policy.html")
+          }
+          accessibilityRole="link"
+        >
+          <Text style={[styles.rrethLidhja, { color: tema.kryesor }]}>{t("Politika e privatësisë")}</Text>
+        </TouchableOpacity>
+      </View>
+
       <TouchableOpacity
         style={[styles.dalja, { borderColor: "#FCA5A5" }, dukeDale && styles.duke]}
         onPress={dale}
@@ -709,5 +739,17 @@ const styles = StyleSheet.create({
     textAlign: "center",
     fontSize: 12,
     marginTop: 18,
+  },
+  rreth: {
+    gap: 6,
+  },
+  rrethTeksti: {
+    fontSize: 13,
+    lineHeight: 19,
+  },
+  rrethLidhja: {
+    fontSize: 13,
+    fontWeight: "700",
+    marginTop: 4,
   },
 });
