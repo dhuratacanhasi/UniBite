@@ -291,10 +291,24 @@ export default function Profili() {
       <View style={styles.seksioni}>
         <View style={styles.seksioniKoka}>
           <Text style={[styles.seksioniTitulli, { color: tema.tekst }]}>{t("Besnikëria UniBite")}</Text>
-          <Text style={[styles.shtoLink, { color: tema.kryesor }]}>🎟️</Text>
+          <Ikona lloji="kuponi" velicina={18} boja={tema.kryesor} />
         </View>
 
         <View style={[styles.besnikKarta, { backgroundColor: tema.kart, borderColor: tema.kufi }]}>
+          <View style={styles.besnikKoka}>
+            <View style={[styles.besnikBadge, { backgroundColor: tema.kryesorSfond }]}>
+              <Ikona lloji="kuponi" velicina={22} boja={tema.kryesor} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.besnikTitulli, { color: tema.tekst }]}>{t("Programi i besnikërisë")}</Text>
+              <Text style={[styles.besnikTeksti, { color: tema.tekstDytësor }]}>
+                {t("Çdo 10 porosi = 1 kupon −10%")}
+              </Text>
+            </View>
+          </View>
+
+          <View style={[styles.besnikNdarje, { backgroundColor: tema.kufi }]} />
+
           <View style={styles.besnikRresht}>
             <Text style={[styles.besnikNumri, { color: tema.kryesor }]}>{porosite}</Text>
             <Text style={[styles.besnikTeksti, { color: tema.tekstDytësor }]}>
@@ -303,7 +317,7 @@ export default function Profili() {
           </View>
 
           {kuponat.filter((k) => !k.perdorur).length > 0 ? (
-            <View style={styles.kuponRresht}>
+            <View style={[styles.kuponRresht, { backgroundColor: tema.kryesorSfond }]}>
               <Ikona lloji="kuponi" velicina={20} boja={tema.kryesor} />
               <View style={{ flex: 1 }}>
                 <Text style={[styles.kuponTitulli, { color: tema.tekst }]}>
@@ -420,38 +434,54 @@ export default function Profili() {
         <ZgjedhesiGjuhes />
       </View>
 
-      <View style={[styles.seksioni, styles.rreth]}>
+      <View style={styles.seksioni}>
         <View style={styles.seksioniKoka}>
           <Text style={[styles.seksioniTitulli, { color: tema.tekst }]}>{t("Rreth aplikacionit")}</Text>
         </View>
-        <Text style={[styles.rrethTeksti, { color: tema.tekstDytësor }]}>
-          UniBite 1.0.0 · {t("Zhvilluar nga Dhurata Canhasi dhe Elma Arifi.")}
-        </Text>
-        <TouchableOpacity
-          onPress={() => Linking.openURL("mailto:dhurate.canhasi@umib.net")}
-          accessibilityRole="link"
-        >
-          <Text style={[styles.rrethLidhja, { color: tema.kryesor }]}>dhurate.canhasi@umib.net</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => Linking.openURL("mailto:elma.arifi@umib.net")}
-          accessibilityRole="link"
-        >
-          <Text style={[styles.rrethLidhja, { color: tema.kryesor }]}>elma.arifi@umib.net</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={async () => {
-            const url = "https://dhuratacanhasi.github.io/UniBite/privacy-policy.html";
-            try {
-              await Linking.openURL(url);
-            } catch {
-              Alert.alert(t("Diçka nuk shkoi si duhet"), url);
-            }
-          }}
-          accessibilityRole="link"
-        >
-          <Text style={[styles.rrethLidhja, { color: tema.kryesor }]}>{t("Politika e privatësisë")}</Text>
-        </TouchableOpacity>
+
+        <View style={[styles.rrethKarta, { backgroundColor: tema.kart, borderColor: tema.kufi }]}>
+          <View style={styles.rrethRresht}>
+            <Text style={[styles.rrethEtiketa, { color: tema.tekstDytësor }]}>{t("Versioni")}</Text>
+            <Text style={[styles.rrethVlera, { color: tema.tekst }]}>1.0.0</Text>
+          </View>
+
+          <View style={[styles.rrethNdarje, { backgroundColor: tema.kufi }]} />
+
+          <View style={styles.rrethRreshtKolone}>
+            <Text style={[styles.rrethEtiketa, { color: tema.tekstDytësor }]}>{t("Zhvilluar nga")}</Text>
+            <Text style={[styles.rrethVlera, { color: tema.tekst }]}>Dhurata Canhasi · Elma Arifi</Text>
+          </View>
+
+          <View style={[styles.rrethNdarje, { backgroundColor: tema.kufi }]} />
+
+          <View style={styles.rrethRreshtKolone}>
+            <Text style={[styles.rrethEtiketa, { color: tema.tekstDytësor }]}>{t("Kontakti")}</Text>
+            <TouchableOpacity onPress={() => Linking.openURL("mailto:dhurate.canhasi@umib.net")} accessibilityRole="link">
+              <Text style={[styles.rrethLidhja, { color: tema.kryesor }]}>dhurate.canhasi@umib.net</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => Linking.openURL("mailto:elma.arifi@umib.net")} accessibilityRole="link">
+              <Text style={[styles.rrethLidhja, { color: tema.kryesor }]}>elma.arifi@umib.net</Text>
+            </TouchableOpacity>
+          </View>
+
+          <View style={[styles.rrethNdarje, { backgroundColor: tema.kufi }]} />
+
+          <TouchableOpacity
+            style={styles.rrethRresht}
+            onPress={async () => {
+              const url = "https://dhuratacanhasi.github.io/UniBite/privacy-policy.html";
+              try {
+                await Linking.openURL(url);
+              } catch {
+                Alert.alert(t("Diçka nuk shkoi si duhet"), url);
+              }
+            }}
+            accessibilityRole="link"
+          >
+            <Text style={[styles.rrethEtiketa, { color: tema.tekstDytësor }]}>{t("Politika e privatësisë")}</Text>
+            <Text style={[styles.rrethLidhja, { color: tema.kryesor }]}>↗</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       <TouchableOpacity
@@ -704,8 +734,27 @@ const styles = StyleSheet.create({
   besnikKarta: {
     borderRadius: 16,
     borderWidth: 1,
-    padding: 14,
-    gap: 6,
+    padding: 16,
+    gap: 10,
+  },
+  besnikKoka: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  besnikBadge: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  besnikTitulli: {
+    fontSize: 15,
+    fontWeight: "800",
+  },
+  besnikNdarje: {
+    height: 1,
   },
   besnikRresht: {
     flexDirection: "row",
@@ -812,16 +861,38 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginTop: 18,
   },
-  rreth: {
-    gap: 6,
+  rrethKarta: {
+    borderRadius: 16,
+    borderWidth: 1,
+    padding: 16,
   },
-  rrethTeksti: {
-    fontSize: 13,
-    lineHeight: 19,
+  rrethRresht: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+    paddingVertical: 4,
+  },
+  rrethRreshtKolone: {
+    gap: 4,
+    paddingVertical: 4,
+  },
+  rrethNdarje: {
+    height: 1,
+    marginVertical: 10,
+  },
+  rrethEtiketa: {
+    fontSize: 12,
+    fontWeight: "700",
+    textTransform: "uppercase",
+    letterSpacing: 0.4,
+  },
+  rrethVlera: {
+    fontSize: 14,
+    fontWeight: "600",
   },
   rrethLidhja: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: "700",
-    marginTop: 4,
   },
 });
