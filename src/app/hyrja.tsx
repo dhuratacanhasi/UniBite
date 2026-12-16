@@ -75,12 +75,8 @@ export default function Hyrja() {
         >
           <View style={styles.marka}>
             <Image
-              source={
-                modalitetiAktiv === "light"
-                  ? require("../../assets/images/unibite-logo-light.png")
-                  : require("../../assets/images/unibite-logo.png")
-              }
-              style={styles.logoPlote}
+              source={require("../../assets/images/unibite-logo.png")}
+              style={[styles.logoPlote, modalitetiAktiv === "light" && { tintColor: "#FFFFFF" }]}
               resizeMode="contain"
               accessibilityLabel="UniBite"
             />

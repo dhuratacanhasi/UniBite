@@ -440,9 +440,14 @@ export default function Profili() {
           <Text style={[styles.rrethLidhja, { color: tema.kryesor }]}>elma.arifi@umib.net</Text>
         </TouchableOpacity>
         <TouchableOpacity
-          onPress={() =>
-            Linking.openURL("https://dhuratacanhasi.github.io/UniBite/privacy-policy.html")
-          }
+          onPress={async () => {
+            const url = "https://dhuratacanhasi.github.io/UniBite/privacy-policy.html";
+            try {
+              await Linking.openURL(url);
+            } catch {
+              Alert.alert(t("Diçka nuk shkoi si duhet"), url);
+            }
+          }}
           accessibilityRole="link"
         >
           <Text style={[styles.rrethLidhja, { color: tema.kryesor }]}>{t("Politika e privatësisë")}</Text>

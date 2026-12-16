@@ -1,6 +1,7 @@
 import { useCart } from "@/context/CartContext";
 import { useTema } from "@/context/TemaContext";
 import { useVizitori } from "@/context/VizitoriContext";
+import { Ikona } from "@/components/Ikona";
 import { DEMO_MENU_ITEMS, DEMO_RESTAURANTS } from "@/data/demo";
 import { useGjuha } from "@/i18n/GjuhaContext";
 import {
@@ -209,7 +210,7 @@ export default function RestaurantDetail() {
                 />
               ) : (
                 <View style={styles.heroFallback}>
-                  <Text style={styles.heroFallbackText}>🍽️</Text>
+                  <Ikona lloji="restoranti" velicina={56} boja="#5B21B6" />
                 </View>
               )}
               <LinearGradient
@@ -230,7 +231,10 @@ export default function RestaurantDetail() {
                     </Text>
                   ) : null}
                   {restoranti?.city ? (
-                    <Text style={styles.heroMeta}>📍 {restoranti.city}</Text>
+                    <View style={styles.heroMetaRresht}>
+                      <Ikona lloji="lokacioni" velicina={12} boja="#ffffff" />
+                      <Text style={styles.heroMeta}>{restoranti.city}</Text>
+                    </View>
                   ) : null}
                 </View>
                 {restoranti?.address ? (
@@ -277,7 +281,7 @@ export default function RestaurantDetail() {
               />
             ) : (
               <View style={[styles.itemImage, styles.itemImageFallback]}>
-                <Text style={styles.itemImageFallbackText}>🍴</Text>
+                <Ikona lloji="restoranti" velicina={28} boja="#7C3AED" />
               </View>
             )}
 
@@ -383,9 +387,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  heroFallbackText: {
-    fontSize: 56,
-  },
+
   heroOverlay: {
     position: "absolute",
     top: 0,
@@ -408,6 +410,11 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     gap: 12,
     marginTop: 2,
+  },
+  heroMetaRresht: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
   },
   heroMeta: {
     fontSize: 13,
@@ -461,9 +468,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  itemImageFallbackText: {
-    fontSize: 30,
-  },
+
   itemBody: {
     flex: 1,
     justifyContent: "space-between",

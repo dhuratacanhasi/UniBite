@@ -244,7 +244,7 @@ export default function Home() {
                     />
                   ) : (
                     <View style={styles.cardImageFallback}>
-                      <Text style={styles.cardImageFallbackText}>🍽️</Text>
+                      <Ikona lloji="restoranti" velicina={42} boja={tema.kryesor} />
                     </View>
                   )}
                   <LinearGradient
@@ -466,9 +466,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  cardImageFallbackText: {
-    fontSize: 44,
-  },
+
   cardOverlay: {
     position: "absolute",
     top: 0,
