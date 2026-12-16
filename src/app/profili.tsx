@@ -195,7 +195,7 @@ export default function Profili() {
           </View>
         ) : (
           <View style={[styles.statistikaKarta, { backgroundColor: tema.kart }]}>
-            <Ikona lloji="shporta" velicina={22} boja={tema.kryesor} />
+            <Ikona lloji="porosite" velicina={22} boja={tema.kryesor} />
             <Text style={[styles.statistikaVlera, { color: tema.kryesor }]}>{porosite}</Text>
             <Text style={[styles.statistikaEmri, { color: tema.tekstDytësor }]}>{t("porosi")}</Text>
           </View>
@@ -213,7 +213,7 @@ export default function Profili() {
             </>
           ) : (
             <>
-              <Text style={styles.statistikaEmoji}>🎟️</Text>
+              <Ikona lloji="kuponi" velicina={22} boja={tema.kryesor} />
               <Text style={[styles.statistikaVlera, { color: tema.kryesor }]}>{kuponatAktive}</Text>
               <Text style={[styles.statistikaEmri, { color: tema.tekstDytësor }]}>{t("kuponë aktivë")}</Text>
             </>
@@ -230,7 +230,7 @@ export default function Profili() {
               onPress={() => router.push("/porosite")}
               accessibilityRole="button"
             >
-              <Text style={styles.veprimIkona}>🧾</Text>
+              <Ikona lloji="porosite" velicina={22} boja={tema.kryesor} stil={{ marginRight: 10 }} />
               <View style={styles.veprimTeksti}>
                 <Text style={[styles.veprimTitulli, { color: tema.tekst }]}>{t("Porositë e mia")}</Text>
                 <Text style={[styles.veprimNentitulli, { color: tema.tekstDytësor }]}>
@@ -244,7 +244,7 @@ export default function Profili() {
               onPress={() => router.push("/shperblimet")}
               accessibilityRole="button"
             >
-              <Text style={styles.veprimIkona}>🎟️</Text>
+              <Ikona lloji="kuponi" velicina={22} boja={tema.kryesor} stil={{ marginRight: 10 }} />
               <View style={styles.veprimTeksti}>
                 <Text style={[styles.veprimTitulli, { color: tema.tekst }]}>{t("Shpërblimet")}</Text>
                 <Text style={[styles.veprimNentitulli, { color: tema.tekstDytësor }]}>
@@ -258,7 +258,7 @@ export default function Profili() {
               onPress={() => router.push("/cart")}
               accessibilityRole="button"
             >
-              <Text style={styles.veprimIkona}>🛒</Text>
+              <Ikona lloji="shporta" velicina={22} boja={tema.kryesor} stil={{ marginRight: 10 }} />
               <View style={styles.veprimTeksti}>
                 <Text style={[styles.veprimTitulli, { color: tema.tekst }]}>{t("Shporta")}</Text>
                 <Text style={[styles.veprimNentitulli, { color: tema.tekstDytësor }]}>
@@ -304,7 +304,7 @@ export default function Profili() {
 
           {kuponat.filter((k) => !k.perdorur).length > 0 ? (
             <View style={styles.kuponRresht}>
-              <Text style={styles.kuponIkona}>🎟️</Text>
+              <Ikona lloji="kuponi" velicina={20} boja={tema.kryesor} />
               <View style={{ flex: 1 }}>
                 <Text style={[styles.kuponTitulli, { color: tema.tekst }]}>
                   {t("{n} kuponë aktivë −10%", { n: kuponat.filter((k) => !k.perdorur).length })}
@@ -573,10 +573,7 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     marginTop: 1,
   },
-  statistikaEmoji: {
-    fontSize: 20,
-    lineHeight: 22,
-  },
+
   seksioni: {
     paddingHorizontal: 16,
     marginTop: 24,
@@ -621,11 +618,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: "transparent",
   },
-  veprimIkona: {
-    width: 34,
-    textAlign: "center",
-    fontSize: 24,
-  },
+
   veprimTeksti: {
     flex: 1,
     gap: 2,
@@ -736,9 +729,7 @@ const styles = StyleSheet.create({
     padding: 10,
     marginTop: 2,
   },
-  kuponIkona: {
-    fontSize: 22,
-  },
+
   kuponTitulli: {
     fontSize: 14,
     fontWeight: "800",
