@@ -72,6 +72,7 @@ function Harta() {
             backgroundColor: modalitetiAktiv === "dark" ? "#24133F" : "#FFFFFF",
           },
           headerTintColor: modalitetiAktiv === "dark" ? "#FFFFFF" : "#5B21B6",
+          headerTitleAlign: "left",
           headerTitleStyle: { fontWeight: "700" },
           headerShadowVisible: false,
           contentStyle: { backgroundColor: tema.sfond },
@@ -87,6 +88,7 @@ function Harta() {
         <Stack.Screen
           name="index"
           options={{
+            headerBackVisible: false,
             headerRight: () =>
               eshteStudent || eshteVizitor ? (
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingRight: 4 }}>
@@ -123,8 +125,14 @@ function Harta() {
       <Stack.Protected guard={mundTeShfletoje}>
         <Stack.Screen name="cart" options={{ title: t("Shporta") }} />
         <Stack.Screen name="checkout" options={{ title: t("Porosia") }} />
-        <Stack.Screen name="shperblimet" options={{ title: t("Shpërblimet") }} />
-        <Stack.Screen name="porosite" options={{ title: t("Porositë e mia") }} />
+        <Stack.Screen
+          name="shperblimet"
+          options={{ title: t("Shpërblimet"), headerBackVisible: false }}
+        />
+        <Stack.Screen
+          name="porosite"
+          options={{ title: t("Porositë e mia"), headerBackVisible: false }}
+        />
       </Stack.Protected>
 
       <Stack.Protected guard={eshteOwner}>
