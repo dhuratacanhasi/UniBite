@@ -43,6 +43,7 @@ export default function Profili() {
 
   const iniciali = (perdoruesi?.email ?? "?").charAt(0).toUpperCase();
   const mundTeShoheRestorantet = perdoruesi?.role === "restaurant_owner" || perdoruesi?.role === "admin";
+  const kuponatAktive = kuponat.filter((k) => !k.perdorur).length;
 
   useFocusEffect(
     useCallback(() => {
@@ -186,21 +187,89 @@ export default function Profili() {
           <Text style={[styles.statistikaVlera, { color: tema.kryesor }]}>{itemCount}</Text>
           <Text style={[styles.statistikaEmri, { color: tema.tekstDytësor }]}>{t("në shportë")}</Text>
         </View>
+        {mundTeShoheRestorantet ? (
+          <View style={[styles.statistikaKarta, { backgroundColor: tema.kart }]}>
+            <Ikona lloji="restoranti" velicina={22} boja={tema.kryesor} />
+            <Text style={[styles.statistikaVlera, { color: tema.kryesor }]}>{restorantet.length}</Text>
+            <Text style={[styles.statistikaEmri, { color: tema.tekstDytësor }]}>{t("restorante")}</Text>
+          </View>
+        ) : (
+          <View style={[styles.statistikaKarta, { backgroundColor: tema.kart }]}>
+            <Ikona lloji="shporta" velicina={22} boja={tema.kryesor} />
+            <Text style={[styles.statistikaVlera, { color: tema.kryesor }]}>{porosite}</Text>
+            <Text style={[styles.statistikaEmri, { color: tema.tekstDytësor }]}>{t("porosi")}</Text>
+          </View>
+        )}
         <View style={[styles.statistikaKarta, { backgroundColor: tema.kart }]}>
-          <Ikona lloji="restoranti" velicina={22} boja={tema.kryesor} />
-          <Text style={[styles.statistikaVlera, { color: tema.kryesor }]}>{restorantet.length}</Text>
-          <Text style={[styles.statistikaEmri, { color: tema.tekstDytësor }]}>{t("restorante")}</Text>
-        </View>
-        <View style={[styles.statistikaKarta, { backgroundColor: tema.kart }]}>
-          <Ikona lloji="lokacioni" velicina={22} boja={tema.kryesor} />
-          <Text style={[styles.statistikaVlera, { color: tema.kryesor }]} numberOfLines={1}>
-            {qytetiLlogarise}
-          </Text>
-          <Text style={[styles.statistikaEmri, { color: tema.tekstDytësor }]}>
-            {t("qyteti i llogarisë")}
-          </Text>
+          {mundTeShoheRestorantet ? (
+            <>
+              <Ikona lloji="lokacioni" velicina={22} boja={tema.kryesor} />
+              <Text style={[styles.statistikaVlera, { color: tema.kryesor }]} numberOfLines={1}>
+                {qytetiLlogarise}
+              </Text>
+              <Text style={[styles.statistikaEmri, { color: tema.tekstDytësor }]}>
+                {t("qyteti i llogarisë")}
+              </Text>
+            </>
+          ) : (
+            <>
+              <Text style={styles.statistikaEmoji}>🎟️</Text>
+              <Text style={[styles.statistikaVlera, { color: tema.kryesor }]}>{kuponatAktive}</Text>
+              <Text style={[styles.statistikaEmri, { color: tema.tekstDytësor }]}>{t("kuponë aktivë")}</Text>
+            </>
+          )}
         </View>
       </View>
+
+      {!mundTeShoheRestorantet && (
+        <View style={styles.seksioni}>
+          <Text style={[styles.seksioniTitulli, { color: tema.tekst }]}>{t("Veprime të shpejta")}</Text>
+          <View style={[styles.veprimeKarta, { backgroundColor: tema.kart, borderColor: tema.kufi }]}>
+            <TouchableOpacity
+              style={styles.veprimRresht}
+              onPress={() => router.push("/porosite")}
+              accessibilityRole="button"
+            >
+              <Text style={styles.veprimIkona}>🧾</Text>
+              <View style={styles.veprimTeksti}>
+                <Text style={[styles.veprimTitulli, { color: tema.tekst }]}>{t("Porositë e mia")}</Text>
+                <Text style={[styles.veprimNentitulli, { color: tema.tekstDytësor }]}>
+                  {t("Shiko porositë dhe statusin e tyre")}
+                </Text>
+              </View>
+              <Text style={[styles.veprimShigjeta, { color: tema.kryesor }]}>›</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.veprimRresht, { borderTopColor: tema.kufi }]}
+              onPress={() => router.push("/shperblimet")}
+              accessibilityRole="button"
+            >
+              <Text style={styles.veprimIkona}>🎟️</Text>
+              <View style={styles.veprimTeksti}>
+                <Text style={[styles.veprimTitulli, { color: tema.tekst }]}>{t("Shpërblimet")}</Text>
+                <Text style={[styles.veprimNentitulli, { color: tema.tekstDytësor }]}>
+                  {t("Përdor kuponët e tu")}
+                </Text>
+              </View>
+              <Text style={[styles.veprimShigjeta, { color: tema.kryesor }]}>›</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.veprimRresht, { borderTopColor: tema.kufi }]}
+              onPress={() => router.push("/cart")}
+              accessibilityRole="button"
+            >
+              <Text style={styles.veprimIkona}>🛒</Text>
+              <View style={styles.veprimTeksti}>
+                <Text style={[styles.veprimTitulli, { color: tema.tekst }]}>{t("Shporta")}</Text>
+                <Text style={[styles.veprimNentitulli, { color: tema.tekstDytësor }]}>
+                  {itemCount > 0 ? t("{n} artikuj gati për porosi", { n: itemCount }) : t("Shporta është bosh")}
+                </Text>
+              </View>
+              <Text style={[styles.veprimShigjeta, { color: tema.kryesor }]}>›</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
 
       <View style={styles.seksioni}>
         <View style={styles.seksioniKoka}>
@@ -499,6 +568,10 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     marginTop: 1,
   },
+  statistikaEmoji: {
+    fontSize: 20,
+    lineHeight: 22,
+  },
   seksioni: {
     paddingHorizontal: 16,
     marginTop: 24,
@@ -527,6 +600,43 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     paddingHorizontal: 14,
     paddingVertical: 7,
+  },
+  veprimeKarta: {
+    borderWidth: 1,
+    borderRadius: 16,
+    overflow: "hidden",
+  },
+  veprimRresht: {
+    minHeight: 68,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderTopWidth: 1,
+    borderTopColor: "transparent",
+  },
+  veprimIkona: {
+    width: 34,
+    textAlign: "center",
+    fontSize: 24,
+  },
+  veprimTeksti: {
+    flex: 1,
+    gap: 2,
+  },
+  veprimTitulli: {
+    fontSize: 14,
+    fontWeight: "800",
+  },
+  veprimNentitulli: {
+    fontSize: 12,
+    lineHeight: 17,
+  },
+  veprimShigjeta: {
+    fontSize: 28,
+    lineHeight: 30,
+    fontWeight: "300",
   },
   bosh: {
     borderRadius: 16,

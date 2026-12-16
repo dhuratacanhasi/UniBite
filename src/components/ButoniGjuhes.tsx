@@ -1,20 +1,27 @@
 import { Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 import { useGjuha } from "@/i18n/GjuhaContext";
+import { useModaliteti } from "@/context/TemaContext";
 
 // Butoni i gjuhës në krye të ekranit: trokitje e shpejtë SQ ⇄ EN.
 export function ButoniGjuhes() {
   const { gjuha, ndrysho, t } = useGjuha();
+  const { modalitetiAktiv } = useModaliteti();
 
   return (
     <Pressable
       onPress={ndrysho}
-      style={styles.butoni}
+      style={[
+        styles.butoni,
+        modalitetiAktiv === "light" && styles.butoniLight,
+      ]}
       accessibilityRole="button"
       accessibilityLabel={t("Ndrysho gjuhën")}
       hitSlop={8}
     >
-      <Text style={styles.teksti}>{gjuha === "sq" ? "SQ" : "EN"}</Text>
+      <Text style={[styles.teksti, modalitetiAktiv === "light" && styles.tekstiLight]}>
+        {gjuha === "sq" ? "SQ" : "EN"}
+      </Text>
     </Pressable>
   );
 }
@@ -75,6 +82,11 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: "800",
   },
+  butoniLight: {
+    backgroundColor: "#F3E8FF",
+    borderColor: "#DDD6FE",
+  },
+  tekstiLight: { color: "#5B21B6" },
   karta: {
     backgroundColor: "#FFFFFF",
     borderRadius: 16,

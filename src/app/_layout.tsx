@@ -48,7 +48,7 @@ function Harta() {
   const { eshteVizitor } = useVizitori();
   const { t } = useGjuha();
   const tema = useTema();
-  const { modaliteti } = useModaliteti();
+  const { modalitetiAktiv } = useModaliteti();
   if (!dukeLexuar) SplashScreen.hide();
 
   if (dukeLexuar) return null;
@@ -65,14 +65,17 @@ function Harta() {
 
   return (
     <>
-      <StatusBar style={modaliteti === "dark" ? "light" : "light"} />
+      <StatusBar style={modalitetiAktiv === "dark" ? "light" : "dark"} />
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: tema.kryesor },
-          headerTintColor: tema.butonTekst,
+          headerStyle: {
+            backgroundColor: modalitetiAktiv === "dark" ? "#24133F" : "#FFFFFF",
+          },
+          headerTintColor: modalitetiAktiv === "dark" ? "#FFFFFF" : "#5B21B6",
           headerTitleStyle: { fontWeight: "700" },
           headerShadowVisible: false,
           contentStyle: { backgroundColor: tema.sfond },
+          headerTitle: () => <LogoHeader />,
           headerRight: () => <ButoniTema />,
         }}
       >
@@ -84,14 +87,6 @@ function Harta() {
         <Stack.Screen
           name="index"
           options={{
-            headerTitle: () => (
-              <Image
-                source={require("../../assets/images/unibite-logo-horizontal.png")}
-                style={{ width: 132, height: 44 }}
-                resizeMode="contain"
-                accessibilityLabel="UniBite"
-              />
-            ),
             headerRight: () =>
               eshteStudent || eshteVizitor ? (
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingRight: 4 }}>
@@ -178,3 +173,20 @@ function Harta() {
   );
 }
 // #endregion
+
+function LogoHeader() {
+  const { modalitetiAktiv } = useModaliteti();
+
+  return (
+    <Image
+      source={require("../../assets/images/unibite-logo-horizontal.png")}
+      style={{
+        width: 122,
+        height: 38,
+        tintColor: modalitetiAktiv === "dark" ? "#F5F3FF" : undefined,
+      }}
+      resizeMode="contain"
+      accessibilityLabel="UniBite"
+    />
+  );
+}
