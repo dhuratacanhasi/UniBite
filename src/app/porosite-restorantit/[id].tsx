@@ -5,6 +5,7 @@ import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import { HAPAT, Porosi, StatusiPorosise, indeksiStatusit, usePorosite } from "@/context/PorositeContext";
 import { useTema } from "@/context/TemaContext";
 import { useGjuha } from "@/i18n/GjuhaContext";
+import { Ikona } from "@/components/Ikona";
 
 // Ekrani i pronarit: sheh porositë e restorantit dhe ndryshon statusin.
 export default function PorositeRestorantit() {
@@ -56,7 +57,7 @@ export default function PorositeRestorantit() {
         </View>
       ) : porosite.length === 0 ? (
         <View style={[styles.bosh, { backgroundColor: tema.kart, borderColor: tema.kufi }]}>
-          <Text style={styles.boshIkona}>📦</Text>
+          <Ikona lloji="porosite" velicina={42} boja={tema.kryesor} />
           <Text style={[styles.boshTitulli, { color: tema.tekst }]}>{t("Asnjë porosi ende")}</Text>
           <Text style={[styles.boshTeksti, { color: tema.tekstDytësor }]}>
             {t("Kur klientët të porosisin, porositë do të shfaqen këtu.")}

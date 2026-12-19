@@ -2,6 +2,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
+import { Ikona } from "@/components/Ikona";
 import { ShiritiPoshtem } from "@/components/ShiritiPoshtem";
 import { PRAGU_KUPONIT, useBesnikeria } from "@/context/BesnikeriaContext";
 import { useTema } from "@/context/TemaContext";
@@ -25,7 +26,9 @@ export default function Shperblimet() {
           end={{ x: 1, y: 1 }}
           style={styles.hero}
         >
-          <Text style={styles.heroIkona}>🎁</Text>
+          <View style={styles.heroIkonaRreth}>
+            <Ikona lloji="kuponi" velicina={34} boja="#FFFFFF" />
+          </View>
           <Text style={styles.heroTitulli}>{t("Shpërblimet UniBite")}</Text>
           <Text style={styles.heroTeksti}>
             {t("Çdo {n} porosi = kupon −10% që aplikohet automatikisht", { n: PRAGU_KUPONIT })}
@@ -51,7 +54,7 @@ export default function Shperblimet() {
 
         {aktivet.length === 0 ? (
           <View style={[styles.bosh, { backgroundColor: tema.kart, borderColor: tema.kufi }]}>
-            <Text style={styles.boshIkona}>🎟️</Text>
+            <Ikona lloji="kuponi" velicina={40} boja={tema.kryesor} />
             <Text style={[styles.boshTitulli, { color: tema.tekst }]}>{t("Nuk ke kupon aktiv")}</Text>
             <Text style={[styles.boshTeksti, { color: tema.tekstDytësor }]}>
               {t("Porosit edhe {n} herë dhe fiton një kupon −10% për porosinë tjetër.", {
@@ -72,7 +75,7 @@ export default function Shperblimet() {
               style={[styles.kupon, { backgroundColor: tema.kart, borderColor: tema.kryesor }]}
             >
               <View style={styles.kuponMaja}>
-                <Text style={styles.kuponIkona}>🎟️</Text>
+                <Ikona lloji="kuponi" velicina={22} boja={tema.kryesor} />
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.kuponTitulli, { color: tema.tekst }]}>
                     {t("Kupon −{zbritje}%", { zbritje: k.zbritje })}
@@ -127,7 +130,7 @@ export default function Shperblimet() {
                   { backgroundColor: tema.kart, borderColor: tema.kufi },
                 ]}
               >
-                <Text style={styles.kuponIkona}>🎟️</Text>
+                <Ikona lloji="kuponi" velicina={22} boja={tema.kryesor} />
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.kuponTitulli, { color: tema.tekstDytësor }]}>
                     {t("Kupon −{zbritje}%", { zbritje: k.zbritje })}
@@ -162,8 +165,13 @@ const styles = StyleSheet.create({
     padding: 20,
     marginBottom: 6,
   },
-  heroIkona: {
-    fontSize: 34,
+  heroIkonaRreth: {
+    width: 60,
+    height: 60,
+    borderRadius: 18,
+    backgroundColor: "rgba(255,255,255,0.18)",
+    alignItems: "center",
+    justifyContent: "center",
   },
   heroTitulli: {
     fontSize: 23,
@@ -208,9 +216,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 6,
   },
-  boshIkona: {
-    fontSize: 34,
-  },
+
   boshTitulli: {
     fontSize: 16,
     fontWeight: "800",
@@ -242,9 +248,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 10,
   },
-  kuponIkona: {
-    fontSize: 24,
-  },
+
   kuponTitulli: {
     fontSize: 16,
     fontWeight: "800",

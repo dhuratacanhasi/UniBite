@@ -61,7 +61,7 @@ export default function Porosite() {
           </View>
         ) : porosite.length === 0 ? (
           <View style={[styles.bosh, { backgroundColor: tema.kart, borderColor: tema.kufi }]}>
-            <Text style={styles.boshIkona}>📦</Text>
+            <Ikona lloji="porosite" velicina={42} boja={tema.kryesor} />
             <Text style={[styles.boshTitulli, { color: tema.tekst }]}>{t("Nuk ke porosi")}</Text>
             <Text style={[styles.boshTeksti, { color: tema.tekstDytësor }]}>
               {t("Pasi të porosisësh, këtu mund ta ndjekësh porosinë hap pas hapi.")}
@@ -160,7 +160,7 @@ export default function Porosite() {
                   {porosi.shenime ? <Text style={[styles.adresa, { color: tema.tekstDytësor }]}>📝 {porosi.shenime}</Text> : null}
 
                   <TouchableOpacity style={[styles.porositPerseri, { borderColor: tema.kryesor }]} onPress={() => porositPerseri(porosi)}>
-                    <Text style={[styles.porositPerseriTeksti, { color: tema.kryesor }]}>{t("🔁 Porosit përsëri")}</Text>
+                    <Text style={[styles.porositPerseriTeksti, { color: tema.kryesor }]}>{t("Porosit përsëri")}</Text>
                   </TouchableOpacity>
                 </View>
               );
@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
   titulli: { fontSize: 22, fontWeight: "800" },
   pastroTeksti: { fontSize: 12, fontWeight: "700" },
   bosh: { borderRadius: 18, borderWidth: 1, borderColor: "transparent", padding: 24, alignItems: "center", gap: 6, marginTop: 40 },
-  boshIkona: { fontSize: 40 },
+
   boshTitulli: { fontSize: 17, fontWeight: "800" },
   boshTeksti: { fontSize: 13, textAlign: "center", lineHeight: 19 },
   butoni: { marginTop: 10, paddingHorizontal: 20, paddingVertical: 11, borderRadius: 12 },

@@ -156,7 +156,7 @@ export default function Home() {
             >
               <View style={styles.headerTop}>
                 <View style={styles.headerTeksti}>
-                  <Text style={styles.pershendetje}>{t("Përshëndetje 👋")}</Text>
+                  <Text style={styles.pershendetje}>{t("Përshëndetje")}</Text>
                   <Text style={styles.heading}>{t("Çka po hajmë sot?")}</Text>
                 </View>
 

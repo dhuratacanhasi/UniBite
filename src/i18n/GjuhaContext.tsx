@@ -45,7 +45,7 @@ const ANGLISHT: Record<string, string> = {
   // #endregion
 
   // #region faqja kryesore
-  "Përshëndetje 👋": "Hello 👋",
+  "Përshëndetje": "Hello",
   "Çka po hajmë sot?": "What are we eating today?",
   "{n} restorante · po shfletoni si vizitor": "{n} restaurants · browsing as visitor",
   "{n} restorante · gati për porosi": "{n} restaurants · ready to order",
@@ -75,7 +75,7 @@ const ANGLISHT: Record<string, string> = {
   "Shënime: {shenime}\n": "Notes: {shenime}\n",
   "Kupon: {kodi} (−{zbritje}%)\nZbritja: −€{zbritjaEuro}\n":
     "Coupon: {kodi} (−{zbritje}%)\nDiscount: −€{zbritjaEuro}\n",
-  "Urime! 🎉": "Congratulations! 🎉",
+  "Urime!": "Congratulations!",
   "Fitove një kupon {zbritje}% për porosinë e radhës.\nKodi: {kodi}\n\nDo të aplikohet automatikisht në checkout.":
     "You earned a {zbritje}% coupon for your next order.\nCode: {kodi}\n\nIt will be applied automatically at checkout.",
   "Kthehu te restorantet": "Back to restaurants",
@@ -93,7 +93,7 @@ const ANGLISHT: Record<string, string> = {
   "Kodi: {kodi} · trokit për ta {veprim}": "Code: {kodi} · tap to {veprim}",
   hequr: "remove",
   "përdorur": "apply",
-  "🎟️ Besnikëria UniBite": "🎟️ UniBite Loyalty",
+  "Besnikëria UniBite": "UniBite Loyalty",
   "{progresi}/{pragu} porosi drejt kuponit të radhës −10%":
     "{progresi}/{pragu} orders towards your next −10% coupon",
   "Përmbledhja e porosisë": "Order summary",
@@ -112,7 +112,7 @@ const ANGLISHT: Record<string, string> = {
     "Once you order, you can track it here step by step.",
   "Shiko restorantet": "Browse restaurants",
   "Porosi UniBite": "UniBite order",
-  "🔁 Porosit përsëri": "🔁 Order again",
+  "Porosit përsëri": "Order again",
   Konfirmuar: "Confirmed",
   "Në përgatitje": "Preparing",
   "Në rrugë": "On the way",
@@ -235,7 +235,6 @@ const ANGLISHT: Record<string, string> = {
   "Rreth aplikacionit": "About the app",
   "Zhvilluar nga Dhurata Canhasi dhe Elma Arifi.": "Developed by Dhurata Canhasi and Elma Arifi.",
   "Politika e privatësisë": "Privacy policy",
-  "Besnikëria UniBite": "UniBite Loyalty",
   "Programi i besnikërisë": "Loyalty program",
   "Çdo 10 porosi = 1 kupon −10%": "Every 10 orders = 1 coupon −10%",
   "Versioni": "Version",

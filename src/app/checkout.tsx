@@ -18,6 +18,7 @@ import { useLokacioni } from "@/context/LokacioniContext";
 import { usePorosite } from "@/context/PorositeContext";
 import { useTema } from "@/context/TemaContext";
 import { useVizitori } from "@/context/VizitoriContext";
+import { Ikona } from "@/components/Ikona";
 import { useGjuha } from "@/i18n/GjuhaContext";
 import { supabase } from "@/lib/supabase";
 import { periudhaJoaktive } from "@/lib/datat";
@@ -95,7 +96,7 @@ export default function Checkout() {
       const kuponIRi = rezultati.kupon;
       setTimeout(() => {
         Alert.alert(
-          t("Urime! 🎉"),
+          t("Urime!"),
           t(
             "Fitove një kupon {zbritje}% për porosinë e radhës.\nKodi: {kodi}\n\nDo të aplikohet automatikisht në checkout.",
             { zbritje: kuponIRi.zbritje, kodi: kuponIRi.kodi }
@@ -302,7 +303,7 @@ export default function Checkout() {
             activeOpacity={0.85}
           >
             <View style={styles.kuponMaja}>
-              <Text style={styles.kuponIkona}>🎟️</Text>
+              <Ikona lloji="kuponi" velicina={22} boja={tema.kryesor} />
               <View style={{ flex: 1 }}>
                 <Text style={[styles.kuponTitulli, { color: tema.tekst }]}>
                   {t("Kupon −{zbritje}%", { zbritje: kuponAktiv.zbritje })}
@@ -329,7 +330,10 @@ export default function Checkout() {
           </TouchableOpacity>
         ) : (
           <View style={[styles.kuponProgres, { backgroundColor: tema.kart, borderColor: tema.kufi }]}>
-            <Text style={[styles.kuponTitulli, { color: tema.tekst }]}>{t("🎟️ Besnikëria UniBite")}</Text>
+            <View style={styles.kuponMaja}>
+              <Ikona lloji="kuponi" velicina={18} boja={tema.kryesor} />
+              <Text style={[styles.kuponTitulli, { color: tema.tekst }]}>{t("Besnikëria UniBite")}</Text>
+            </View>
             <Text style={[styles.kuponKodi, { color: tema.tekstDytësor }]}>
               {t("{progresi}/{pragu} porosi drejt kuponit të radhës −10%", {
                 progresi,
@@ -450,9 +454,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 10,
   },
-  kuponIkona: {
-    fontSize: 22,
-  },
+
   kuponTitulli: {
     fontSize: 15,
     fontWeight: "800",
