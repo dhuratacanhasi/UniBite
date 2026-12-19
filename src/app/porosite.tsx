@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Alert, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 
@@ -8,6 +8,7 @@ import { useCart } from "@/context/CartContext";
 import { HAPAT, Porosi, indeksiStatusit, usePorosite } from "@/context/PorositeContext";
 import { useTema } from "@/context/TemaContext";
 import { useGjuha } from "@/i18n/GjuhaContext";
+import { celesiMesazhit, minutaDorezimit, minutaMbetura, progresiAfatit } from "@/lib/eta";
 
 // Ndjekja e porosive: statusi vjen nga serveri dhe ndryshohet nga restoranti.
 export default function Porosite() {
@@ -16,6 +17,13 @@ export default function Porosite() {
   const tema = useTema();
   const { t, gjuha } = useGjuha();
   const [dukeRifreskuar, setDukeRifreskuar] = useState(false);
+  const [tani, setTani] = useState(() => Date.now());
+
+  // Përditëson kohën e kaluar çdo minutë, pa ndryshuar statusin.
+  useEffect(() => {
+    const afati = setInterval(() => setTani(Date.now()), 60_000);
+    return () => clearInterval(afati);
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
@@ -83,6 +91,12 @@ export default function Porosite() {
               const statusi = porosi.statusi;
               const indeksi = indeksiStatusit(statusi);
               const perfunduar = statusi === "derguar";
+              const minutaTotale = minutaDorezimit(porosi.restorantId, porosi.restoranti);
+              const mbetura = minutaMbetura(statusi, minutaTotale);
+              const kaluar = Math.max(
+                0,
+                Math.floor((tani - new Date(porosi.krijuar).getTime()) / 60_000)
+              );
 
               return (
                 <View key={porosi.id} style={[styles.karta, { backgroundColor: tema.kart, borderColor: tema.kufi }]}>
@@ -100,6 +114,38 @@ export default function Porosite() {
                         {t(HAPAT[indeksi].etiketa)}
                       </Text>
                     </View>
+                  </View>
+
+                  <View
+                    style={[
+                      styles.etaKarta,
+                      { backgroundColor: tema.kryesorSfond, borderColor: tema.kufi },
+                    ]}
+                  >
+                    <View style={styles.etaKoka}>
+                      <Text style={[styles.etaMesazh, { color: tema.kryesor }]}>
+                        {t(celesiMesazhit(statusi))}
+                      </Text>
+                      <Text style={[styles.etaMinuta, { color: tema.kryesor }]}>
+                        {perfunduar ? t("Dorëzuar") : t("~{minuta} min", { minuta: mbetura })}
+                      </Text>
+                    </View>
+                    <View style={[styles.etaShirit, { backgroundColor: tema.kufi }]}>
+                      <View
+                        style={[
+                          styles.etaMbushe,
+                          { width: `${progresiAfatit(statusi)}%`, backgroundColor: tema.kryesor },
+                        ]}
+                      />
+                    </View>
+                    <Text style={[styles.etaNdethem, { color: tema.tekstDytësor }]}>
+                      {perfunduar
+                        ? t("{kaluar} min nga porosia", { kaluar })
+                        : t("Koha pritshme: {minuta} min · {kaluar} min nga porosia", {
+                            minuta: minutaTotale,
+                            kaluar,
+                          })}
+                    </Text>
                   </View>
 
                   <View style={styles.afati}>
@@ -192,6 +238,13 @@ const styles = StyleSheet.create({
   meta: { fontSize: 11, marginTop: 2 },
   statusiBadge: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   statusiBadgeTeksti: { fontSize: 10, fontWeight: "800" },
+  etaKarta: { borderRadius: 12, borderWidth: 1, padding: 12, marginTop: 12, gap: 8 },
+  etaKoka: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  etaMesazh: { fontSize: 13, fontWeight: "800", flexShrink: 1 },
+  etaMinuta: { fontSize: 13, fontWeight: "800" },
+  etaShirit: { height: 6, borderRadius: 999, overflow: "hidden" },
+  etaMbushe: { height: "100%", borderRadius: 999 },
+  etaNdethem: { fontSize: 11, lineHeight: 15 },
   afati: { marginTop: 8 },
   hapi: { flexDirection: "row", gap: 10 },
   hapiMajtas: { alignItems: "center", width: 30 },
