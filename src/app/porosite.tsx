@@ -8,7 +8,7 @@ import { useCart } from "@/context/CartContext";
 import { HAPAT, Porosi, indeksiStatusit, usePorosite } from "@/context/PorositeContext";
 import { useTema } from "@/context/TemaContext";
 import { useGjuha } from "@/i18n/GjuhaContext";
-import { celesiMesazhit, minutaDorezimit, minutaMbetura, progresiAfatit } from "@/lib/eta";
+import { celesiMesazhit, minutaDorezimit, minutaMbetura, progresiAfatit, statusiSipasKohes } from "@/lib/eta";
 
 // Ndjekja e porosive: statusi vjen nga serveri dhe ndryshohet nga restoranti.
 export default function Porosite() {
@@ -88,7 +88,7 @@ export default function Porosite() {
             </View>
 
             {porosite.map((porosi) => {
-              const statusi = porosi.statusi;
+              const statusi = statusiSipasKohes(porosi.statusi, porosi.krijuar, tani);
               const indeksi = indeksiStatusit(statusi);
               const perfunduar = statusi === "derguar";
               const minutaTotale = minutaDorezimit(porosi.restorantId, porosi.restoranti);

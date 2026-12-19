@@ -47,6 +47,23 @@ export function celesiMesazhit(statusi: StatusiPorosise): string {
   }
 }
 
+// Statusi efektiv: avancon sipas kohës së kaluar, por kurrë nuk e kthen
+// prapa statusin që ka vendosur pronari. "Dorëzuar" vendoset vetëm prej tij.
+const STATUSI_NE_RRADHE: StatusiPorosise[] = ["konfirmuar", "pergatitje", "rruges", "derguar"];
+
+export function statusiSipasKohes(
+  statusi: StatusiPorosise,
+  krijuar: string,
+  tani: number
+): StatusiPorosise {
+  if (statusi === "derguar") return "derguar";
+  const kaluarMinuta = Math.max(0, Math.floor((tani - new Date(krijuar).getTime()) / 60_000));
+  const indeksiAutomatik = kaluarMinuta < 5 ? 0 : kaluarMinuta < 15 ? 1 : 2;
+  const indeksiPronarit = STATUSI_NE_RRADHE.indexOf(statusi);
+  const indeksiEfektiv = Math.max(indeksiAutomatik, indeksiPronarit < 0 ? 0 : indeksiPronarit);
+  return STATUSI_NE_RRADHE[Math.min(indeksiEfektiv, 2)];
+}
+
 /** Përqindja e afatit që duhet shfaqur në shiritin e progresit. */
 export function progresiAfatit(statusi: StatusiPorosise): number {
   switch (statusi) {

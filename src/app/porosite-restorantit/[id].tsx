@@ -6,6 +6,7 @@ import { HAPAT, Porosi, StatusiPorosise, indeksiStatusit, usePorosite } from "@/
 import { useTema } from "@/context/TemaContext";
 import { useGjuha } from "@/i18n/GjuhaContext";
 import { Ikona } from "@/components/Ikona";
+import { statusiSipasKohes } from "@/lib/eta";
 
 // Ekrani i pronarit: sheh porositë e restorantit dhe ndryshon statusin.
 export default function PorositeRestorantit() {
@@ -23,10 +24,26 @@ export default function PorositeRestorantit() {
     try {
       const lista = await lexoPorositeRestorantit(id);
       setPorosite(lista);
+
+      // Koha e kaluar i çon vetë statuset deri te "në rrugë".
+      // "Dorëzuar" vendoset gjithmonë nga pronari.
+      const tani = Date.now();
+      const teAzhornuara: string[] = [];
+      for (const p of lista) {
+        const efektiv = statusiSipasKohes(p.statusi, p.krijuar, tani);
+        if (efektiv !== p.statusi) {
+          const gabim = await ndryshoStatusin(p.id, efektiv);
+          if (!gabim) teAzhornuara.push(p.id);
+        }
+      }
+      if (teAzhornuara.length > 0) {
+        const azhornuar = await lexoPorositeRestorantit(id);
+        setPorosite(azhornuar);
+      }
     } finally {
       setDukeLexuar(false);
     }
-  }, [id, lexoPorositeRestorantit]);
+  }, [id, lexoPorositeRestorantit, ndryshoStatusin]);
 
   useFocusEffect(
     useCallback(() => {
