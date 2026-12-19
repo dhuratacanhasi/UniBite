@@ -30,6 +30,7 @@ export type TekstetNjoftimit = {
   pergjitje: string;
   rruge: string;
   mberritje: string;
+  mberritur: string;
 };
 
 /** Cakton njoftimet lokale që funksionojnë edhe kur app-i është mbyllur. */
@@ -47,6 +48,11 @@ export async function caktoNjoftimetPorosise(
       emri: "mberritje",
       sekonda: Math.max(16, totali - 2) * 60,
       teksti: tekste.mberritje,
+    },
+    {
+      emri: "mberritur",
+      sekonda: totali * 60,
+      teksti: tekste.mberritur,
     },
   ];
 
@@ -68,7 +74,7 @@ export async function caktoNjoftimetPorosise(
 
 /** Kur porosia dorëzohet, njoftimet e mbetura anulohen. */
 export async function anuloNjoftimetPorosise(porosiId: string): Promise<void> {
-  for (const emri of ["pergjitje", "rruge", "mberritje"]) {
+  for (const emri of ["pergjitje", "rruge", "mberritje", "mberritur"]) {
     await Notifications.cancelScheduledNotificationAsync(`unibite-${porosiId}-${emri}`);
   }
 }

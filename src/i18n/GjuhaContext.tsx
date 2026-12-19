@@ -42,6 +42,7 @@ const ANGLISHT: Record<string, string> = {
   "Porosia juaj po përgatitet": "Your order is being prepared",
   "Porosia juaj është në rrugë": "Your order is on the way",
   "Porosia juaj pothuajse ka mbërritur": "Your order is almost there",
+  "Ushqimi ka mbërritur": "Your food has arrived",
   "Porosia u konfirmua": "Order confirmed",
   "Porosia po përgatitet": "Order is being prepared",
   "Porosia është në rrugë": "Order is on the way",

@@ -96,6 +96,7 @@ export default function Checkout() {
           pergjitje: t("Porosia juaj po përgatitet"),
           rruge: t("Porosia juaj është në rrugë"),
           mberritje: t("Porosia juaj pothuajse ka mbërritur"),
+          mberritur: t("Ushqimi ka mbërritur"),
         });
       }
     }
