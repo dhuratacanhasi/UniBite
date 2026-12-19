@@ -44,7 +44,15 @@ const FOTO_LOKALE: Record<string, number> = {
   "asset:avo": require("../../assets/images/restaurants/avo.jpg"),
   "asset:hebs": require("../../assets/images/restaurants/hebs.webp"),
   "asset:missini": require("../../assets/images/restaurants/missini.webp"),
+  "asset:kfc": require("../../assets/images/restaurants/kfc.jpg"),
+  "asset:koha": require("../../assets/images/restaurants/koha.jpg"),
+  "asset:pasta-fasta": require("../../assets/images/restaurants/pasta-fasta.jpg"),
 };
+
+// Restorante që nuk duhen shfaqur më (edhe nëse ekzistojnë në Supabase).
+const RESTORANTE_TE_FSHIRA = new Set([
+  "9da5396c-1cca-42de-be37-96dd2adf66eb", // Scandi Pizza
+]);
 
 function zgjidhFoton(url: string | null | undefined): string | null {
   if (!url) return null;
@@ -117,7 +125,9 @@ export function plotesoArtikullin(item: MenuItem): MenuItem {
 // Bashkon katalogun e Supabase me atë demo: rreshtat e DB kanë përparësi,
 // ndërsa restorantet që mungojnë shtohen që app-i të mos mbetet bosh.
 export function bashkoKatalogun(teDhenat: Restaurant[]): Restaurant[] {
-  const tePlotesuara = teDhenat.map(plotesoRestorantin);
+  const tePlotesuara = teDhenat
+    .filter((r) => !RESTORANTE_TE_FSHIRA.has(r.id))
+    .map(plotesoRestorantin);
   const idEkzistuese = new Set(tePlotesuara.map((r) => r.id));
   const shtesa = DEMO_RESTAURANTS.filter((d) => !idEkzistuese.has(d.id)).map(plotesoRestorantin);
 
