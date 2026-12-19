@@ -1,3 +1,5 @@
+import { Image } from "react-native";
+
 import { DEMO_MENU_ITEMS, DEMO_RESTAURANTS } from "@/data/demo";
 import { emriAnglisht, pershkrimiAnglisht } from "@/data/perkthimet-en";
 import type { MenuItem, Restaurant } from "@/types";
@@ -38,6 +40,22 @@ const FOTO_KATEGORI: { fjalet: string[]; url: string }[] = [
 
 const FOTO_RESTORANT = foto("1517248135467-4c7edcad34c4");
 
+const FOTO_LOKALE: Record<string, number> = {
+  "asset:avo": require("../../assets/images/restaurants/avo.jpg"),
+  "asset:hebs": require("../../assets/images/restaurants/hebs.webp"),
+  "asset:missini": require("../../assets/images/restaurants/missini.webp"),
+};
+
+function zgjidhFoton(url: string | null | undefined): string | null {
+  if (!url) return null;
+  const lokale = FOTO_LOKALE[url];
+  if (lokale) {
+    const burimi = Image.resolveAssetSource(lokale);
+    return burimi?.uri ?? null;
+  }
+  return url;
+}
+
 function fotoSipasKategorise(kategoria: string | null, emri: string | null): string {
   const teksti = `${kategoria ?? ""} ${emri ?? ""}`.toLowerCase();
   for (const grup of FOTO_KATEGORI) {
@@ -58,7 +76,7 @@ export function plotesoRestorantin(r: Restaurant): Restaurant {
 
   return {
     ...r,
-    image_url: r.image_url || demo?.image_url || FOTO_RESTORANT,
+    image_url: zgjidhFoton(r.image_url) || zgjidhFoton(demo?.image_url) || FOTO_RESTORANT,
     city: r.city || demo?.city || "Mitrovicë",
     address: r.address || demo?.address || null,
     category: r.category || demo?.category || null,

@@ -22,7 +22,7 @@ import { useVizitori } from "@/context/VizitoriContext";
 import { useSesioni } from "@/lib/sesioni";
 import { DEMO_RESTAURANTS } from "@/data/demo";
 import { useGjuha } from "@/i18n/GjuhaContext";
-import { bashkoKatalogun } from "@/lib/katalogu";
+import { bashkoKatalogun, plotesoRestorantin } from "@/lib/katalogu";
 import { periudhaJoaktive } from "@/lib/datat";
 import {
   AFATI_I_PRITJES_MS,
@@ -57,7 +57,7 @@ export default function Home() {
 
       // Vizitori shfleton demo-n lokale; Supabase kërkon llogari (RLS).
       if (eshteVizitor) {
-        setRestaurants(DEMO_RESTAURANTS);
+        setRestaurants(DEMO_RESTAURANTS.map(plotesoRestorantin));
         return;
       }
 
@@ -446,8 +446,9 @@ const styles = StyleSheet.create({
   },
   cardMedia: {
     height: 160,
-    backgroundColor: "#EDE9FE",
+    backgroundColor: "#1E1033",
     justifyContent: "flex-end",
+    overflow: "hidden",
   },
   cardImage: {
     position: "absolute",

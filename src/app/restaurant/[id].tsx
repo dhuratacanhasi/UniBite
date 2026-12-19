@@ -368,8 +368,9 @@ const styles = StyleSheet.create({
   },
   hero: {
     height: 210,
-    backgroundColor: "#EDE9FE",
+    backgroundColor: "#1E1033",
     justifyContent: "flex-end",
+    overflow: "hidden",
   },
   heroImage: {
     position: "absolute",
