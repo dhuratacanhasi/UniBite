@@ -19,6 +19,7 @@ import { usePorosite } from "@/context/PorositeContext";
 import { useTema } from "@/context/TemaContext";
 import { useVizitori } from "@/context/VizitoriContext";
 import { Ikona } from "@/components/Ikona";
+import { caktoNjoftimetPorosise, kerkoLejenNjoftimeve } from "@/lib/njoftimet";
 import { useGjuha } from "@/i18n/GjuhaContext";
 import { supabase } from "@/lib/supabase";
 import { periudhaJoaktive } from "@/lib/datat";
@@ -70,7 +71,7 @@ export default function Checkout() {
 
     if (zbritja > 0 && kuponAktiv) perdorKupon(kuponAktiv.id);
 
-    await shtoPorosi({
+    const porosia = await shtoPorosi({
       restorantId: items[0]?.restaurantId ?? "",
       restoranti: items[0]?.restaurantName ?? "",
       artikuj: items.map((item) => ({
@@ -87,6 +88,17 @@ export default function Checkout() {
       pagesa: pagesa === "cash" ? t("Cash në dorëzim") : t("Kartë në dorëzim"),
       shenime: shenime.trim(),
     });
+
+    if (porosia) {
+      const lejuar = await kerkoLejenNjoftimeve();
+      if (lejuar) {
+        await caktoNjoftimetPorosise(porosia.id, porosia.restorantId, porosia.restoranti, {
+          pergjitje: t("Porosia juaj po përgatitet"),
+          rruge: t("Porosia juaj është në rrugë"),
+          mberritje: t("Porosia juaj pothuajse ka mbërritur"),
+        });
+      }
+    }
 
     const rezultati = regjistroPorosi();
     clearCart();

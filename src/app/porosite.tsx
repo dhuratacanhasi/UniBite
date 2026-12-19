@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Alert, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 
@@ -9,6 +9,7 @@ import { HAPAT, Porosi, indeksiStatusit, usePorosite } from "@/context/PorositeC
 import { useTema } from "@/context/TemaContext";
 import { useGjuha } from "@/i18n/GjuhaContext";
 import { celesiMesazhit, minutaDorezimit, minutaMbetura, progresiAfatit, statusiSipasKohes } from "@/lib/eta";
+import { anuloNjoftimetPorosise } from "@/lib/njoftimet";
 
 // Ndjekja e porosive: statusi vjen nga serveri dhe ndryshohet nga restoranti.
 export default function Porosite() {
@@ -18,12 +19,22 @@ export default function Porosite() {
   const { t, gjuha } = useGjuha();
   const [dukeRifreskuar, setDukeRifreskuar] = useState(false);
   const [tani, setTani] = useState(() => Date.now());
+  const njoftimetAnuluara = useRef<Set<string>>(new Set());
 
   // Përditëson kohën e kaluar çdo minutë, pa ndryshuar statusin.
   useEffect(() => {
     const afati = setInterval(() => setTani(Date.now()), 60_000);
     return () => clearInterval(afati);
   }, []);
+
+  useEffect(() => {
+    for (const porosi of porosite) {
+      if (porosi.statusi === "derguar" && !njoftimetAnuluara.current.has(porosi.id)) {
+        njoftimetAnuluara.current.add(porosi.id);
+        void anuloNjoftimetPorosise(porosi.id);
+      }
+    }
+  }, [porosite]);
 
   useFocusEffect(
     useCallback(() => {

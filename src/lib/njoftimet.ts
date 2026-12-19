@@ -1,0 +1,74 @@
+import * as Notifications from "expo-notifications";
+
+import { minutaDorezimit } from "@/lib/eta";
+
+const KANALI = "unibite-porosi";
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowBanner: true,
+    shouldShowList: true,
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+  }),
+});
+
+/** Kërkon lejen dhe krijon kanalin Android (nuk nevojitet Play Store). */
+export async function kerkoLejenNjoftimeve(): Promise<boolean> {
+  await Notifications.setNotificationChannelAsync(KANALI, {
+    name: "Përditësimet e porosisë",
+    importance: Notifications.AndroidImportance.MAX,
+    vibrationPattern: [0, 250, 250, 250],
+    lightColor: "#7C3AED",
+  });
+
+  const { status } = await Notifications.requestPermissionsAsync();
+  return status === "granted";
+}
+
+export type TekstetNjoftimit = {
+  pergjitje: string;
+  rruge: string;
+  mberritje: string;
+};
+
+/** Cakton njoftimet lokale që funksionojnë edhe kur app-i është mbyllur. */
+export async function caktoNjoftimetPorosise(
+  porosiId: string,
+  restorantId: string,
+  emriRestorantit: string,
+  tekste: TekstetNjoftimit
+): Promise<void> {
+  const totali = minutaDorezimit(restorantId, emriRestorantit);
+  const hapa = [
+    { emri: "pergjitje", sekonda: 5 * 60, teksti: tekste.pergjitje },
+    { emri: "rruge", sekonda: 15 * 60, teksti: tekste.rruge },
+    {
+      emri: "mberritje",
+      sekonda: Math.max(16, totali - 2) * 60,
+      teksti: tekste.mberritje,
+    },
+  ];
+
+  for (const hap of hapa) {
+    await Notifications.scheduleNotificationAsync({
+      identifier: `unibite-${porosiId}-${hap.emri}`,
+      content: {
+        title: "UniBite",
+        body: hap.teksti,
+      },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+        seconds: hap.sekonda,
+        channelId: KANALI,
+      },
+    });
+  }
+}
+
+/** Kur porosia dorëzohet, njoftimet e mbetura anulohen. */
+export async function anuloNjoftimetPorosise(porosiId: string): Promise<void> {
+  for (const emri of ["pergjitje", "rruge", "mberritje"]) {
+    await Notifications.cancelScheduledNotificationAsync(`unibite-${porosiId}-${emri}`);
+  }
+}

@@ -32,7 +32,8 @@
         }
       ],
       "expo-sqlite",
-      "expo-updates"
+      "expo-updates",
+      "expo-notifications"
     ],
     "experiments": {
       "typedRoutes": true,
