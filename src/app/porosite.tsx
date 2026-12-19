@@ -161,7 +161,11 @@ export default function Porosite() {
                                 { backgroundColor: aktiv ? tema.kryesor : tema.kryesorSfond, borderColor: aktiv ? tema.kryesor : tema.kufi },
                               ]}
                             >
-                              <Text style={styles.pikaIkona}>{hap.ikona}</Text>
+                              <Ikona
+                                lloji={hap.ikona}
+                                velicina={15}
+                                boja={aktiv ? "#FFFFFF" : tema.kryesor}
+                              />
                             </View>
                             {vija ? <View style={[styles.vija, { backgroundColor: i < indeksi ? tema.kryesor : tema.kufi }]} /> : null}
                           </View>
@@ -199,11 +203,22 @@ export default function Porosite() {
                   <View style={styles.adresaRresht}>
                     <Ikona lloji="lokacioni" velicina={13} boja={tema.tekstDytësor} />
                     <Text style={[styles.adresa, { color: tema.tekstDytësor }]}>
-                      {porosi.adresa}, {porosi.qyteti} • ☎ {porosi.telefoni}
+                      {porosi.adresa}, {porosi.qyteti}
                     </Text>
                   </View>
-                  <Text style={[styles.adresa, { color: tema.tekstDytësor }]}>💳 {t(porosi.pagesa)}</Text>
-                  {porosi.shenime ? <Text style={[styles.adresa, { color: tema.tekstDytësor }]}>📝 {porosi.shenime}</Text> : null}
+                  <View style={styles.adresaRresht}>
+                    <Ikona lloji="telefoni" velicina={13} boja={tema.tekstDytësor} />
+                    <Text style={[styles.adresa, { color: tema.tekstDytësor }]}>{porosi.telefoni}</Text>
+                  </View>
+                  <View style={styles.adresaRresht}>
+                    <Ikona lloji="kursimi" velicina={13} boja={tema.tekstDytësor} />
+                    <Text style={[styles.adresa, { color: tema.tekstDytësor }]}>{t(porosi.pagesa)}</Text>
+                  </View>
+                  {porosi.shenime ? (
+                    <Text style={[styles.adresa, styles.adresaShenim, { color: tema.tekstDytësor }]}>
+                      {porosi.shenime}
+                    </Text>
+                  ) : null}
 
                   <TouchableOpacity style={[styles.porositPerseri, { borderColor: tema.kryesor }]} onPress={() => porositPerseri(porosi)}>
                     <Text style={[styles.porositPerseriTeksti, { color: tema.kryesor }]}>{t("Porosit përsëri")}</Text>
@@ -249,7 +264,7 @@ const styles = StyleSheet.create({
   hapi: { flexDirection: "row", gap: 10 },
   hapiMajtas: { alignItems: "center", width: 30 },
   pika: { width: 28, height: 28, borderRadius: 14, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
-  pikaIkona: { fontSize: 13 },
+
   vija: { width: 2, flex: 1, minHeight: 14 },
   hapiDjathtas: { flex: 1, paddingBottom: 8 },
   hapiEtiketa: { fontSize: 13, fontWeight: "700", marginTop: 4 },
@@ -263,6 +278,7 @@ const styles = StyleSheet.create({
   totali: { fontSize: 17, fontWeight: "800" },
   adresa: { fontSize: 12, marginTop: 2, flexShrink: 1 },
   adresaRresht: { flexDirection: "row", alignItems: "center", gap: 5 },
+  adresaShenim: { paddingLeft: 18, fontStyle: "italic" },
   porositPerseri: { borderWidth: 1.5, borderRadius: 12, paddingVertical: 10, alignItems: "center", marginTop: 8 },
   porositPerseriTeksti: { fontSize: 14, fontWeight: "700" },
 });

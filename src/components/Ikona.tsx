@@ -2,7 +2,18 @@ import { Image, type ImageStyle, type StyleProp } from "react-native";
 
 import { useTema } from "@/context/TemaContext";
 
-export type LlojiIkone = "lokacioni" | "shporta" | "restoranti" | "kuponi" | "porosite";
+export type LlojiIkone =
+  | "lokacioni"
+  | "shporta"
+  | "restoranti"
+  | "kuponi"
+  | "porosite"
+  | "telefoni"
+  | "ushqimi"
+  | "dorezimi"
+  | "gatimi"
+  | "konfirmuar"
+  | "kursimi";
 
 const BURIMET: Record<LlojiIkone, number> = {
   lokacioni: require("../../assets/images/location-icon.png"),
@@ -10,6 +21,12 @@ const BURIMET: Record<LlojiIkone, number> = {
   restoranti: require("../../assets/images/restaurant-icon.png"),
   kuponi: require("../../assets/images/voucher-icon.png"),
   porosite: require("../../assets/images/orders-icon.png"),
+  telefoni: require("../../assets/images/phone-icon.png"),
+  ushqimi: require("../../assets/images/food-icon.png"),
+  dorezimi: require("../../assets/images/delivery-icon.png"),
+  gatimi: require("../../assets/images/cooking-icon.png"),
+  konfirmuar: require("../../assets/images/approved-icon.png"),
+  kursimi: require("../../assets/images/save-money-icon.png"),
 };
 
 type IkonaProps = {

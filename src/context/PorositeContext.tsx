@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 
+import type { LlojiIkone } from "@/components/Ikona";
+
 import { useSesioni } from "@/lib/sesioni";
 import { supabase } from "@/lib/supabase";
 
@@ -34,13 +36,13 @@ export type Porosi = {
 export const HAPAT: {
   id: StatusiPorosise;
   etiketa: string;
-  ikona: string;
+  ikona: LlojiIkone;
   minuta: number;
 }[] = [
-  { id: "konfirmuar", etiketa: "Konfirmuar", ikona: "✅", minuta: 0 },
-  { id: "pergatitje", etiketa: "Në përgatitje", ikona: "👨‍🍳", minuta: 1 },
-  { id: "rruges", etiketa: "Në rrugë", ikona: "🛵", minuta: 3 },
-  { id: "derguar", etiketa: "Dorëzuar", ikona: "📦", minuta: 6 },
+  { id: "konfirmuar", etiketa: "Konfirmuar", ikona: "konfirmuar", minuta: 0 },
+  { id: "pergatitje", etiketa: "Në përgatitje", ikona: "gatimi", minuta: 1 },
+  { id: "rruges", etiketa: "Në rrugë", ikona: "dorezimi", minuta: 3 },
+  { id: "derguar", etiketa: "Dorëzuar", ikona: "ushqimi", minuta: 6 },
 ];
 
 export function indeksiStatusit(statusi: StatusiPorosise): number {

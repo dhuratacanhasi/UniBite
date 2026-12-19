@@ -103,7 +103,7 @@ export default function PorositeRestorantit() {
                 </Text>
               ))}
               {porosi.shenime ? (
-                <Text style={[styles.meta, { color: tema.tekstDytësor }]}>📝 {porosi.shenime}</Text>
+                <Text style={[styles.meta, { color: tema.tekstDytësor }]}>{porosi.shenime}</Text>
               ) : null}
 
               <Text style={[styles.label, { color: tema.tekst }]}>{t("Ndrysho statusin")}</Text>
@@ -124,9 +124,16 @@ export default function PorositeRestorantit() {
                       disabled={dukeRuajtur === porosi.id}
                       onPress={() => void vendosStatusin(porosi, hap.id)}
                     >
-                      <Text style={[styles.hapTekst, { color: aktiv ? "#fff" : tema.tekst }]}>
-                        {hap.ikona} {t(hap.etiketa)}
-                      </Text>
+                      <View style={styles.hapButonPermbajtja}>
+                        <Ikona
+                          lloji={hap.ikona}
+                          velicina={14}
+                          boja={aktiv ? "#FFFFFF" : tema.kryesor}
+                        />
+                        <Text style={[styles.hapTekst, { color: aktiv ? "#fff" : tema.tekst }]}>
+                          {t(hap.etiketa)}
+                        </Text>
+                      </View>
                     </TouchableOpacity>
                   );
                 })}
@@ -156,5 +163,6 @@ const styles = StyleSheet.create({
   label: { fontSize: 13, fontWeight: "700", marginTop: 8 },
   hapat: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 4 },
   hapButon: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 8 },
+  hapButonPermbajtja: { flexDirection: "row", alignItems: "center", gap: 6 },
   hapTekst: { fontSize: 12, fontWeight: "700" },
 });
