@@ -4,16 +4,16 @@
     "slug": "unibite",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/unibite-app-icon.png",
     "scheme": "unibite",
     "userInterfaceStyle": "automatic",
     "android": {
       "package": "com.dhuratacanhasi.unibite",
       "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#7C3AED",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./assets/images/unibite-adaptive-foreground.png",
+        "monochromeImage": "./assets/images/unibite-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
     },
