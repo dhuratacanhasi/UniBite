@@ -208,6 +208,15 @@ const ANGLISHT: Record<string, string> = {
   "Konfirmo porosinë": "Confirm order",
   "Po, dërgoje": "Yes, send it",
   "Porosia nuk u ruajt": "Order was not saved",
+  "Kontrollo lidhjen dhe provo përsëri.": "Check your connection and try again.",
+  "Porosia mund të jetë krijuar pa artikujt. Kontrollo Porositë e mia para se të provosh përsëri.":
+    "The order may have been created without its items. Check My orders before trying again.",
+  "Restoranti nuk gjendet në bazën e të dhënave. Zgjidh një restorant tjetër ose kontakto administratorin.":
+    "This restaurant is missing from the database. Choose another restaurant or contact the administrator.",
+  "Hyr përsëri në llogari. Nëse problemi vazhdon, kontrollo lejet e porosive në Supabase.":
+    "Sign in again. If the problem continues, check the order permissions in Supabase.",
+  "Konfigurimi i tabelave të porosive mungon ose është i paplotë. Kontrollo supabase/j7-porosite.sql.":
+    "The order tables are missing or incomplete. Check supabase/j7-porosite.sql.",
   Rifresko: "Refresh",
   "Po ngarkohen porositë...": "Loading orders...",
   "Statusi i porosisë": "Order status",

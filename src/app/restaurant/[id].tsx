@@ -62,7 +62,7 @@ export default function RestaurantDetail() {
         return;
       }
 
-      const [{ data: restData }, { data: menuData, error: menuError }] =
+      const [{ data: restData, error: restaurantError }, { data: menuData, error: menuError }] =
         await Promise.all([
           supabase.from("restaurants").select("*").eq("id", id).maybeSingle(),
           supabase
@@ -73,10 +73,10 @@ export default function RestaurantDetail() {
             .order("category", { ascending: true }),
         ]);
 
-      console.log("RESTAURANTI NGA SUPABASE:", restData);
-      console.log("MENU NGA SUPABASE:", menuData);
-      console.log("GABIMI I MENU:", menuError);
-
+      if (restaurantError) {
+        setError(restaurantError.message);
+        return;
+      }
       if (menuError) {
         setError(menuError.message);
         return;
@@ -90,15 +90,8 @@ export default function RestaurantDetail() {
         return;
       }
 
-      const demoRest = DEMO_RESTAURANTS.find((r) => r.id === id);
-      setRestoranti(
-        restData
-          ? plotesoRestorantin(restData)
-          : demoRest
-            ? plotesoRestorantin(demoRest)
-            : null,
-      );
-      setMenuItems(bashkoMenune(menuData || [], id as string));
+      setRestoranti(restData ? plotesoRestorantin(restData) : null);
+      setMenuItems(restData ? bashkoMenune(menuData || []) : []);
     } catch (err: any) {
       setError(err.message);
     } finally {

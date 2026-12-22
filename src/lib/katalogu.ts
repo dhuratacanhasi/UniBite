@@ -122,27 +122,17 @@ export function plotesoArtikullin(item: MenuItem): MenuItem {
   };
 }
 
-// Bashkon katalogun e Supabase me atë demo: rreshtat e DB kanë përparësi,
-// ndërsa restorantet që mungojnë shtohen që app-i të mos mbetet bosh.
+// Katalogu i llogarisë përmban restorantet e ruajtura në Supabase.
 export function bashkoKatalogun(teDhenat: Restaurant[]): Restaurant[] {
   const tePlotesuara = teDhenat
     .filter((r) => !RESTORANTE_TE_FSHIRA.has(r.id))
     .map(plotesoRestorantin);
-  const idEkzistuese = new Set(tePlotesuara.map((r) => r.id));
-  const shtesa = DEMO_RESTAURANTS.filter((d) => !idEkzistuese.has(d.id)).map(plotesoRestorantin);
-
-  return [...tePlotesuara, ...shtesa].sort((a, b) =>
+  return tePlotesuara.sort((a, b) =>
     (a.name_sq || a.name || "").localeCompare(b.name_sq || b.name || "", "sq")
   );
 }
 
-// Menuja: artikujt e DB plotësohen me foto dhe shtohen artikujt demo që mungojnë.
-export function bashkoMenune(teDhenat: MenuItem[], restaurantId: string): MenuItem[] {
-  const tePlotesuara = teDhenat.map(plotesoArtikullin);
-  const idEkzistuese = new Set(tePlotesuara.map((m) => m.id));
-  const shtesa = DEMO_MENU_ITEMS.filter(
-    (m) => m.restaurant_id === restaurantId && !idEkzistuese.has(m.id)
-  ).map(plotesoArtikullin);
-
-  return [...tePlotesuara, ...shtesa];
+// Menuja e llogarisë përmban artikujt e ruajtur në Supabase.
+export function bashkoMenune(teDhenat: MenuItem[]): MenuItem[] {
+  return teDhenat.map(plotesoArtikullin);
 }

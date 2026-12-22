@@ -15,7 +15,7 @@ import { Href, router } from "expo-router";
 import { useCart } from "@/context/CartContext";
 import { PRAGU_KUPONIT, useBesnikeria } from "@/context/BesnikeriaContext";
 import { useLokacioni } from "@/context/LokacioniContext";
-import { usePorosite } from "@/context/PorositeContext";
+import { OrderSaveError, usePorosite } from "@/context/PorositeContext";
 import { useTema } from "@/context/TemaContext";
 import { useVizitori } from "@/context/VizitoriContext";
 import { Ikona } from "@/components/Ikona";
@@ -49,12 +49,14 @@ export default function Checkout() {
     const restorantId = items[0]?.restaurantId;
     if (!restorantId) return null;
 
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("restaurants")
       .select("is_active, joaktiv_nga, joaktiv_deri")
       .eq("id", restorantId)
       .maybeSingle();
 
+    if (error) throw new OrderSaveError(error.code, "order", error.message);
+    if (!data) throw new OrderSaveError("RESTAURANT_MISSING", "order", "Restaurant not found.");
     if (data?.is_active !== false) return null;
     return periudhaJoaktive(data.joaktiv_nga, data.joaktiv_deri) || t("—");
   }
@@ -68,8 +70,6 @@ export default function Checkout() {
       );
       return;
     }
-
-    if (zbritja > 0 && kuponAktiv) perdorKupon(kuponAktiv.id);
 
     const porosia = await shtoPorosi({
       restorantId: items[0]?.restaurantId ?? "",
@@ -89,7 +89,10 @@ export default function Checkout() {
       shenime: shenime.trim(),
     });
 
-    if (porosia) {
+    if (!porosia) throw new OrderSaveError("AUTH_REQUIRED", "order", "Sign in required.");
+    if (zbritja > 0 && kuponAktiv) perdorKupon(kuponAktiv.id);
+
+    try {
       const lejuar = await kerkoLejenNjoftimeve();
       if (lejuar) {
         await caktoNjoftimetPorosise(porosia.id, porosia.restorantId, porosia.restoranti, {
@@ -99,6 +102,8 @@ export default function Checkout() {
           mberritur: t("Ushqimi ka mbërritur"),
         });
       }
+    } catch {
+      // Porosia është ruajtur. Një gabim njoftimi nuk duhet ta përsërisë porosinë.
     }
 
     const rezultati = regjistroPorosi();
@@ -137,7 +142,18 @@ export default function Checkout() {
       return;
     }
 
-    const periudha = await periudhaJoaktivePorosise();
+    let periudha: string | null;
+    try {
+      periudha = await periudhaJoaktivePorosise();
+    } catch (err) {
+      Alert.alert(
+        t("Porosia nuk u ruajt"),
+        err instanceof OrderSaveError && err.code === "RESTAURANT_MISSING"
+          ? t("Restoranti nuk gjendet në bazën e të dhënave. Zgjidh një restorant tjetër ose kontakto administratorin.")
+          : t("Kontrollo lidhjen dhe provo përsëri.")
+      );
+      return;
+    }
     if (periudha) {
       Alert.alert(
         t("Restoranti është joaktiv"),
@@ -184,9 +200,21 @@ export default function Checkout() {
             try {
               await perfundoPorosine();
             } catch (err) {
+              let mesazhi = t("Kontrollo lidhjen dhe provo përsëri.");
+              if (err instanceof OrderSaveError) {
+                if (err.stage === "items") {
+                  mesazhi = t("Porosia mund të jetë krijuar pa artikujt. Kontrollo Porositë e mia para se të provosh përsëri.");
+                } else if (err.code === "RESTAURANT_MISSING" || err.code === "23503") {
+                  mesazhi = t("Restoranti nuk gjendet në bazën e të dhënave. Zgjidh një restorant tjetër ose kontakto administratorin.");
+                } else if (err.code === "AUTH_REQUIRED" || err.code === "42501" || err.code === "PGRST301") {
+                  mesazhi = t("Hyr përsëri në llogari. Nëse problemi vazhdon, kontrollo lejet e porosive në Supabase.");
+                } else if (err.code === "42P01" || err.code === "PGRST205" || err.code === "42703" || err.code === "PGRST204") {
+                  mesazhi = t("Konfigurimi i tabelave të porosive mungon ose është i paplotë. Kontrollo supabase/j7-porosite.sql.");
+                }
+              }
               Alert.alert(
                 t("Porosia nuk u ruajt"),
-                t("Kontrollo lidhjen dhe provo përsëri.")
+                mesazhi
               );
             } finally {
               setDukeDeruar(false);

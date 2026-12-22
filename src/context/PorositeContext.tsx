@@ -33,6 +33,12 @@ export type Porosi = {
   krijuar: string;
 };
 
+export class OrderSaveError extends Error {
+  constructor(public code: string, public stage: "order" | "items", message: string) {
+    super(message);
+  }
+}
+
 export const HAPAT: {
   id: StatusiPorosise;
   etiketa: string;
@@ -190,7 +196,7 @@ export function PorositeProvider({ children }: { children: ReactNode }) {
       .single();
 
     if (error || !rreshti) {
-      throw new Error(error?.message ?? "Porosia nuk u ruajt.");
+      throw new OrderSaveError(error?.code ?? "", "order", error?.message ?? "Porosia nuk u ruajt.");
     }
 
     if (porosi.artikuj.length > 0) {
@@ -203,7 +209,7 @@ export function PorositeProvider({ children }: { children: ReactNode }) {
         }))
       );
       if (gabimArtikujsh) {
-        throw new Error(gabimArtikujsh.message);
+        throw new OrderSaveError(gabimArtikujsh.code, "items", gabimArtikujsh.message);
       }
     }
 
