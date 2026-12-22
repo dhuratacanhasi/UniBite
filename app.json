@@ -4,7 +4,7 @@
     "slug": "unibite",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/unibite-app-icon.png",
+    "icon": "./assets/images/unibite-original-icon.png",
     "scheme": "unibite",
     "userInterfaceStyle": "automatic",
     "android": {
@@ -12,7 +12,7 @@
       "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
-        "foregroundImage": "./assets/images/unibite-adaptive-foreground.png",
+        "foregroundImage": "./assets/images/unibite-original-icon.png",
         "monochromeImage": "./assets/images/unibite-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
