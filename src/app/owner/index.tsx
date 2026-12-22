@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
+  Image,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -9,7 +10,9 @@ import {
   View,
 } from "react-native";
 import { router, useFocusEffect } from "expo-router";
+import { LinearGradient } from "expo-linear-gradient";
 
+import { Ikona } from "@/components/Ikona";
 import { MenaxhimiMenus } from "@/components/MenaxhimiMenus";
 import { PeriudhaModal } from "@/components/PeriudhaModal";
 import { useTema } from "@/context/TemaContext";
@@ -28,17 +31,25 @@ export default function OwnerDashboard() {
   const [dukeNgarkuar, setDukeNgarkuar] = useState(true);
   const [periudhaPer, setPeriudhaPer] = useState<Restaurant | null>(null);
   const [menuPer, setMenuPer] = useState<Restaurant | null>(null);
+  const [gabim, setGabim] = useState(false);
 
   const ngarko = useCallback(async () => {
     if (!perdoruesi) return;
     setDukeNgarkuar(true);
-    const { data } = await supabase
-      .from("restaurants")
-      .select("*")
-      .eq("pronari_id", perdoruesi.id)
-      .order("created_at", { ascending: false });
-    setRestorantet((data as Restaurant[]) ?? []);
-    setDukeNgarkuar(false);
+    setGabim(false);
+    try {
+      const { data, error } = await supabase
+        .from("restaurants")
+        .select("*")
+        .eq("pronari_id", perdoruesi.id)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      setRestorantet((data as Restaurant[]) ?? []);
+    } catch {
+      setGabim(true);
+    } finally {
+      setDukeNgarkuar(false);
+    }
   }, [perdoruesi]);
 
   useFocusEffect(
@@ -53,19 +64,48 @@ export default function OwnerDashboard() {
       contentContainerStyle={styles.content}
       refreshControl={<RefreshControl refreshing={dukeNgarkuar} onRefresh={ngarko} tintColor={tema.kryesor} />}
     >
-      <Text style={[styles.title, { color: tema.tekst }]}>{t("Paneli i Pronarit")}</Text>
-      <Text style={[styles.subtitle, { color: tema.kryesor }]}>
-        {t("Mirë se erdhe")}, {perdoruesi?.full_name || perdoruesi?.email}
-      </Text>
+      <LinearGradient colors={["#7C3AED", "#4C1D95"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+        <View style={styles.heroTop}>
+          <View style={styles.heroText}>
+            <Text style={styles.heroLabel}>{t("Paneli i Pronarit")}</Text>
+            <Text style={styles.title}>{t("Mirë se erdhe")}</Text>
+            <Text style={styles.subtitle} numberOfLines={2}>{perdoruesi?.full_name || perdoruesi?.email}</Text>
+          </View>
+          <View style={styles.heroIcon}>
+            <Ikona lloji="restoranti" velicina={30} boja="#FFFFFF" />
+          </View>
+        </View>
+        <View style={styles.stats}>
+          <View style={styles.stat}>
+            <Text style={styles.statNumber}>{restorantet.length}</Text>
+            <Text style={styles.statLabel}>{t("Restorantet e mia")}</Text>
+          </View>
+          <View style={styles.stat}>
+            <Text style={styles.statNumber}>{restorantet.filter((r) => r.is_active !== false).length}</Text>
+            <Text style={styles.statLabel}>{t("Aktiv")}</Text>
+          </View>
+        </View>
+      </LinearGradient>
 
-      <View style={[styles.karta, { backgroundColor: tema.kart, borderColor: tema.kufi }]}>
-        <Text style={[styles.kartaTitulli, { color: tema.tekst }]}>{t("Restorantet e mia")}</Text>
-        <Text style={[styles.kartaTeksti, { color: tema.tekstDytësor }]}>
-          {t("Menaxho menunë, porositë dhe periudhën kur restoranti nuk është në punë.")}
-        </Text>
+      <View style={styles.sectionHeader}>
+        <Text style={[styles.sectionTitle, { color: tema.tekst }]}>{t("Restorantet e mia")}</Text>
+        <TouchableOpacity
+          style={[styles.addButton, { backgroundColor: tema.kryesorSfond }]}
+          onPress={() => router.push("/add-restaurant")}
+          accessibilityRole="button"
+        >
+          <Text style={[styles.addText, { color: tema.tekstDytësor }]}>{t("+ Shto")}</Text>
+        </TouchableOpacity>
       </View>
 
-      {dukeNgarkuar ? (
+      {gabim ? (
+        <View style={[styles.karta, { backgroundColor: tema.kart, borderColor: tema.kufi }]}>
+          <Text style={[styles.bosh, { color: tema.tekst }]}>{t("Nuk u morën të dhënat")}</Text>
+          <TouchableOpacity style={[styles.butonKryesor, { backgroundColor: "#6D28D9" }]} onPress={ngarko}>
+            <Text style={styles.butonTeksti}>{t("Provo përsëri")}</Text>
+          </TouchableOpacity>
+        </View>
+      ) : dukeNgarkuar ? (
         <ActivityIndicator color={tema.kryesor} style={{ marginVertical: 20 }} />
       ) : restorantet.length === 0 ? (
         <View style={[styles.karta, { backgroundColor: tema.kart, borderColor: tema.kufi }]}>
@@ -85,19 +125,24 @@ export default function OwnerDashboard() {
           const periudha = periudhaJoaktive(r.joaktiv_nga, r.joaktiv_deri);
 
           return (
-            <View key={r.id} style={[styles.karta, { backgroundColor: tema.kart, borderColor: tema.kufi }]}>
-              <View style={styles.rresht}>
-                <Text style={[styles.emri, { color: tema.tekst }]} numberOfLines={1}>
-                  {r.name_sq || r.name}
-                </Text>
-                <View style={[styles.badge, joaktiv ? styles.badgeJo : styles.badgeAktiv]}>
+            <View key={r.id} style={[styles.restaurantCard, { backgroundColor: tema.kart, borderColor: tema.kufi }]}>
+              <View style={styles.cover}>
+                {r.image_url ? (
+                  <Image source={{ uri: r.image_url }} style={StyleSheet.absoluteFillObject} resizeMode="cover" />
+                ) : (
+                  <Ikona lloji="restoranti" velicina={48} boja="#DDD6FE" />
+                )}
+                <View style={[styles.coverBadge, joaktiv ? styles.badgeJo : styles.badgeAktiv]}>
                   <Text style={styles.badgeTekst}>{joaktiv ? t("Jo aktiv") : t("Aktiv")}</Text>
                 </View>
               </View>
-
-              <Text style={[styles.meta, { color: tema.tekstDytësor }]}>
-                {[r.category, r.city].filter(Boolean).join(" · ") || t("Pa kategori")}
-              </Text>
+              <View style={styles.cardContent}>
+                <Text style={[styles.emri, { color: tema.tekst }]} numberOfLines={1}>
+                  {r.name_sq || r.name}
+                </Text>
+                <Text style={[styles.meta, { color: tema.tekstDytësor }]}>
+                  {[r.category, r.city].filter(Boolean).join(" · ") || t("Pa kategori")}
+                </Text>
 
               {joaktiv && periudha ? (
                 <Text style={[styles.periudhaTeksti, { color: tema.kryesor }]}>
@@ -109,21 +154,28 @@ export default function OwnerDashboard() {
                 <TouchableOpacity
                   style={[styles.butonVogel, { backgroundColor: tema.kryesorSfond }]}
                   onPress={() => router.push(`/porosite-restorantit/${r.id}`)}
+                  accessibilityRole="button"
                 >
+                  <Text style={[styles.actionIcon, { color: tema.tekstDytësor }]}>▤</Text>
                   <Text style={[styles.butonVogelTeksti, { color: tema.kryesor }]}>{t("Porositë")}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={[styles.butonVogel, { backgroundColor: tema.kryesorSfond }]}
                   onPress={() => setPeriudhaPer(r)}
+                  accessibilityRole="button"
                 >
+                  <Text style={[styles.actionIcon, { color: tema.tekstDytësor }]}>◷</Text>
                   <Text style={[styles.butonVogelTeksti, { color: tema.kryesor }]}>{t("Periudha")}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={[styles.butonVogel, { backgroundColor: tema.kryesorSfond }]}
                   onPress={() => setMenuPer(r)}
+                  accessibilityRole="button"
                 >
+                  <Text style={[styles.actionIcon, { color: tema.tekstDytësor }]}>≡</Text>
                   <Text style={[styles.butonVogelTeksti, { color: tema.kryesor }]}>{t("Menuja")}</Text>
                 </TouchableOpacity>
+              </View>
               </View>
             </View>
           );
@@ -142,22 +194,40 @@ export default function OwnerDashboard() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  content: { padding: 20, gap: 12, paddingBottom: 40 },
-  title: { fontSize: 28, fontWeight: "800" },
-  subtitle: { fontSize: 15 },
+  content: { padding: 16, gap: 14, paddingBottom: 40 },
+  hero: { borderRadius: 24, padding: 20, gap: 18 },
+  heroTop: { flexDirection: "row", alignItems: "center", gap: 12 },
+  heroText: { flex: 1, gap: 3 },
+  heroLabel: { color: "#E9D5FF", fontSize: 12, fontWeight: "700", letterSpacing: 0.6 },
+  heroIcon: { width: 60, height: 60, borderRadius: 20, backgroundColor: "rgba(255,255,255,0.18)", alignItems: "center", justifyContent: "center" },
+  title: { color: "#FFFFFF", fontSize: 30, fontWeight: "800" },
+  subtitle: { color: "#F3E8FF", fontSize: 15 },
+  stats: { flexDirection: "row", gap: 10 },
+  stat: { flex: 1, backgroundColor: "rgba(255,255,255,0.15)", borderRadius: 16, padding: 12, gap: 2 },
+  statNumber: { color: "#FFFFFF", fontSize: 24, fontWeight: "800" },
+  statLabel: { color: "#F3E8FF", fontSize: 12, fontWeight: "600" },
+  sectionHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 4 },
+  sectionTitle: { fontSize: 22, fontWeight: "800", flex: 1 },
+  addButton: { borderRadius: 14, paddingHorizontal: 16, paddingVertical: 10 },
+  addText: { fontSize: 14, fontWeight: "800" },
+  restaurantCard: { borderRadius: 20, borderWidth: 1, overflow: "hidden" },
+  cover: { height: 136, backgroundColor: "#5B21B6", alignItems: "center", justifyContent: "center" },
+  coverBadge: { position: "absolute", top: 10, right: 10, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
+  cardContent: { padding: 16, gap: 8 },
+  actionIcon: { fontSize: 21, lineHeight: 24, fontWeight: "700" },
   karta: { borderRadius: 16, padding: 18, borderWidth: 1, gap: 8 },
   kartaTitulli: { fontSize: 18, fontWeight: "700" },
   kartaTeksti: { fontSize: 13, lineHeight: 19 },
   rresht: { flexDirection: "row", alignItems: "center", gap: 10 },
-  emri: { flex: 1, fontSize: 16, fontWeight: "700" },
-  meta: { fontSize: 12 },
+  emri: { fontSize: 21, fontWeight: "800" },
+  meta: { fontSize: 13 },
   periudhaTeksti: { fontSize: 12, fontWeight: "700" },
   badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
   badgeAktiv: { backgroundColor: "#DCFCE7" },
   badgeJo: { backgroundColor: "#FEE2E2" },
   badgeTekst: { fontSize: 11, fontWeight: "700", color: "#374151" },
   veprimet: { flexDirection: "row", gap: 8, marginTop: 6 },
-  butonVogel: { flex: 1, paddingVertical: 10, borderRadius: 10, alignItems: "center" },
+  butonVogel: { flex: 1, paddingVertical: 9, borderRadius: 12, alignItems: "center", gap: 2 },
   butonVogelTeksti: { fontSize: 12, fontWeight: "700" },
   butonKryesor: { paddingVertical: 12, borderRadius: 12, alignItems: "center", marginTop: 8 },
   butonTeksti: { color: "#FFFFFF", fontWeight: "700", fontSize: 14 },
