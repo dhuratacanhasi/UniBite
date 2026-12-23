@@ -26,9 +26,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#FFFFFF",
-          "image": "./assets/images/unibite-splash.png",
-          "imageWidth": 260,
+          "backgroundColor": "#6D28D9",
+          "image": "./assets/images/unibite-splash-white.png",
+          "imageWidth": 320,
           "resizeMode": "contain"
         }
       ],
