@@ -40,6 +40,7 @@ const ANGLISHT: Record<string, string> = {
   "Shpërblimet": "Rewards",
   "Porositë e mia": "My orders",
   "Porosia juaj po përgatitet": "Your order is being prepared",
+  "Oferta e mëngjesit (07:00–11:00): të gjitha kafetë dhe çajrat 0.70€": "Morning offer (07:00–11:00): all coffees and teas €0.70",
   "Porosia juaj është në rrugë": "Your order is on the way",
   "Porosia juaj pothuajse ka mbërritur": "Your order is almost there",
   "Ushqimi ka mbërritur": "Your food has arrived",

@@ -17,14 +17,14 @@ const FOTO_KATEGORI: { fjalet: string[]; url: string }[] = [
   },
   { fjalet: ["sushi", "nigiri", "sashimi", "roll"], url: foto("1579871494447-9811cf80d66c") },
   { fjalet: ["sallat", "salad", "caprese", "caesar"], url: foto("1512621776951-a57141f2eefd") },
-  { fjalet: ["kafe", "coffee", "espresso", "cappuccino", "latte", "brew"], url: foto("1509042239860-f550ce710b93") },
+  { fjalet: ["kafe", "coffee", "espresso", "cappuccino", "latte", "brew", "pije të ngrohta", "macchiato", "nescafe"], url: foto("1509042239860-f550ce710b93") },
   { fjalet: ["lëng", "leng", "limonad", "juice", "portokall"], url: foto("1600271886742-f049cd451bba") },
   { fjalet: ["çaj", "caj", "tea"], url: foto("1544787219-7f47ccb76574") },
   {
     fjalet: ["ëmbëlsir", "embelsir", "dessert", "bakllava", "cheesecake", "tiramisu", "panna", "brownie", "pancake"],
     url: foto("1578985545062-69928b1d9587"),
   },
-  { fjalet: ["sandwich", "wrap", "hot dog", "bagel", "bruschetta"], url: foto("1528735602780-2552fd46c7af") },
+  { fjalet: ["sandwich", "wrap", "hot dog", "bagel", "bruschetta", "tost", "samun"], url: foto("1528735602780-2552fd46c7af") },
   {
     fjalet: ["grill", "qebap", "pleskavic", "biftek", "qengj", "mish", "shish"],
     url: foto("1544025162-d76694265947"),

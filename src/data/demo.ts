@@ -308,6 +308,22 @@ export const DEMO_RESTAURANTS: Restaurant[] = [
     "is_active": true,
     "created_at": null
   }
+  ,{
+    "id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Urban",
+    "name_sq": "Urban",
+    "name_en": null,
+    "description_sq": "Kafe dhe ushqim i shpejtë përballë Universitetit Isa Boletini. Nga ora 07:00–11:00 të gjitha qajrat dhe kafetë 0.70€. Pronar: Dardan Ibishi.",
+    "description_en": null,
+    "image_url": "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1200&q=70",
+    "address": "Përballë Universitetit Isa Boletini, Mitrovicë",
+    "city": "Mitrovicë",
+    "category": "Kafe/Restorant",
+    "delivery_time": "10-20 min",
+    "rating": 4.7,
+    "is_active": true,
+    "created_at": null
+  }
 ];
 
 export const DEMO_MENU_ITEMS: MenuItem[] = [
@@ -2596,6 +2612,636 @@ export const DEMO_MENU_ITEMS: MenuItem[] = [
     "price": 2.4,
     "image_url": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=800&q=70",
     "category": "Pije",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "0cbb8fbf-5603-4659-bd2f-a07e2b855f8d",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Omlet natyral",
+    "name_sq": "Omletë natyrale",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Omletë klasike e freskët",
+    "description_en": null,
+    "price": 2.30,
+    "image_url": null,
+    "category": "Omleta",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "058e9c14-b8f4-453e-b4d1-1c00f9d68c63",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Omlet me përshutë",
+    "name_sq": "Omletë me përshutë",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Omletë me përshutë",
+    "description_en": null,
+    "price": 2.50,
+    "image_url": null,
+    "category": "Omleta",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "d79f906b-e37e-43a5-bbd9-ba370d2eab1e",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Omlet me suxhuk",
+    "name_sq": "Omletë me suxhuk",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Omletë me suxhuk",
+    "description_en": null,
+    "price": 2.50,
+    "image_url": null,
+    "category": "Omleta",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "0b7e6cae-176c-404a-83c5-d72de1e58fcc",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Omlet Urban",
+    "name_sq": "Omletë Urban",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Omleta speciale e shtëpisë",
+    "description_en": null,
+    "price": 2.80,
+    "image_url": null,
+    "category": "Omleta",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "db0b17fc-cc9a-4c2f-90b6-c52a37b4c03e",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Tost me përshutë",
+    "name_sq": "Tost me përshutë",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Tost i ngrohtë me përshutë",
+    "description_en": null,
+    "price": 1.20,
+    "image_url": null,
+    "category": "Toste",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "ff64cc29-f752-423d-ae7a-d50791b85b6d",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Tost me suxhuk",
+    "name_sq": "Tost me suxhuk",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Tost i ngrohtë me suxhuk",
+    "description_en": null,
+    "price": 1.20,
+    "image_url": null,
+    "category": "Toste",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "b7aa9858-4db3-4c5f-9aa7-ac96f0b2b87b",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Tost pule",
+    "name_sq": "Tost pule",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Tost i ngrohtë me pulë",
+    "description_en": null,
+    "price": 1.20,
+    "image_url": null,
+    "category": "Toste",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "2588a71f-3df4-4f87-90b4-a644dabc7556",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Sandwich pule",
+    "name_sq": "Sanduiç pule",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Sanduiç me pulë të freskët",
+    "description_en": null,
+    "price": 2.30,
+    "image_url": null,
+    "category": "Sanduiçe",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "60ac104e-db3e-465a-8fa4-dde345c24adb",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Sandwich me përshutë",
+    "name_sq": "Sanduiç me përshutë",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Sanduiç me përshutë",
+    "description_en": null,
+    "price": 2.30,
+    "image_url": null,
+    "category": "Sanduiçe",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "917b5cf1-5597-4310-a197-e7a1065b12f6",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Sandwich me suxhuk",
+    "name_sq": "Sanduiç me suxhuk",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Sanduiç me suxhuk",
+    "description_en": null,
+    "price": 2.30,
+    "image_url": null,
+    "category": "Sanduiçe",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "cf1fea38-df30-45c3-8568-ac71b46b40e6",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Sandwich tuna",
+    "name_sq": "Sanduiç tuna",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Sanduiç me tuna",
+    "description_en": null,
+    "price": 2.50,
+    "image_url": null,
+    "category": "Sanduiçe",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "df0de8ca-6529-48cc-8bcf-54321a045e01",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Sandwich Urban",
+    "name_sq": "Sanduiç Urban",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Sanduiçi special i shtëpisë",
+    "description_en": null,
+    "price": 2.80,
+    "image_url": null,
+    "category": "Sanduiçe",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "dddf0eee-b7fd-480f-920b-1e649f4ec4e0",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Pizza Margarita e vogël",
+    "name_sq": "Picë Margarita e vogël",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Picë margarita (e vogël)",
+    "description_en": null,
+    "price": 2.00,
+    "image_url": null,
+    "category": "Pica",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "d85d0296-e91c-42e2-8edc-b60aacb2104f",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Pizza me përshutë e vogël",
+    "name_sq": "Picë me përshutë e vogël",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Picë me përshutë (e vogël)",
+    "description_en": null,
+    "price": 2.50,
+    "image_url": null,
+    "category": "Pica",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "57aa1afe-9c05-451c-bd46-f8e28cdb97d8",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Pizza me suxhuk e vogël",
+    "name_sq": "Picë me suxhuk e vogël",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Picë me suxhuk (e vogël)",
+    "description_en": null,
+    "price": 2.50,
+    "image_url": null,
+    "category": "Pica",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "cafe080a-66cd-4d90-b09b-04d35b3d9416",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Pizza tuna e vogël",
+    "name_sq": "Picë tuna e vogël",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Picë me tuna (e vogël)",
+    "description_en": null,
+    "price": 2.50,
+    "image_url": null,
+    "category": "Pica",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "71ac9677-a023-4952-9eef-c71328d97ebd",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Pizza Urban e vogël",
+    "name_sq": "Picë Urban e vogël",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Pica speciale e shtëpisë (e vogël)",
+    "description_en": null,
+    "price": 3.00,
+    "image_url": null,
+    "category": "Pica",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "44e1c9b6-c526-47b8-b112-a9fbd99dda7c",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Pizza Margarita e madhe",
+    "name_sq": "Picë Margarita e madhe",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Picë margarita (e madhe)",
+    "description_en": null,
+    "price": 3.00,
+    "image_url": null,
+    "category": "Pica",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "efbc594d-4a08-437c-aa37-085e47dbb4fa",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Pizza me përshutë e madhe",
+    "name_sq": "Picë me përshutë e madhe",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Picë me përshutë (e madhe)",
+    "description_en": null,
+    "price": 3.50,
+    "image_url": null,
+    "category": "Pica",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "4986a5b0-ffe9-4b8d-bc02-3d686fc60869",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Pizza me suxhuk e madhe",
+    "name_sq": "Picë me suxhuk e madhe",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Picë me suxhuk (e madhe)",
+    "description_en": null,
+    "price": 3.50,
+    "image_url": null,
+    "category": "Pica",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "c3c2d5c3-ead0-4bf0-ac5f-4a6755d9c2b6",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Pizza tuna e madhe",
+    "name_sq": "Picë tuna e madhe",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Picë me tuna (e madhe)",
+    "description_en": null,
+    "price": 3.50,
+    "image_url": null,
+    "category": "Pica",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "ff30fda3-e7a7-4252-b566-4198c1994c60",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Pizza Urban e madhe",
+    "name_sq": "Picë Urban e madhe",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Pica speciale e shtëpisë (e madhe)",
+    "description_en": null,
+    "price": 4.00,
+    "image_url": null,
+    "category": "Pica",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "015a0f24-a171-4f05-ba36-a8214e1c4527",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Hamburger Classic",
+    "name_sq": "Hamburger Classic",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Hamburger klasik",
+    "description_en": null,
+    "price": 2.30,
+    "image_url": null,
+    "category": "Burger",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "020495cd-22f5-4816-a6da-634f005b89ad",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Hamburger me vezë",
+    "name_sq": "Hamburger me vezë",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Hamburger me vezë",
+    "description_en": null,
+    "price": 2.50,
+    "image_url": null,
+    "category": "Burger",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "08d80c39-3acb-49ac-96be-878f97e98d0f",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Hamburger Urban",
+    "name_sq": "Hamburger Urban",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Hamburger special i shtëpisë",
+    "description_en": null,
+    "price": 3.00,
+    "image_url": null,
+    "category": "Burger",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "9f3f6612-2fa7-40ff-9d0f-6ddc633b0a12",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Chicken Burger",
+    "name_sq": "Chicken Burger",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Burger me pulë",
+    "description_en": null,
+    "price": 2.30,
+    "image_url": null,
+    "category": "Burger",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "2921d4ee-a3d0-4237-ab08-62ca559852c5",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Hot Dog",
+    "name_sq": "Hot Dog",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Hot dog klasik",
+    "description_en": null,
+    "price": 2.00,
+    "image_url": null,
+    "category": "Burger",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "3a59fe9b-d626-465b-964c-d775f415320b",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Chicken Wrap",
+    "name_sq": "Chicken Wrap",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Wrap me pulë",
+    "description_en": null,
+    "price": 2.80,
+    "image_url": null,
+    "category": "Burger",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "807a08dc-4e9a-478d-bd8d-0b8be3c6025e",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Samun me përshutë",
+    "name_sq": "Samun me përshutë",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Samun i ngrohtë me përshutë",
+    "description_en": null,
+    "price": 2.50,
+    "image_url": null,
+    "category": "Samuna",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "bdf2f0cb-471e-4a7b-b077-64ca8a74764c",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Samun me suxhuk",
+    "name_sq": "Samun me suxhuk",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Samun i ngrohtë me suxhuk",
+    "description_en": null,
+    "price": 2.50,
+    "image_url": null,
+    "category": "Samuna",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "0479edb2-0fe2-46c1-971c-48270800379f",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Samun Urban",
+    "name_sq": "Samun Urban",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Samun special i shtëpisë",
+    "description_en": null,
+    "price": 3.00,
+    "image_url": null,
+    "category": "Samuna",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "e1a71dc9-58c5-4c96-9ece-e4526459fdb3",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Macchiato",
+    "name_sq": "Macchiato",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Macchiato",
+    "description_en": null,
+    "price": 1.00,
+    "image_url": null,
+    "category": "Pije të ngrohta",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "d5c584df-91b8-4e73-a57e-79cd8ae40b8d",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Macchiato pa plumb",
+    "name_sq": "Macchiato pa plumb",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Macchiato pa kafeinë",
+    "description_en": null,
+    "price": 0.70,
+    "image_url": null,
+    "category": "Pije të ngrohta",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "767bcee9-c02b-4d70-931b-28e9b8816205",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Espresso",
+    "name_sq": "Espresso",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Espresso",
+    "description_en": null,
+    "price": 0.70,
+    "image_url": null,
+    "category": "Pije të ngrohta",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "bde5da04-bd4b-4c26-b07c-39b8f2f4d3b8",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Nescafe Classic",
+    "name_sq": "Nescafe Classic",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Nescafe klasik",
+    "description_en": null,
+    "price": 1.00,
+    "image_url": null,
+    "category": "Pije të ngrohta",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "fbbd476d-38af-4ac6-b1e3-993298a2d45d",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Nescafe Vanille",
+    "name_sq": "Nescafe Vanille",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Nescafe vanilje",
+    "description_en": null,
+    "price": 1.00,
+    "image_url": null,
+    "category": "Pije të ngrohta",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "ed9ba3f9-e2c3-4cce-a2ed-69e6ba6deecd",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Cappuccino",
+    "name_sq": "Cappuccino",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Cappuccino",
+    "description_en": null,
+    "price": 1.00,
+    "image_url": null,
+    "category": "Pije të ngrohta",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "aa0b050f-600c-4cdc-b50c-1dc59d41b8e4",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Hot Chocolate",
+    "name_sq": "Çokollatë e ngrohtë",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Çokollatë e ngrohtë",
+    "description_en": null,
+    "price": 1.20,
+    "image_url": null,
+    "category": "Pije të ngrohta",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "2eaf8f35-78ab-41f6-b4ed-fa2cab8b1dd5",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Çaj fruta mali",
+    "name_sq": "Çaj fruta mali",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Çaj me fruta mali",
+    "description_en": null,
+    "price": 1.00,
+    "image_url": null,
+    "category": "Pije të ngrohta",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "403154d4-d0b9-4dce-837f-a7a2a3f9fc36",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Çaj kamomil",
+    "name_sq": "Çaj kamomil",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Çaj kamomili",
+    "description_en": null,
+    "price": 1.00,
+    "image_url": null,
+    "category": "Pije të ngrohta",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "de6fefbe-b7ce-49d1-a88e-5948bdbfae0a",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Çaj i zi",
+    "name_sq": "Çaj i zi",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Çaj i zi",
+    "description_en": null,
+    "price": 1.00,
+    "image_url": null,
+    "category": "Pije të ngrohta",
+    "is_available": true,
+    "created_at": null
+  }
+  ,{
+    "id": "39a0b748-c01b-4d9b-8a3e-942363f7a6e9",
+    "restaurant_id": "b9fb855f-fc36-49cb-b5a5-f398f21bf339",
+    "name": "Çaj hibiskus",
+    "name_sq": "Çaj hibiskus",
+    "name_en": null,
+    "description": null,
+    "description_sq": "Çaj hibiskusi",
+    "description_en": null,
+    "price": 1.00,
+    "image_url": null,
+    "category": "Pije të ngrohta",
     "is_available": true,
     "created_at": null
   }
