@@ -97,8 +97,15 @@ export default function RestaurantDetail() {
         return;
       }
 
-      setRestoranti(restData ? plotesoRestorantin(restData) : null);
-      setMenuItems(restData ? bashkoMenune(menuData || [], id as string) : []);
+      // Restorantet demo (p.sh. Urban) shfaqen me menunë e plotë edhe kur
+      // ende nuk janë futur në tabelat e Supabase.
+      const demoRestoranti = DEMO_RESTAURANTS.find((r) => r.id === id);
+      const burimi = restData ?? demoRestoranti ?? null;
+
+      setRestoranti(burimi ? plotesoRestorantin(burimi) : null);
+      setMenuItems(
+        burimi ? bashkoMenune(menuData || [], id as string) : []
+      );
     } catch (err: any) {
       setError(err.message);
     } finally {
