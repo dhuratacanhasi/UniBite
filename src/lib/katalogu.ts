@@ -122,17 +122,31 @@ export function plotesoArtikullin(item: MenuItem): MenuItem {
   };
 }
 
-// Katalogu i llogarisë përmban restorantet e ruajtura në Supabase.
+// Bashkon katalogun e Supabase me atë demo: rreshtat e DB kanë përparësi,
+// ndërsa restorantet që mungojnë (p.sh. Urban) shtohen që të shfaqen edhe për klientë.
 export function bashkoKatalogun(teDhenat: Restaurant[]): Restaurant[] {
   const tePlotesuara = teDhenat
     .filter((r) => !RESTORANTE_TE_FSHIRA.has(r.id))
     .map(plotesoRestorantin);
-  return tePlotesuara.sort((a, b) =>
+  const idEkzistuese = new Set(tePlotesuara.map((r) => r.id));
+  const shtesa = DEMO_RESTAURANTS.filter(
+    (d) => !RESTORANTE_TE_FSHIRA.has(d.id) && !idEkzistuese.has(d.id)
+  ).map(plotesoRestorantin);
+
+  return [...tePlotesuara, ...shtesa].sort((a, b) =>
     (a.name_sq || a.name || "").localeCompare(b.name_sq || b.name || "", "sq")
   );
 }
 
-// Menuja e llogarisë përmban artikujt e ruajtur në Supabase.
-export function bashkoMenune(teDhenat: MenuItem[]): MenuItem[] {
-  return teDhenat.map(plotesoArtikullin);
+// Menuja: artikujt e DB plotësohen me foto dhe shtohen artikujt demo që mungojnë.
+export function bashkoMenune(teDhenat: MenuItem[], restaurantId?: string): MenuItem[] {
+  const tePlotesuara = teDhenat.map(plotesoArtikullin);
+  const idEkzistuese = new Set(tePlotesuara.map((m) => m.id));
+  const shtesa = DEMO_MENU_ITEMS.filter(
+    (m) =>
+      (!restaurantId || m.restaurant_id === restaurantId) &&
+      !idEkzistuese.has(m.id)
+  ).map(plotesoArtikullin);
+
+  return [...tePlotesuara, ...shtesa];
 }

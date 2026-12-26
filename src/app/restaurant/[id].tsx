@@ -98,7 +98,7 @@ export default function RestaurantDetail() {
       }
 
       setRestoranti(restData ? plotesoRestorantin(restData) : null);
-      setMenuItems(restData ? bashkoMenune(menuData || []) : []);
+      setMenuItems(restData ? bashkoMenune(menuData || [], id as string) : []);
     } catch (err: any) {
       setError(err.message);
     } finally {
