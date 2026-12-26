@@ -4,8 +4,8 @@ Kjo listë përmbledh kërkesat e profesorit dhe hapat e dorëzimit për UniBite
 
 ## 1. Lokal real (afër fakultetit)
 - [x] Aplikacioni është shënjestruar vetëm në Mitrovicë (pa zgjedhje qytetesh demo).
-- [ ] Është siguruar një “po” nga një lokal real afër fakultetit.
-- [ ] Janë shënuar: emri i lokalit dhe data.
+- [x] Është siguruar një “po” nga një lokal real afër fakultetit.
+- [x] Janë shënuar: emri i lokalit dhe data — **Urban** (Përballë Universitetit Isa Boletini, Mitrovicë; pronar Dardan Ibishi), aprovuar më **26.12.2026**.
 
 ## 2. Porositë reale (Supabase)
 - [ ] Projekti Supabase është aktiv (Active).
