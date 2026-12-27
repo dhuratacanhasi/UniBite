@@ -72,6 +72,38 @@ export async function caktoNjoftimetPorosise(
   }
 }
 
+/** Njoftim i menjëhershëm për pronarin kur vjen një porosi e re (app-i hapur). */
+export async function njoftoPorosiTeRe(kodi: string, emriRestorantit: string): Promise<void> {
+  await Notifications.scheduleNotificationAsync({
+    content: {
+      title: "Porosi e re · UniBite",
+      body: `${emriRestorantit}${kodi ? ` · ${kodi}` : ""}`,
+    },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+      seconds: 1,
+      repeats: false,
+      channelId: KANALI,
+    },
+  });
+}
+
+/** Njoftim i menjëhershëm për klientin kur pronari ndryshon statusin e porosisë. */
+export async function njoftoNdryshimStatusi(kodi: string, statusi: string): Promise<void> {
+  await Notifications.scheduleNotificationAsync({
+    content: {
+      title: "Përditësim i porosisë · UniBite",
+      body: `${kodi ? `${kodi}: ` : ""}${statusi}`,
+    },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+      seconds: 1,
+      repeats: false,
+      channelId: KANALI,
+    },
+  });
+}
+
 /** Kur porosia dorëzohet, njoftimet e mbetura anulohen. */
 export async function anuloNjoftimetPorosise(porosiId: string): Promise<void> {
   for (const emri of ["pergjitje", "rruge", "mberritje", "mberritur"]) {

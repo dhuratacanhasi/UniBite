@@ -126,6 +126,16 @@ export default function Hyrja() {
             ) : null}
 
             <Pressable
+              onPress={() => router.push("/forgot-password" as Href)}
+              accessibilityRole="link"
+              style={styles.forgotRreshti}
+            >
+              <Text style={[styles.forgotTekst, { color: tema.kryesor }]}>
+                {t("Harrove fjalëkalimin?")}
+              </Text>
+            </Pressable>
+
+            <Pressable
               style={[styles.butoni, { backgroundColor: tema.kryesor }, duke && styles.duke]}
               onPress={vepro}
               disabled={duke}
@@ -216,6 +226,8 @@ const styles = StyleSheet.create({
   butoniTekst: { color: "#ffffff", fontWeight: "700", fontSize: 16 },
   lidhjaRreshti: { flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 5 },
   lidhja: { fontSize: 14, fontWeight: "800" },
+  forgotRreshti: { alignSelf: "flex-end", marginTop: -4 },
+  forgotTekst: { fontSize: 13, fontWeight: "700" },
   ndaresi: { flexDirection: "row", alignItems: "center", gap: 10, marginVertical: 2 },
   vija: { flex: 1, height: 1, backgroundColor: "#DDD6FE" },
   ose: { color: "#8B7AB8", fontSize: 13 },

@@ -2,6 +2,7 @@ import type { Session } from "@supabase/supabase-js";
 
 import type { University, UserRole } from "@/types";
 
+import { validoFjalekalimin } from "./fjalekalimi";
 import { supabase } from "./supabase";
 
 // Hyrja në llogari me Supabase Auth (email + fjalëkalim).
@@ -97,6 +98,10 @@ export async function krijoLlogari(
   const emailPastër = email.trim().toLowerCase();
   const gabimValidimi = validoRegjistriminStudent(emailPastër, universiteti);
   if (gabimValidimi) throw new Error(gabimValidimi);
+  const gabimFjalekalimi = validoFjalekalimin(fjalekalimi);
+  if (gabimFjalekalimi) {
+    throw new Error(`Fjalëkalimi nuk plotëson kërkesën: ${gabimFjalekalimi}.`);
+  }
 
   const { data, error } = await supabase.auth.signUp({
     email: emailPastër,
@@ -109,6 +114,24 @@ export async function krijoLlogari(
   });
   if (error) throw new Error(error.message);
   return data.session ? "hyri" : "konfirmo";
+}
+
+/** Dërgon email-in e rikuperimit me lidhjen që hapet përsëri në app përmes unibite://reset-password. */
+export async function dergoEmailRikuperimi(email: string): Promise<void> {
+  const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+    redirectTo: "unibite://reset-password",
+  });
+  if (error) throw new Error(error.message);
+}
+
+/** Përditëson fjalëkalimin pasi përdoruesi ka hapur lidhjen e rikuperimit. */
+export async function perditesoFjalekalimin(fjalekalimi: string): Promise<void> {
+  const gabimFjalekalimi = validoFjalekalimin(fjalekalimi);
+  if (gabimFjalekalimi) {
+    throw new Error(`Fjalëkalimi nuk plotëson kërkesën: ${gabimFjalekalimi}.`);
+  }
+  const { error } = await supabase.auth.updateUser({ password: fjalekalimi });
+  if (error) throw new Error(error.message);
 }
 
 export async function dil(): Promise<void> {

@@ -17,6 +17,7 @@ import { ButoniGjuhes } from "@/components/ButoniGjuhes";
 import { ButoniTema } from "@/components/ButoniTema";
 import { useModaliteti, useTema } from "@/context/TemaContext";
 import { useGjuha } from "@/i18n/GjuhaContext";
+import { RREGULLAT_FJALEKALIMIT, validoFjalekalimin } from "@/lib/fjalekalimi";
 import { krijoLlogari } from "@/lib/sesioni";
 import type { University } from "@/types";
 
@@ -32,6 +33,7 @@ export default function Regjistrimi() {
   const [universiteti, setUniversiteti] = useState<University | null>(null);
   const [email, setEmail] = useState("");
   const [fjalekalimi, setFjalekalimi] = useState("");
+  const [shfaqFjalekalimin, setShfaqFjalekalimin] = useState(false);
   const [mesazhi, setMesazhi] = useState<{ tekst: string; gabim: boolean } | null>(null);
   const [duke, setDuke] = useState(false);
 
@@ -42,6 +44,16 @@ export default function Regjistrimi() {
     }
     if (!email.trim() || !fjalekalimi) {
       setMesazhi({ tekst: t("Shkruani email-in dhe fjalëkalimin."), gabim: true });
+      return;
+    }
+    const gabimPass = validoFjalekalimin(fjalekalimi);
+    if (gabimPass) {
+      setMesazhi({
+        tekst: t("Fjalëkalimi nuk plotëson kërkesën: {rregulli}.", {
+          rregulli: t(gabimPass),
+        }),
+        gabim: true,
+      });
       return;
     }
 
@@ -145,9 +157,32 @@ export default function Regjistrimi() {
               placeholderTextColor={tema.tekstDytësor}
               value={fjalekalimi}
               onChangeText={setFjalekalimi}
-              secureTextEntry
+              secureTextEntry={!shfaqFjalekalimin}
               autoComplete="new-password"
             />
+            <Pressable onPress={() => setShfaqFjalekalimin((v) => !v)} accessibilityRole="button">
+              <Text style={[styles.lidhja, { color: tema.kryesor }]}>
+                {t(shfaqFjalekalimin ? "Fshih fjalëkalimin" : "Shfaq fjalëkalimin")}
+              </Text>
+            </Pressable>
+
+            <View style={styles.rregullat}>
+              <Text style={[styles.rregullatTitulli, { color: tema.tekstDytësor }]}>
+                {t("Fjalëkalimi duhet të përmbajë:")}
+              </Text>
+              {RREGULLAT_FJALEKALIMIT.map((rregulli) => {
+                const plotesuar = rregulli.test(fjalekalimi);
+                return (
+                  <Text
+                    key={rregulli.id}
+                    style={[styles.rregulli, { color: plotesuar ? "#15803D" : tema.tekstDytësor }]}
+                  >
+                    {plotesuar ? "✓ " : "○ "}
+                    {t(rregulli.tekst)}
+                  </Text>
+                );
+              })}
+            </View>
 
             {mesazhi ? (
               <Text style={mesazhi.gabim ? styles.gabimi : { color: tema.tekstDytësor }}>
@@ -219,5 +254,8 @@ const styles = StyleSheet.create({
   butonTeksti: { color: "#FFFFFF", fontWeight: "700", fontSize: 16 },
   lidhjaRreshti: { flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 5 },
   lidhja: { fontSize: 14, fontWeight: "800" },
+  rregullat: { gap: 3, marginTop: -4 },
+  rregullatTitulli: { fontSize: 12, fontWeight: "700", marginBottom: 2 },
+  rregulli: { fontSize: 12 },
   duke: { opacity: 0.6 },
 });
