@@ -7,6 +7,14 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-Auth%20%2B%20Postgres%20%2B%20RLS-3ECF8E?logo=supabase&logoColor=white)
 
+## APK (Preview Android)
+
+- **Shkarko/instalo APK (EAS build, preview):** https://expo.dev/accounts/dhuratecanhasis-team/projects/unibite/builds/9b28051c-3da2-4b2d-8d88-bb1e3e90a19d
+- **Privacy policy (publike):** https://dhuratacanhasi.github.io/UniBite/privacy-policy.html
+- **Kanal OTA (preview):** `preview` (runtime `1.0.0`)
+
+> Instalo APK-në e fundit për testim në telefon real. Ndryshimet native (p.sh. GPS/lokacioni, deep link për rikuperim fjalëkalimi) kërkojnë build të ri APK.
+
 ---
 
 ## Për projektin
