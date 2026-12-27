@@ -99,7 +99,7 @@ export default function Porosite() {
             </View>
 
             {porosite.map((porosi) => {
-              const statusi = statusiSipasKohes(porosi.statusi, porosi.krijuar, tani);
+              const statusi = statusiSipasKohes(porosi.statusi, porosi.krijuar, tani, porosi.restorantId);
               const indeksi = indeksiStatusit(statusi);
               const perfunduar = statusi === "derguar";
               const minutaTotale = minutaDorezimit(porosi.restorantId, porosi.restoranti);

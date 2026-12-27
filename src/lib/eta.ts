@@ -1,5 +1,6 @@
 import type { StatusiPorosise } from "@/context/PorositeContext";
 import { DEMO_RESTAURANTS } from "@/data/demo";
+import { URBAN_ID } from "@/lib/cmimi";
 
 // Koha pritshme llogaritet nga koha e dorëzimit e restorantit dhe statusi
 // që e vendos pronari. Nuk përdoret GPS: statusi është burimi i së vërtetës.
@@ -54,9 +55,12 @@ const STATUSI_NE_RRADHE: StatusiPorosise[] = ["konfirmuar", "pergatitje", "rruge
 export function statusiSipasKohes(
   statusi: StatusiPorosise,
   krijuar: string,
-  tani: number
+  tani: number,
+  restorantId?: string | null
 ): StatusiPorosise {
   if (statusi === "derguar") return "derguar";
+  // Për lokalin real (Urban), statusin e vendos vetëm pronari — nuk avancon automatikisht me kohën.
+  if (restorantId === URBAN_ID) return statusi;
   const kaluarMinuta = Math.max(0, Math.floor((tani - new Date(krijuar).getTime()) / 60_000));
   const indeksiAutomatik = kaluarMinuta < 5 ? 0 : kaluarMinuta < 15 ? 1 : 2;
   const indeksiPronarit = STATUSI_NE_RRADHE.indexOf(statusi);
