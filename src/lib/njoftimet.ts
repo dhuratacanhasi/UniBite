@@ -15,15 +15,20 @@ Notifications.setNotificationHandler({
 
 /** Kërkon lejen dhe krijon kanalin Android (nuk nevojitet Play Store). */
 export async function kerkoLejenNjoftimeve(): Promise<boolean> {
-  await Notifications.setNotificationChannelAsync(KANALI, {
-    name: "Përditësimet e porosisë",
-    importance: Notifications.AndroidImportance.MAX,
-    vibrationPattern: [0, 250, 250, 250],
-    lightColor: "#7C3AED",
-  });
+  try {
+    await Notifications.setNotificationChannelAsync(KANALI, {
+      name: "Përditësimet e porosisë",
+      importance: Notifications.AndroidImportance.MAX,
+      vibrationPattern: [0, 250, 250, 250],
+      lightColor: "#7C3AED",
+    });
 
-  const { status } = await Notifications.requestPermissionsAsync();
-  return status === "granted";
+    const { status } = await Notifications.requestPermissionsAsync();
+    return status === "granted";
+  } catch {
+    // Lejet/njoftimet mund të mos jenë të disponueshme (p.sh. web ose pajisje pa suport).
+    return false;
+  }
 }
 
 export type TekstetNjoftimit = {
@@ -107,6 +112,10 @@ export async function njoftoNdryshimStatusi(kodi: string, statusi: string): Prom
 /** Kur porosia dorëzohet, njoftimet e mbetura anulohen. */
 export async function anuloNjoftimetPorosise(porosiId: string): Promise<void> {
   for (const emri of ["pergjitje", "rruge", "mberritje", "mberritur"]) {
-    await Notifications.cancelScheduledNotificationAsync(`unibite-${porosiId}-${emri}`);
+    try {
+      await Notifications.cancelScheduledNotificationAsync(`unibite-${porosiId}-${emri}`);
+    } catch {
+      // injoro
+    }
   }
 }

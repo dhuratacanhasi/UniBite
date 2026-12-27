@@ -151,20 +151,29 @@ export function degjoSesionin(
       return;
     }
 
-    const rezultati = await lexoProfilin(sesioni);
-    if (v !== versioni) return;
-    ndryshoi(rezultati.perdoruesi, rezultati.gabim);
+    try {
+      const rezultati = await lexoProfilin(sesioni);
+      if (v !== versioni) return;
+      ndryshoi(rezultati.perdoruesi, rezultati.gabim);
+    } catch {
+      if (v !== versioni) return;
+      ndryshoi(null, GABIM_PROFILI);
+    }
   };
 
   void trajtoFillimin();
 
   async function trajtoFillimin() {
-    const { data, error } = await supabase.auth.getSession();
-    if (error) {
+    try {
+      const { data, error } = await supabase.auth.getSession();
+      if (error) {
+        ndryshoi(null, GABIM_PROFILI);
+        return;
+      }
+      await trajto(data.session);
+    } catch {
       ndryshoi(null, GABIM_PROFILI);
-      return;
     }
-    await trajto(data.session);
   }
 
   const { data } = supabase.auth.onAuthStateChange((_ngjarja, sesioni) => {
