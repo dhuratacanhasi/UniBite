@@ -14,6 +14,7 @@ import { PorositeProvider } from "@/context/PorositeContext";
 import { TemaProvider, useModaliteti, useTema } from "@/context/TemaContext";
 import { VizitoriProvider, useVizitori } from "@/context/VizitoriContext";
 import { GjuhaProvider, useGjuha } from "@/i18n/GjuhaContext";
+import { NjoftimeSipasRolit } from "@/lib/njoftime-rolit";
 import { SesioniProvider, useSesioni } from "@/lib/sesioni";
 
 SplashScreen.preventAutoHideAsync();
@@ -28,6 +29,7 @@ export default function RootLayout() {
               <BesnikeriaProvider>
                 <CartProvider>
                   <PorositeProvider>
+                    <NjoftimeSipasRolit />
                     <Harta />
                   </PorositeProvider>
                 </CartProvider>
@@ -170,6 +172,11 @@ function Harta() {
         <Stack.Screen name="admin/perdoruesit" options={{ title: t("Përdoruesit") }} />
         <Stack.Screen name="admin/restorantet" options={{ title: t("Restorantet") }} />
         <Stack.Screen name="admin/porosite" options={{ title: t("Porositë") }} />
+      </Stack.Protected>
+
+      <Stack.Protected guard={kaAkses || anon}>
+        <Stack.Screen name="forgot-password" options={{ title: t("Rikupero fjalëkalimin"), headerShown: false }} />
+        <Stack.Screen name="reset-password" options={{ title: t("Fjalëkalim i ri"), headerShown: false }} />
       </Stack.Protected>
 
       <Stack.Protected guard={anon}>

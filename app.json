@@ -34,7 +34,13 @@
       ],
       "expo-sqlite",
       "expo-updates",
-      "expo-notifications"
+      "expo-notifications",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "UniBite përdor lokacionin për t'ju gjetur rrugën e dorëzimit në Mitrovicë."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

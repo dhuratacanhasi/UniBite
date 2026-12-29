@@ -17,14 +17,14 @@ const FOTO_KATEGORI: { fjalet: string[]; url: string }[] = [
   },
   { fjalet: ["sushi", "nigiri", "sashimi", "roll"], url: foto("1579871494447-9811cf80d66c") },
   { fjalet: ["sallat", "salad", "caprese", "caesar"], url: foto("1512621776951-a57141f2eefd") },
-  { fjalet: ["kafe", "coffee", "espresso", "cappuccino", "latte", "brew"], url: foto("1509042239860-f550ce710b93") },
+  { fjalet: ["kafe", "coffee", "espresso", "cappuccino", "latte", "brew", "pije të ngrohta", "macchiato", "nescafe"], url: foto("1509042239860-f550ce710b93") },
   { fjalet: ["lëng", "leng", "limonad", "juice", "portokall"], url: foto("1600271886742-f049cd451bba") },
   { fjalet: ["çaj", "caj", "tea"], url: foto("1544787219-7f47ccb76574") },
   {
     fjalet: ["ëmbëlsir", "embelsir", "dessert", "bakllava", "cheesecake", "tiramisu", "panna", "brownie", "pancake"],
     url: foto("1578985545062-69928b1d9587"),
   },
-  { fjalet: ["sandwich", "wrap", "hot dog", "bagel", "bruschetta"], url: foto("1528735602780-2552fd46c7af") },
+  { fjalet: ["sandwich", "wrap", "hot dog", "bagel", "bruschetta", "tost", "samun"], url: foto("1528735602780-2552fd46c7af") },
   {
     fjalet: ["grill", "qebap", "pleskavic", "biftek", "qengj", "mish", "shish"],
     url: foto("1544025162-d76694265947"),
@@ -122,17 +122,31 @@ export function plotesoArtikullin(item: MenuItem): MenuItem {
   };
 }
 
-// Katalogu i llogarisë përmban restorantet e ruajtura në Supabase.
+// Bashkon katalogun e Supabase me atë demo: rreshtat e DB kanë përparësi,
+// ndërsa restorantet që mungojnë (p.sh. Urban) shtohen që të shfaqen edhe për klientë.
 export function bashkoKatalogun(teDhenat: Restaurant[]): Restaurant[] {
   const tePlotesuara = teDhenat
     .filter((r) => !RESTORANTE_TE_FSHIRA.has(r.id))
     .map(plotesoRestorantin);
-  return tePlotesuara.sort((a, b) =>
+  const idEkzistuese = new Set(tePlotesuara.map((r) => r.id));
+  const shtesa = DEMO_RESTAURANTS.filter(
+    (d) => !RESTORANTE_TE_FSHIRA.has(d.id) && !idEkzistuese.has(d.id)
+  ).map(plotesoRestorantin);
+
+  return [...tePlotesuara, ...shtesa].sort((a, b) =>
     (a.name_sq || a.name || "").localeCompare(b.name_sq || b.name || "", "sq")
   );
 }
 
-// Menuja e llogarisë përmban artikujt e ruajtur në Supabase.
-export function bashkoMenune(teDhenat: MenuItem[]): MenuItem[] {
-  return teDhenat.map(plotesoArtikullin);
+// Menuja: artikujt e DB plotësohen me foto dhe shtohen artikujt demo që mungojnë.
+export function bashkoMenune(teDhenat: MenuItem[], restaurantId?: string): MenuItem[] {
+  const tePlotesuara = teDhenat.map(plotesoArtikullin);
+  const idEkzistuese = new Set(tePlotesuara.map((m) => m.id));
+  const shtesa = DEMO_MENU_ITEMS.filter(
+    (m) =>
+      (!restaurantId || m.restaurant_id === restaurantId) &&
+      !idEkzistuese.has(m.id)
+  ).map(plotesoArtikullin);
+
+  return [...tePlotesuara, ...shtesa];
 }

@@ -11,6 +11,7 @@ import {
 } from "@/lib/katalogu";
 import { supabase } from "@/lib/supabase";
 import { periudhaJoaktive } from "@/lib/datat";
+import { cmimiEfektiv, eshteOferteMengjesi } from "@/lib/cmimi";
 import { MenuItem, Restaurant } from "@/types";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
@@ -39,6 +40,12 @@ export default function RestaurantDetail() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [joaktiv, setJoaktiv] = useState(false);
+  const emriRestorantit = restoranti?.name_sq || restoranti?.name || "";
+  const ofertaMengjesit = eshteOferteMengjesi(
+    id as string,
+    emriRestorantit,
+    "kafe"
+  );
 
   async function fetchMenu(isRefreshing = false) {
     try {
@@ -90,8 +97,15 @@ export default function RestaurantDetail() {
         return;
       }
 
-      setRestoranti(restData ? plotesoRestorantin(restData) : null);
-      setMenuItems(restData ? bashkoMenune(menuData || []) : []);
+      // Restorantet demo (p.sh. Urban) shfaqen me menunë e plotë edhe kur
+      // ende nuk janë futur në tabelat e Supabase.
+      const demoRestoranti = DEMO_RESTAURANTS.find((r) => r.id === id);
+      const burimi = restData ?? demoRestoranti ?? null;
+
+      setRestoranti(burimi ? plotesoRestorantin(burimi) : null);
+      setMenuItems(
+        burimi ? bashkoMenune(menuData || [], id as string) : []
+      );
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -238,6 +252,26 @@ export default function RestaurantDetail() {
               </View>
             </View>
 
+            {ofertaMengjesit && (
+              <View
+                style={[
+                  styles.vizitorBanner,
+                  {
+                    backgroundColor: tema.kryesorSfond,
+                    borderColor: tema.kryesor,
+                  },
+                ]}
+              >
+                <Text
+                  style={[styles.vizitorBannerText, { color: tema.kryesor }]}
+                >
+                  {t(
+                    "Oferta e mëngjesit (07:00–11:00): të gjitha kafetë dhe çajrat 0.70€"
+                  )}
+                </Text>
+              </View>
+            )}
+
             {eshteVizitor && (
               <View
                 style={[
@@ -303,7 +337,14 @@ export default function RestaurantDetail() {
               )}
               <View style={styles.itemFooter}>
                 <Text style={[styles.price, { color: tema.kryesor }]}>
-                  €{Number(item.price).toFixed(2)}
+                  €
+                  {cmimiEfektiv(
+                    id as string,
+                    emriRestorantit,
+                    item.name_sq || item.name,
+                    Number(item.price),
+                    item.category
+                  ).toFixed(2)}
                 </Text>
                 <TouchableOpacity
                   style={[
@@ -311,17 +352,23 @@ export default function RestaurantDetail() {
                     { backgroundColor: tema.kryesor },
                   ]}
                   onPress={() => {
+                    const emriArtikullit =
+                      (eshteAnglisht
+                        ? item.name_en || item.name_sq || item.name
+                        : item.name_sq || item.name) || "";
                     addToCart({
                       menuItemId: item.id,
-                      name:
-                        (eshteAnglisht
-                          ? item.name_en || item.name_sq || item.name
-                          : item.name_sq || item.name) || "",
-                      price: Number(item.price),
+                      name: emriArtikullit,
+                      price: cmimiEfektiv(
+                        id as string,
+                        emriRestorantit,
+                        item.name_sq || item.name,
+                        Number(item.price),
+                        item.category
+                      ),
                       quantity: 1,
                       restaurantId: id as string,
-                      restaurantName:
-                        restoranti?.name_sq || restoranti?.name || "",
+                      restaurantName: emriRestorantit,
                     });
                     Alert.alert(t("Shtuar"), t("Produkti u shtua në shportë"));
                   }}

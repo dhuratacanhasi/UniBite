@@ -40,6 +40,7 @@ const ANGLISHT: Record<string, string> = {
   "Shpërblimet": "Rewards",
   "Porositë e mia": "My orders",
   "Porosia juaj po përgatitet": "Your order is being prepared",
+  "Oferta e mëngjesit (07:00–11:00): të gjitha kafetë dhe çajrat 0.70€": "Morning offer (07:00–11:00): all coffees and teas €0.70",
   "Porosia juaj është në rrugë": "Your order is on the way",
   "Porosia juaj pothuajse ka mbërritur": "Your order is almost there",
   "Ushqimi ka mbërritur": "Your food has arrived",
@@ -349,6 +350,76 @@ const ANGLISHT: Record<string, string> = {
     "Grill and family platters with weekend discounts.",
   "Dy kafe speciale për çmimin e njërës.": "Two specialty coffees for the price of one.",
   "2 për 1": "2 for 1",
+  // #endregion
+
+  // #region validime, rikuperim, rruge dhe karte
+  "Të paktën 8 karaktere": "At least 8 characters",
+  "Të paktën një shkronjë e madhe": "At least one uppercase letter",
+  "Të paktën një numër": "At least one number",
+  "Të paktën një karakter special (!@#$%…)": "At least one special character (!@#$%…)",
+  "Fjalëkalimi nuk plotëson kërkesën: {rregulli}.": "Password does not meet the requirement: {rregulli}.",
+  "Fjalëkalimi duhet të përmbajë:": "Password must contain:",
+  "Shfaq fjalëkalimin": "Show password",
+  "Fshih fjalëkalimin": "Hide password",
+  "Harrove fjalëkalimin?": "Forgot password?",
+  "Rikupero fjalëkalimin": "Reset password",
+  "Shkruani email-in e llogarisë dhe do t'ju dërgojmë një lidhje për ta ndryshuar.":
+    "Enter your account email and we will send you a link to change it.",
+  "Shkruani një email të vlefshëm.": "Enter a valid email address.",
+  "Kemi dërguar një email për rikuperim. Hapni lidhjen nga email-i për të vendosur fjalëkalimin e ri.":
+    "We sent a password reset email. Open the link in the email to set a new password.",
+  "Dërgo lidhjen": "Send reset link",
+  "Kthehu te hyrja": "Back to sign in",
+  "Fjalëkalim i ri": "New password",
+  "Hapni lidhjen e dërguar në email për të vendosur fjalëkalimin e ri.":
+    "Open the link sent to your email to set a new password.",
+  "Fjalëkalimi i ri": "New password",
+  "Përsërit fjalëkalimin": "Repeat password",
+  "Fjalëkalimet nuk përputhen.": "Passwords do not match.",
+  "Fjalëkalimi u ndryshua. Hyni me fjalëkalimin e ri.":
+    "Password changed. Sign in with your new password.",
+  "Ruaj fjalëkalimin": "Save password",
+  "Lokacioni nuk u gjet": "Location not found",
+  "Restoranti është joaktiv": "Restaurant is inactive",
+  "Nuk mund të porosisni deri më {periudha}. Zgjidhni një restorant tjetër.":
+    "You cannot order until {periudha}. Please choose another restaurant.",
+  "Fitove një kupon {zbritje}% për porosinë e radhës.\\nKodi: {kodi}\\n\\nDo të aplikohet automatikisht në checkout.":
+    "You earned a {zbritje}% coupon for your next order.\\nCode: {kodi}\\n\\nIt will be applied automatically at checkout.",
+  "Mungon rruga": "Street missing",
+  "Zgjidhni një rrugë ekzistuese të Mitrovicës nga lista ose përdorni GPS.":
+    "Choose an existing street in Mitrovica from the list or use GPS.",
+  "Numri i telefonit nuk është i saktë": "Invalid phone number",
+  "Përdorni formatin +383 XX XXX XXX (p.sh. +383 44 123 456).":
+    "Use the format +383 XX XXX XXX (e.g. +383 44 123 456).",
+  "Të dhënat e kartës nuk janë të vlefshme": "Invalid card details",
+  "Shkruani emrin e plotë të mbajtësit të kartës.": "Enter the cardholder's full name.",
+  "Numri i kartës nuk është i vlefshëm (16 shifra, kontrolli Luhn).":
+    "Card number is invalid (16 digits, Luhn check).",
+  "Shkruani datën e skadimit në formatin MM/YY.": "Enter the expiry date as MM/YY.",
+  "Data e skadimit të kartës ka kaluar ose nuk është e saktë.":
+    "Card expiry date has passed or is invalid.",
+  "Kodi CVV duhet të ketë 3 ose 4 shifra.": "CVV must be 3 or 4 digits.",
+  "Shënime: {shenime}\\n": "Notes: {shenime}\\n",
+  "Kupon: {kodi} (−{zbritje}%)\\nZbritja: −€{zbritjaEuro}\\n":
+    "Coupon: {kodi} (−{zbritje}%)\\nDiscount: −€{zbritjaEuro}\\n",
+  "Qyteti: {qyteti}\\nAdresa: {adresa}\\nTelefoni: {telefoni}\\nPagesa: {pagesa}\\n{shenime}{kupon}\\n{rreshtat}\\n\\nTotali: €{totali}":
+    "City: {qyteti}\\nAddress: {adresa}\\nPhone: {telefoni}\\nPayment: {pagesa}\\n{shenime}{kupon}\\n{rreshtat}\\n\\nTotal: €{totali}",
+  "Rruga e dorëzimit *": "Delivery street *",
+  "Zgjidh rrugë ekzistuese…": "Select an existing street…",
+  "📍 GPS": "📍 GPS",
+  "Kërko rrugën në Mitrovicë…": "Search a street in Mitrovica…",
+  "Nuk u gjet rrugë. Zgjidh një nga lista ose përdor GPS.":
+    "No street found. Pick one from the list or use GPS.",
+  "✓ Rruga u gjet me GPS: {rruga}": "✓ Street found via GPS: {rruga}",
+  "Numri i shtëpisë / kati / apartamenti (opsionale)":
+    "House number / floor / apartment (optional)",
+  "p.sh. nr. 12, kati 2, ap. 4": "e.g. no. 12, floor 2, apt. 4",
+  "Vetëm formati +383 XX XXX XXX (043–049 celular, 028 Mitrovicë).":
+    "Only format +383 XX XXX XXX (043–049 mobile, 028 Mitrovica).",
+  "Të dhënat e kartës bankare": "Bank card details",
+  "Emri i mbajtësit në kartë": "Cardholder name",
+  "Të dhënat validohen si në porositë reale, por nuk ruhen dhe nuk bëhet debitim pa lidhje me PSP.":
+    "Details are validated like in real orders, but are not stored and no charge is made without a PSP.",
   // #endregion
 };
 

@@ -30,7 +30,7 @@ export default function PorositeRestorantit() {
       const tani = Date.now();
       const teAzhornuara: string[] = [];
       for (const p of lista) {
-        const efektiv = statusiSipasKohes(p.statusi, p.krijuar, tani);
+        const efektiv = statusiSipasKohes(p.statusi, p.krijuar, tani, p.restorantId);
         if (efektiv !== p.statusi) {
           const gabim = await ndryshoStatusin(p.id, efektiv);
           if (!gabim) teAzhornuara.push(p.id);

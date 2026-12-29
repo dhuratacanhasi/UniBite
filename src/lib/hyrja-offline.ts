@@ -1,5 +1,6 @@
 import type { University } from "@/types";
 
+import { validoFjalekalimin } from "./fjalekalimi";
 import type { Perdoruesi } from "./hyrja";
 
 // K3 pa internet: të njëjtat funksione si hyrja.ts (Supabase Auth), por llogaritë jetojnë vetëm në
@@ -55,11 +56,27 @@ export async function krijoLlogari(
         : "Për IBCM përdor email @ibcmitrovica.eu."
     );
   }
-  if (fjalekalimi.length < 6) throw new Error("Password should be at least 6 characters.");
+  const gabimFjalekalimi = validoFjalekalimin(fjalekalimi);
+  if (gabimFjalekalimi) {
+    throw new Error(`Fjalëkalimi nuk plotëson kërkesën: ${gabimFjalekalimi}.`);
+  }
   if (llogarite.has(e)) throw new Error("User already registered");
   llogarite.set(e, { id: `offline-${llogarite.size + 1}`, fjalekalimi });
   await hyr(e, fjalekalimi);
   return "hyri";
+}
+
+export async function dergoEmailRikuperimi(): Promise<void> {
+  throw new Error("Rikuperimi i fjalëkalimit kërkon lidhje me internetin.");
+}
+
+export async function perditesoFjalekalimin(fjalekalimi: string): Promise<void> {
+  const gabimFjalekalimi = validoFjalekalimin(fjalekalimi);
+  if (gabimFjalekalimi) throw new Error(gabimFjalekalimi);
+  if (!aktuali) throw new Error("Nuk jeni të kyçur.");
+  const e = aktuali.email;
+  const ll = llogarite.get(e);
+  if (ll) llogarite.set(e, { ...ll, fjalekalimi });
 }
 
 export async function dil(): Promise<void> {

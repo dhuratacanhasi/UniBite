@@ -128,7 +128,7 @@ export default function OwnerDashboard() {
             <View key={r.id} style={[styles.restaurantCard, { backgroundColor: tema.kart, borderColor: tema.kufi }]}>
               <View style={styles.cover}>
                 {r.image_url ? (
-                  <Image source={{ uri: r.image_url }} style={StyleSheet.absoluteFillObject} resizeMode="cover" />
+                  <Image source={{ uri: r.image_url }} style={StyleSheet.absoluteFill} resizeMode="cover" />
                 ) : (
                   <Ikona lloji="restoranti" velicina={48} boja="#DDD6FE" />
                 )}

@@ -23,6 +23,23 @@ import { caktoNjoftimetPorosise, kerkoLejenNjoftimeve } from "@/lib/njoftimet";
 import { useGjuha } from "@/i18n/GjuhaContext";
 import { supabase } from "@/lib/supabase";
 import { periudhaJoaktive } from "@/lib/datat";
+import {
+  etiketaRruges,
+  gjejRrugenSipasTekstit,
+  kërkoRrugat,
+  marrLokacioninMeGps,
+  normalizoNumrinVendor,
+  normalizoTelefonin,
+  type Rruga,
+} from "@/lib/adresa";
+import {
+  etiketaPagesesKartes,
+  formatoNumrinKartes,
+  formatoSkadimin,
+  validoKarten,
+  type TeDhenatKartes,
+} from "@/lib/karta";
+import { URBAN_ID } from "@/lib/cmimi";
 
 type Pagesa = "cash" | "karte";
 
@@ -34,16 +51,44 @@ export default function Checkout() {
   const { qyteti } = useLokacioni();
   const tema = useTema();
   const { t } = useGjuha();
-  const [adresa, setAdresa] = useState("");
-  const [telefoni, setTelefoni] = useState("");
+  const [rruga, setRruga] = useState<Rruga | null>(null);
+  const [detajetAdreses, setDetajetAdreses] = useState("");
+  const [dukeKerkuarRruge, setDukeKerkuarRruge] = useState(false);
+  const [pyetjaRruges, setPyetjaRruges] = useState("");
+  const [dukeGjeturGps, setDukeGjeturGps] = useState(false);
+  const [gpsKonfirmuar, setGpsKonfirmuar] = useState(false);
+  const [telefoniVendor, setTelefoniVendor] = useState("");
   const [shenime, setShenime] = useState("");
   const [pagesa, setPagesa] = useState<Pagesa>("cash");
+  const [karta, setKarta] = useState<TeDhenatKartes>({ emri: "", numri: "", skadimi: "", cvv: "" });
   // Kuponi aplikohet automatikisht; përdoruesi mund ta heqë me një trokitje.
   const [perdorKuponin, setPerdorKuponin] = useState(true);
   const [dukeDeruar, setDukeDeruar] = useState(false);
 
+  const adresa = rruga
+    ? `${etiketaRruges(rruga.emer)}${detajetAdreses.trim() ? `, ${detajetAdreses.trim()}` : ""}`
+    : "";
+  const telefoni = normalizoTelefonin(telefoniVendor) ?? telefoniVendor;
+  const rrugatEFiltruara = kërkoRrugat(pyetjaRruges, 15);
+  const metodaPageses = pagesa === "cash" ? t("Cash në dorëzim") : etiketaPagesesKartes(karta);
+
   const zbritja = perdorKuponin && kuponAktiv ? (total * kuponAktiv.zbritje) / 100 : 0;
   const totaliFundit = Math.max(0, total - zbritja);
+
+  async function zgjidhMeGps() {
+    setDukeGjeturGps(true);
+    try {
+      const rezultati = await marrLokacioninMeGps();
+      setRruga(rezultati.rruga);
+      setDukeKerkuarRruge(false);
+      setGpsKonfirmuar(true);
+      setPyetjaRruges("");
+    } catch (err) {
+      Alert.alert(t("Lokacioni nuk u gjet"), (err as Error).message);
+    } finally {
+      setDukeGjeturGps(false);
+    }
+  }
 
   async function periudhaJoaktivePorosise(): Promise<string | null> {
     const restorantId = items[0]?.restaurantId;
@@ -85,25 +130,29 @@ export default function Checkout() {
       qyteti,
       adresa: adresa.trim(),
       telefoni: telefoni.trim(),
-      pagesa: pagesa === "cash" ? t("Cash në dorëzim") : t("Kartë në dorëzim"),
+      pagesa: metodaPageses,
       shenime: shenime.trim(),
     });
 
     if (!porosia) throw new OrderSaveError("AUTH_REQUIRED", "order", "Sign in required.");
     if (zbritja > 0 && kuponAktiv) perdorKupon(kuponAktiv.id);
 
-    try {
-      const lejuar = await kerkoLejenNjoftimeve();
-      if (lejuar) {
-        await caktoNjoftimetPorosise(porosia.id, porosia.restorantId, porosia.restoranti, {
-          pergjitje: t("Porosia juaj po përgatitet"),
-          rruge: t("Porosia juaj është në rrugë"),
-          mberritje: t("Porosia juaj pothuajse ka mbërritur"),
-          mberritur: t("Ushqimi ka mbërritur"),
-        });
+    // Për lokalin real (Urban), statusin e vendos pronari: nuk caktohen njoftime me kohëmatës,
+    // por njoftimi dërgohet kur statusi ndryshon vërtet (NjoftimeSipasRolit).
+    if (porosia.restorantId !== URBAN_ID) {
+      try {
+        const lejuar = await kerkoLejenNjoftimeve();
+        if (lejuar) {
+          await caktoNjoftimetPorosise(porosia.id, porosia.restorantId, porosia.restoranti, {
+            pergjitje: t("Porosia juaj po përgatitet"),
+            rruge: t("Porosia juaj është në rrugë"),
+            mberritje: t("Porosia juaj pothuajse ka mbërritur"),
+            mberritur: t("Ushqimi ka mbërritur"),
+          });
+        }
+      } catch {
+        // Porosia është ruajtur. Një gabim njoftimi nuk duhet ta përsërisë porosinë.
       }
-    } catch {
-      // Porosia është ruajtur. Një gabim njoftimi nuk duhet ta përsërisë porosinë.
     }
 
     const rezultati = regjistroPorosi();
@@ -126,15 +175,29 @@ export default function Checkout() {
 
   async function porosit() {
     if (dukeDeruar) return;
-    if (!adresa.trim()) {
-      Alert.alert(t("Mungon adresa"), t("Shkruani adresën / lokacionin e dorëzimit."));
+    if (!rruga) {
+      Alert.alert(
+        t("Mungon rruga"),
+        t("Zgjidhni një rrugë ekzistuese të Mitrovicës nga lista ose përdorni GPS.")
+      );
       return;
     }
 
-    const numri = telefoni.replace(/\D/g, "");
-    if (numri.length < 6) {
-      Alert.alert(t("Mungon telefoni"), t("Shkruani një numër telefoni të saktë."));
+    const tel = normalizoTelefonin(telefoniVendor);
+    if (!tel) {
+      Alert.alert(
+        t("Numri i telefonit nuk është i saktë"),
+        t("Përdorni formatin +383 XX XXX XXX (p.sh. +383 44 123 456).")
+      );
       return;
+    }
+
+    if (pagesa === "karte") {
+      const gabimKarte = validoKarten(karta);
+      if (gabimKarte) {
+        Alert.alert(t("Të dhënat e kartës nuk janë të vlefshme"), t(gabimKarte));
+        return;
+      }
     }
 
     if (items.length === 0) {
@@ -165,7 +228,7 @@ export default function Checkout() {
     const rreshtat = items
       .map((item) => `${item.quantity}× ${item.name} — €${(item.price * item.quantity).toFixed(2)}`)
       .join("\n");
-    const metoda = pagesa === "cash" ? t("Cash në dorëzim") : t("Kartë në dorëzim");
+    const metoda = metodaPageses;
     const shenimi = shenime.trim() ? t("Shënime: {shenime}\n", { shenime: shenime.trim() }) : "";
     const kuponTeksti =
       zbritja > 0 && kuponAktiv
@@ -267,25 +330,112 @@ export default function Checkout() {
           </Text>
         </View>
 
-        <Text style={[styles.label, { color: tema.tekst }]}>{t("Adresa / lokacioni i dorëzimit *")}</Text>
+        <Text style={[styles.label, { color: tema.tekst }]}>{t("Rruga e dorëzimit *")}</Text>
+        <View style={styles.gpsRreshti}>
+          <TouchableOpacity
+            style={[
+              styles.rrugaButon,
+              { borderColor: tema.kryesor, backgroundColor: tema.kart, flex: 1 },
+            ]}
+            onPress={() => {
+              setDukeKerkuarRruge((v) => !v);
+              setPyetjaRruges("");
+            }}
+            accessibilityRole="button"
+          >
+            <Text style={[styles.rrugaButonTekst, { color: rruga ? tema.tekst : tema.tekstDytësor }]} numberOfLines={1}>
+              {rruga ? etiketaRruges(rruga.emer) : t("Zgjidh rrugë ekzistuese…")}
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.gpsButon, { borderColor: tema.kryesor, backgroundColor: tema.kryesorSfond }]}
+            onPress={() => void zgjidhMeGps()}
+            disabled={dukeGjeturGps}
+            accessibilityRole="button"
+          >
+            {dukeGjeturGps ? (
+              <ActivityIndicator size="small" color={tema.kryesor} />
+            ) : (
+              <Text style={[styles.gpsButonTekst, { color: tema.kryesor }]}>{t("📍 GPS")}</Text>
+            )}
+          </TouchableOpacity>
+        </View>
+
+        {dukeKerkuarRruge ? (
+          <View style={[styles.rrugaPaneli, { borderColor: tema.kufi, backgroundColor: tema.kart }]}>
+            <TextInput
+              style={[styles.input, { borderColor: tema.kufi, color: tema.tekst, backgroundColor: tema.sfond }]}
+              value={pyetjaRruges}
+              onChangeText={setPyetjaRruges}
+              placeholder={t("Kërko rrugën në Mitrovicë…")}
+              placeholderTextColor={tema.tekstDytësor}
+            />
+            <ScrollView style={styles.rrugaLista} keyboardShouldPersistTaps="handled">
+              {rrugatEFiltruara.length === 0 ? (
+                <Text style={[styles.rrugaAsnje, { color: tema.tekstDytësor }]}>
+                  {t("Nuk u gjet rrugë. Zgjidh një nga lista ose përdor GPS.")}
+                </Text>
+              ) : (
+                rrugatEFiltruara.map((opsioni) => (
+                  <TouchableOpacity
+                    key={`${opsioni.emer}-${opsioni.lat}-${opsioni.lon}`}
+                    style={styles.rrugaArtikull}
+                    onPress={() => {
+                      setRruga(gjejRrugenSipasTekstit(opsioni.emer) ?? opsioni);
+                      setGpsKonfirmuar(false);
+                      setDukeKerkuarRruge(false);
+                    }}
+                    accessibilityRole="button"
+                  >
+                    <Text style={[styles.rrugaArtikullTekst, { color: tema.tekst }]}>
+                      {etiketaRruges(opsioni.emer)}
+                    </Text>
+                  </TouchableOpacity>
+                ))
+              )}
+            </ScrollView>
+          </View>
+        ) : null}
+
+        {gpsKonfirmuar && rruga ? (
+          <Text style={[styles.gpsKonfirmim, { color: "#15803D" }]}>
+            {t("✓ Rruga u gjet me GPS: {rruga}", { rruga: etiketaRruges(rruga.emer) })}
+          </Text>
+        ) : null}
+
+        <Text style={[styles.label, { color: tema.tekst }]}>
+          {t("Numri i shtëpisë / kati / apartamenti (opsionale)")}
+        </Text>
         <TextInput
           style={[styles.input, { borderColor: tema.kufi, color: tema.tekst, backgroundColor: tema.kart }]}
-          value={adresa}
-          onChangeText={setAdresa}
-          placeholder={t("Rruga, numri, kati, apartamenti")}
+          value={detajetAdreses}
+          onChangeText={setDetajetAdreses}
+          placeholder={t("p.sh. nr. 12, kati 2, ap. 4")}
           placeholderTextColor={tema.tekstDytësor}
-          multiline
         />
 
         <Text style={[styles.label, { color: tema.tekst }]}>{t("Numri i telefonit *")}</Text>
-        <TextInput
-          style={[styles.input, { borderColor: tema.kufi, color: tema.tekst, backgroundColor: tema.kart }]}
-          value={telefoni}
-          onChangeText={setTelefoni}
-          placeholder="+383 44 123 456"
-          placeholderTextColor={tema.tekstDytësor}
-          keyboardType="phone-pad"
-        />
+        <View style={styles.telefonRreshti}>
+          <View style={[styles.telefonPrefiksi, { backgroundColor: tema.kryesorSfond, borderColor: tema.kryesor }]}>
+            <Text style={[styles.telefonPrefiksiTekst, { color: tema.kryesor }]}>+383</Text>
+          </View>
+          <TextInput
+            style={[
+              styles.input,
+              styles.telefonFusha,
+              { borderColor: tema.kufi, color: tema.tekst, backgroundColor: tema.kart },
+            ]}
+            value={telefoniVendor}
+            onChangeText={(v) => setTelefoniVendor(normalizoNumrinVendor(v))}
+            placeholder="44 123 456"
+            placeholderTextColor={tema.tekstDytësor}
+            keyboardType="phone-pad"
+            maxLength={11}
+          />
+        </View>
+        <Text style={[styles.ndihmesa, { color: tema.tekstDytësor }]}>
+          {t("Vetëm formati +383 XX XXX XXX (043–049 celular, 028 Mitrovicë).")}
+        </Text>
 
         <Text style={[styles.label, { color: tema.tekst }]}>{t("Mënyra e pagesës")}</Text>
         <View style={styles.pagesaRow}>
@@ -316,6 +466,63 @@ export default function Checkout() {
             </TouchableOpacity>
           ))}
         </View>
+
+        {pagesa === "karte" ? (
+          <View style={[styles.kartaPaneli, { borderColor: tema.kufi, backgroundColor: tema.kart }]}>
+            <Text style={[styles.kartaTitulli, { color: tema.tekst }]}>
+              {t("Të dhënat e kartës bankare")}
+            </Text>
+            <TextInput
+              style={[styles.input, { borderColor: tema.kufi, color: tema.tekst, backgroundColor: tema.sfond }]}
+              value={karta.emri}
+              onChangeText={(v) => setKarta((k) => ({ ...k, emri: v }))}
+              placeholder={t("Emri i mbajtësit në kartë")}
+              placeholderTextColor={tema.tekstDytësor}
+              autoCapitalize="words"
+            />
+            <TextInput
+              style={[styles.input, { borderColor: tema.kufi, color: tema.tekst, backgroundColor: tema.sfond }]}
+              value={karta.numri}
+              onChangeText={(v) => setKarta((k) => ({ ...k, numri: formatoNumrinKartes(v) }))}
+              placeholder="0000 0000 0000 0000"
+              placeholderTextColor={tema.tekstDytësor}
+              keyboardType="number-pad"
+              maxLength={19}
+            />
+            <View style={styles.kartaRreshti}>
+              <TextInput
+                style={[
+                  styles.input,
+                  styles.kartaFusha,
+                  { borderColor: tema.kufi, color: tema.tekst, backgroundColor: tema.sfond },
+                ]}
+                value={karta.skadimi}
+                onChangeText={(v) => setKarta((k) => ({ ...k, skadimi: formatoSkadimin(v) }))}
+                placeholder="MM/YY"
+                placeholderTextColor={tema.tekstDytësor}
+                keyboardType="number-pad"
+                maxLength={5}
+              />
+              <TextInput
+                style={[
+                  styles.input,
+                  styles.kartaFusha,
+                  { borderColor: tema.kufi, color: tema.tekst, backgroundColor: tema.sfond },
+                ]}
+                value={karta.cvv}
+                onChangeText={(v) => setKarta((k) => ({ ...k, cvv: v.replace(/\D/g, "").slice(0, 4) }))}
+                placeholder="CVV"
+                placeholderTextColor={tema.tekstDytësor}
+                keyboardType="number-pad"
+                secureTextEntry
+                maxLength={4}
+              />
+            </View>
+            <Text style={[styles.ndihmesa, { color: tema.tekstDytësor }]}>
+              {t("Të dhënat validohen si në porositë reale, por nuk ruhen dhe nuk bëhet debitim pa lidhje me PSP.")}
+            </Text>
+          </View>
+        ) : null}
 
         <Text style={[styles.label, { color: tema.tekst }]}>{t("Shënime (opsionale)")}</Text>
         <TextInput
@@ -475,6 +682,102 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     paddingHorizontal: 14,
     paddingVertical: 8,
+    alignSelf: "flex-start",
+  },
+  gpsRreshti: {
+    flexDirection: "row",
+    gap: 8,
+  },
+  rrugaButon: {
+    borderWidth: 1.5,
+    borderRadius: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+    justifyContent: "center",
+  },
+  rrugaButonTekst: {
+    fontSize: 15,
+    fontWeight: "600",
+  },
+  gpsButon: {
+    borderWidth: 1.5,
+    borderRadius: 8,
+    paddingHorizontal: 14,
+    minWidth: 74,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  gpsButonTekst: {
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  rrugaPaneli: {
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: 8,
+    gap: 6,
+  },
+  rrugaLista: {
+    maxHeight: 220,
+  },
+  rrugaAsnje: {
+    padding: 10,
+    fontSize: 13,
+  },
+  rrugaArtikull: {
+    paddingVertical: 11,
+    paddingHorizontal: 8,
+    borderBottomWidth: 0.5,
+    borderBottomColor: "#DDD6FE",
+  },
+  rrugaArtikullTekst: {
+    fontSize: 14,
+  },
+  gpsKonfirmim: {
+    fontSize: 13,
+    fontWeight: "600",
+  },
+  telefonRreshti: {
+    flexDirection: "row",
+    gap: 8,
+    alignItems: "center",
+  },
+  telefonPrefiksi: {
+    borderWidth: 1.5,
+    borderRadius: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+    justifyContent: "center",
+  },
+  telefonPrefiksiTekst: {
+    fontSize: 16,
+    fontWeight: "700",
+  },
+  telefonFusha: {
+    flex: 1,
+  },
+  ndihmesa: {
+    fontSize: 12,
+    marginTop: -4,
+  },
+  kartaPaneli: {
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 12,
+    gap: 8,
+    marginTop: 6,
+  },
+  kartaTitulli: {
+    fontSize: 15,
+    fontWeight: "700",
+  },
+  kartaRreshti: {
+    flexDirection: "row",
+    gap: 8,
+  },
+  kartaFusha: {
+    flex: 1,
+    textAlignVertical: "center",
   },
   pagesaButon: {
     flex: 1,
