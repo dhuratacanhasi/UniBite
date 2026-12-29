@@ -1,16 +1,18 @@
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
   Image,
+  Keyboard,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
+import { SymbolView } from "expo-symbols";
 import { router } from "expo-router";
 
 import { ButoniGjuhes } from "@/components/ButoniGjuhes";
@@ -36,6 +38,48 @@ export default function Regjistrimi() {
   const [shfaqFjalekalimin, setShfaqFjalekalimin] = useState(false);
   const [mesazhi, setMesazhi] = useState<{ tekst: string; gabim: boolean } | null>(null);
   const [duke, setDuke] = useState(false);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const contentRef = useRef<ComponentRef<typeof View>>(null);
+  const emailRef = useRef<ComponentRef<typeof View>>(null);
+  const passwordRef = useRef<ComponentRef<typeof View>>(null);
+  const activeField = useRef<"email" | "password" | null>(null);
+  const viewportHeight = useRef(0);
+  const scrollOffset = useRef(0);
+  const keyboardOpen = useRef(false);
+  const frame = useRef<number | null>(null);
+
+  const revealField = useCallback(() => {
+    if (frame.current !== null) cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => {
+      frame.current = null;
+      const field = activeField.current === "email" ? emailRef.current
+        : activeField.current === "password" ? passwordRef.current : null;
+      if (!field || !contentRef.current || !keyboardOpen.current || !viewportHeight.current) return;
+      field.measureLayout(contentRef.current, (_x, y, _width, height) => {
+        if (!keyboardOpen.current) return;
+        const top = scrollOffset.current;
+        const bottom = top + viewportHeight.current;
+        if (y + height + 20 > bottom) {
+          scrollRef.current?.scrollTo({ y: Math.max(0, y + height + 20 - viewportHeight.current), animated: true });
+        } else if (y - 20 < top) {
+          scrollRef.current?.scrollTo({ y: Math.max(0, y - 20), animated: true });
+        }
+      });
+    });
+  }, []);
+
+  useEffect(() => {
+    const show = Keyboard.addListener("keyboardDidShow", () => { keyboardOpen.current = true; revealField(); });
+    const hide = Keyboard.addListener("keyboardDidHide", () => {
+      keyboardOpen.current = false;
+      scrollRef.current?.scrollTo({ y: 0, animated: true });
+    });
+    return () => {
+      show.remove();
+      hide.remove();
+      if (frame.current !== null) cancelAnimationFrame(frame.current);
+    };
+  }, [revealField]);
 
   async function regjistrohu() {
     if (!universiteti) {
@@ -90,12 +134,21 @@ export default function Regjistrimi() {
         <ButoniGjuhes />
       </View>
 
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : "height"}>
         <ScrollView
+          ref={scrollRef}
           contentContainerStyle={styles.permbajtja}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
+          onLayout={(event) => {
+            viewportHeight.current = event.nativeEvent.layout.height;
+            if (keyboardOpen.current) revealField();
+          }}
+          onScroll={(event) => { scrollOffset.current = event.nativeEvent.contentOffset.y; }}
+          scrollEventThrottle={16}
           showsVerticalScrollIndicator={false}
         >
+          <View ref={contentRef} collapsable={false} style={styles.content}>
           <View style={styles.marka}>
             <Image
               source={require("../../assets/images/unibite-logo.png")}
@@ -141,6 +194,7 @@ export default function Regjistrimi() {
               })}
             </View>
 
+            <View ref={emailRef} collapsable={false}>
             <TextInput
               style={[styles.fusha, { borderColor: tema.kufi, backgroundColor: tema.sfond, color: tema.tekst }]}
               placeholder={t("Email-i")}
@@ -150,21 +204,38 @@ export default function Regjistrimi() {
               autoCapitalize="none"
               autoComplete="email"
               keyboardType="email-address"
+              onFocus={() => { activeField.current = "email"; revealField(); }}
             />
+            </View>
+            <View ref={passwordRef} collapsable={false} style={[styles.passwordField, { borderColor: tema.kufi, backgroundColor: tema.sfond }]}>
             <TextInput
-              style={[styles.fusha, { borderColor: tema.kufi, backgroundColor: tema.sfond, color: tema.tekst }]}
+              style={[styles.passwordInput, { color: tema.tekst }]}
               placeholder={t("Fjalëkalimi")}
               placeholderTextColor={tema.tekstDytësor}
               value={fjalekalimi}
               onChangeText={setFjalekalimi}
               secureTextEntry={!shfaqFjalekalimin}
               autoComplete="new-password"
+              autoCapitalize="none"
+              autoCorrect={false}
+              onFocus={() => { activeField.current = "password"; revealField(); }}
             />
-            <Pressable onPress={() => setShfaqFjalekalimin((v) => !v)} accessibilityRole="button">
-              <Text style={[styles.lidhja, { color: tema.kryesor }]}>
-                {t(shfaqFjalekalimin ? "Fshih fjalëkalimin" : "Shfaq fjalëkalimin")}
-              </Text>
+            <Pressable
+              onPress={() => setShfaqFjalekalimin((v) => !v)}
+              accessibilityRole="button"
+              accessibilityLabel={t(shfaqFjalekalimin ? "Fshih fjalëkalimin" : "Shfaq fjalëkalimin")}
+              accessibilityState={{ selected: shfaqFjalekalimin }}
+              hitSlop={4}
+              style={styles.eyeButton}
+            >
+              <SymbolView
+                name={{ ios: shfaqFjalekalimin ? "eye.slash" : "eye", android: shfaqFjalekalimin ? "visibility_off" : "visibility", web: shfaqFjalekalimin ? "visibility_off" : "visibility" }}
+                size={22}
+                tintColor={tema.tekstDytësor}
+                accessible={false}
+              />
             </Pressable>
+            </View>
 
             <View style={styles.rregullat}>
               <Text style={[styles.rregullatTitulli, { color: tema.tekstDytësor }]}>
@@ -208,6 +279,7 @@ export default function Regjistrimi() {
               </Pressable>
             </View>
           </View>
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </LinearGradient>
@@ -217,6 +289,10 @@ export default function Regjistrimi() {
 const styles = StyleSheet.create({
   ekrani: { flex: 1 },
   flex: { flex: 1 },
+  content: { flexGrow: 1, justifyContent: "center", gap: 26 },
+  passwordField: { flexDirection: "row", alignItems: "center", borderWidth: 1, borderRadius: 14 },
+  passwordInput: { flex: 1, padding: 14, fontSize: 16 },
+  eyeButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 4 },
   gjuha: {
     position: "absolute",
     top: 54,
@@ -226,7 +302,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 8,
   },
-  permbajtja: { flexGrow: 1, justifyContent: "center", padding: 22, paddingTop: 70, paddingBottom: 40, gap: 26 },
+  permbajtja: { flexGrow: 1, padding: 22, paddingTop: 70, paddingBottom: 40 },
   marka: { alignItems: "center", gap: 8 },
   logoPlote: {
     width: 230,

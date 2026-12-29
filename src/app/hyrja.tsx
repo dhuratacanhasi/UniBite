@@ -1,16 +1,19 @@
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { ComponentRef } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
   Image,
+  Keyboard,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
+import { SymbolView } from "expo-symbols";
 import { Href, router } from "expo-router";
 
 import { ButoniGjuhes } from "@/components/ButoniGjuhes";
@@ -28,6 +31,53 @@ export default function Hyrja() {
   const { modalitetiAktiv } = useModaliteti();
   const [email, setEmail] = useState("");
   const [fjalekalimi, setFjalekalimi] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const contentRef = useRef<ComponentRef<typeof View>>(null);
+  const emailFieldRef = useRef<ComponentRef<typeof View>>(null);
+  const passwordFieldRef = useRef<ComponentRef<typeof View>>(null);
+  const activeField = useRef<"email" | "password" | null>(null);
+  const viewportHeight = useRef(0);
+  const scrollOffset = useRef(0);
+  const keyboardOpen = useRef(false);
+
+  const frame = useRef<number | null>(null);
+  const revealActiveField = useCallback(() => {
+    if (frame.current !== null) cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => {
+    frame.current = null;
+    const field = activeField.current === "email" ? emailFieldRef.current
+      : activeField.current === "password" ? passwordFieldRef.current : null;
+    if (!field || !contentRef.current || !keyboardOpen.current || !viewportHeight.current) return;
+    field.measureLayout(contentRef.current, (_x, y, _width, height) => {
+      if (!keyboardOpen.current) return;
+      const top = scrollOffset.current;
+      const bottom = top + viewportHeight.current;
+      const padding = 16;
+      if (y + height + padding > bottom) {
+        scrollRef.current?.scrollTo({ y: Math.max(0, y + height + padding - viewportHeight.current), animated: true });
+      } else if (y - padding < top) {
+        scrollRef.current?.scrollTo({ y: Math.max(0, y - padding), animated: true });
+      }
+    });
+    });
+  }, []);
+
+  useEffect(() => {
+    const show = Keyboard.addListener("keyboardDidShow", () => {
+      keyboardOpen.current = true;
+      requestAnimationFrame(revealActiveField);
+    });
+    const hide = Keyboard.addListener("keyboardDidHide", () => {
+      keyboardOpen.current = false;
+      scrollRef.current?.scrollTo({ y: 0, animated: true });
+    });
+    return () => {
+      show.remove();
+      hide.remove();
+      if (frame.current !== null) cancelAnimationFrame(frame.current);
+    };
+  }, [revealActiveField]);
   const [mesazhi, setMesazhi] = useState<{ tekst: string; gabim: boolean } | null>(null);
   const [duke, setDuke] = useState(false);
 
@@ -67,12 +117,21 @@ export default function Hyrja() {
         <ButoniGjuhes />
       </View>
 
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : "height"}>
         <ScrollView
+          ref={scrollRef}
           contentContainerStyle={styles.permutja}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
+          onLayout={(event) => {
+            viewportHeight.current = event.nativeEvent.layout.height;
+            if (keyboardOpen.current) requestAnimationFrame(revealActiveField);
+          }}
+          onScroll={(event) => { scrollOffset.current = event.nativeEvent.contentOffset.y; }}
+          scrollEventThrottle={16}
           showsVerticalScrollIndicator={false}
         >
+          <View ref={contentRef} collapsable={false} style={styles.content}>
           <View style={styles.marka}>
             <Image
               source={require("../../assets/images/unibite-logo.png")}
@@ -89,6 +148,7 @@ export default function Hyrja() {
               {t("Hyni me email-in dhe fjalëkalimin.")}
             </Text>
 
+            <View ref={emailFieldRef} collapsable={false}>
             <TextInput
               style={[
                 styles.fusha,
@@ -101,19 +161,42 @@ export default function Hyrja() {
               autoCapitalize="none"
               autoComplete="email"
               keyboardType="email-address"
+              onFocus={() => { activeField.current = "email"; requestAnimationFrame(revealActiveField); }}
             />
+            </View>
+            <View ref={passwordFieldRef} collapsable={false} style={[
+              styles.passwordField, { borderColor: tema.kufi, backgroundColor: tema.sfond },
+            ]}>
             <TextInput
               style={[
-                styles.fusha,
-                { borderColor: tema.kufi, backgroundColor: tema.sfond, color: tema.tekst },
+                styles.passwordInput, { color: tema.tekst },
               ]}
               placeholder={t("Fjalëkalimi")}
               placeholderTextColor={tema.tekstDytësor}
               value={fjalekalimi}
               onChangeText={setFjalekalimi}
-              secureTextEntry
+              secureTextEntry={!showPassword}
+              autoCapitalize="none"
+              autoCorrect={false}
+              onFocus={() => { activeField.current = "password"; requestAnimationFrame(revealActiveField); }}
               autoComplete="password"
             />
+            <Pressable
+              onPress={() => setShowPassword((visible) => !visible)}
+              accessibilityRole="button"
+              accessibilityLabel={t(showPassword ? "Fshih fjalëkalimin" : "Shfaq fjalëkalimin")}
+              accessibilityState={{ selected: showPassword }}
+              hitSlop={4}
+              style={styles.eyeButton}
+            >
+              <SymbolView
+                name={{ ios: showPassword ? "eye.slash" : "eye", android: showPassword ? "visibility_off" : "visibility", web: showPassword ? "visibility_off" : "visibility" }}
+                size={22}
+                tintColor={tema.tekstDytësor}
+                accessible={false}
+              />
+            </Pressable>
+            </View>
 
             {mesazhi ? (
               <Text
@@ -171,6 +254,7 @@ export default function Hyrja() {
               {t("Shfletoni restorantet pa llogari. Për të porositur, do t'ju kërkohet të hyni.")}
             </Text>
           </View>
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </LinearGradient>
@@ -180,6 +264,10 @@ export default function Hyrja() {
 const styles = StyleSheet.create({
   ekrani: { flex: 1 },
   flex: { flex: 1 },
+  content: { flexGrow: 1, justifyContent: "center", gap: 26 },
+  passwordField: { flexDirection: "row", alignItems: "center", borderWidth: 1, borderRadius: 14 },
+  passwordInput: { flex: 1, padding: 14, fontSize: 16 },
+  eyeButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 4 },
   gjuha: { position: "absolute", top: 54, right: 18, zIndex: 10, flexDirection: "row", alignItems: "center", gap: 8 },
   rrethi: { position: "absolute", borderRadius: 999, backgroundColor: "#ffffff" },
   rrethiNje: { width: 260, height: 260, top: -80, right: -70, opacity: 0.1 },
