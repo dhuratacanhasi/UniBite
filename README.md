@@ -9,11 +9,12 @@
 
 ## APK (Preview Android)
 
-- **Shkarko/instalo APK (EAS build, preview):** https://expo.dev/accounts/dhuratecanhasis-team/projects/unibite/builds/9b28051c-3da2-4b2d-8d88-bb1e3e90a19d
+- **Shkarko/instalo APK (EAS build, preview):** https://expo.dev/accounts/dhuratecanhasis-team/projects/unibite/builds/4ad68ed7-4321-478f-b901-a1e4d4f345fe
+  (skedari direkt: https://expo.dev/artifacts/eas/Mqe8-ixo6Czrr5qjCJLhkcoXyBgTgjVrjdmIPl7jzjQ.apk)
 - **Privacy policy (publike):** https://dhuratacanhasi.github.io/UniBite/privacy-policy.html
 - **Kanal OTA (preview):** `preview` (runtime `1.0.0`)
 
-> Instalo APK-në e fundit për testim në telefon real. Ndryshimet native (p.sh. GPS/lokacioni, deep link për rikuperim fjalëkalimi) kërkojnë build të ri APK.
+> Instalo APK-në e fundit për testim në telefon real. Ky build përfshin `expo-image-picker` (foto nga galeria), prandaj zëvendësoni çdo instalim të mëparshëm. Ndryshimet vetëm JS pas këtij build-i merren me `eas update`; ndryshimet native kërkojnë build të ri APK.
 
 ---
 
