@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   Image,
   RefreshControl,
   ScrollView,
@@ -18,6 +19,7 @@ import { PeriudhaModal } from "@/components/PeriudhaModal";
 import { useTema } from "@/context/TemaContext";
 import { useGjuha } from "@/i18n/GjuhaContext";
 import { periudhaJoaktive } from "@/lib/datat";
+import { ngarkoFotoRestoranti, zgjidhFoto } from "@/lib/foto";
 import { useSesioni } from "@/lib/sesioni";
 import { supabase } from "@/lib/supabase";
 import type { Restaurant } from "@/types";
@@ -31,6 +33,7 @@ export default function OwnerDashboard() {
   const [dukeNgarkuar, setDukeNgarkuar] = useState(true);
   const [periudhaPer, setPeriudhaPer] = useState<Restaurant | null>(null);
   const [menuPer, setMenuPer] = useState<Restaurant | null>(null);
+  const [dukeNgarkuarFoto, setDukeNgarkuarFoto] = useState<string | null>(null);
   const [gabim, setGabim] = useState(false);
 
   const ngarko = useCallback(async () => {
@@ -57,6 +60,32 @@ export default function OwnerDashboard() {
       void ngarko();
     }, [ngarko])
   );
+
+  async function ndryshoFoton(r: Restaurant) {
+    const uri = await zgjidhFoto();
+    if (!uri) return;
+
+    setDukeNgarkuarFoto(r.id);
+    try {
+      const url = await ngarkoFotoRestoranti(r.id, uri);
+      const { error } = await supabase
+        .from("restaurants")
+        .update({ image_url: url })
+        .eq("id", r.id);
+      if (error) {
+        Alert.alert(t("Nuk u ndryshua fotografia"), error.message);
+        return;
+      }
+      setRestorantet((lista) =>
+        lista.map((x) => (x.id === r.id ? { ...x, image_url: url } : x))
+      );
+      Alert.alert(t("Sukses"), t("Fotografia e restorantit u ndryshua."));
+    } catch (e) {
+      Alert.alert(t("Nuk u ngarkua fotografia"), (e as Error).message);
+    } finally {
+      setDukeNgarkuarFoto(null);
+    }
+  }
 
   return (
     <ScrollView
@@ -176,6 +205,20 @@ export default function OwnerDashboard() {
                   <Text style={[styles.butonVogelTeksti, { color: tema.kryesor }]}>{t("Menuja")}</Text>
                 </TouchableOpacity>
               </View>
+              <TouchableOpacity
+                style={[styles.butonFoto, { backgroundColor: tema.kryesorSfond }]}
+                onPress={() => void ndryshoFoton(r)}
+                disabled={dukeNgarkuarFoto === r.id}
+                accessibilityRole="button"
+              >
+                {dukeNgarkuarFoto === r.id ? (
+                  <ActivityIndicator size="small" color={tema.kryesor} />
+                ) : (
+                  <Text style={[styles.butonVogelTeksti, { color: tema.kryesor }]}>
+                    📷 {t("Ndrysho foton e restorantit")}
+                  </Text>
+                )}
+              </TouchableOpacity>
               </View>
             </View>
           );
@@ -227,6 +270,7 @@ const styles = StyleSheet.create({
   badgeJo: { backgroundColor: "#FEE2E2" },
   badgeTekst: { fontSize: 11, fontWeight: "700", color: "#374151" },
   veprimet: { flexDirection: "row", gap: 8, marginTop: 6 },
+  butonFoto: { paddingVertical: 10, borderRadius: 12, alignItems: "center", marginTop: 4 },
   butonVogel: { flex: 1, paddingVertical: 9, borderRadius: 12, alignItems: "center", gap: 2 },
   butonVogelTeksti: { fontSize: 12, fontWeight: "700" },
   butonKryesor: { paddingVertical: 12, borderRadius: 12, alignItems: "center", marginTop: 8 },

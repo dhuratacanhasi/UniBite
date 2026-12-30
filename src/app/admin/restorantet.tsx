@@ -1,8 +1,9 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Alert, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Alert, Image, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useFocusEffect } from "expo-router";
 
 import { useGjuha } from "@/i18n/GjuhaContext";
+import { ngarkoFotoRestoranti, zgjidhFoto } from "@/lib/foto";
 import { supabase } from "@/lib/supabase";
 
 type RestorantRresht = {
@@ -11,6 +12,7 @@ type RestorantRresht = {
   name_sq: string | null;
   category: string | null;
   city: string | null;
+  image_url: string | null;
   is_active: boolean | null;
   pronari_id: string | null;
   created_at: string | null;
@@ -21,6 +23,7 @@ export default function AdminRestorantet() {
   const [lista, setLista] = useState<RestorantRresht[]>([]);
   const [dukeNgarkuar, setDukeNgarkuar] = useState(true);
   const [dukeNdryshuar, setDukeNdryshuar] = useState<string | null>(null);
+  const [dukeNgarkuarFoto, setDukeNgarkuarFoto] = useState<string | null>(null);
   const [gabim, setGabim] = useState<string | null>(null);
 
   const ngarko = useCallback(async () => {
@@ -28,7 +31,7 @@ export default function AdminRestorantet() {
     setGabim(null);
     const { data, error } = await supabase
       .from("restaurants")
-      .select("id, name, name_sq, category, city, is_active, pronari_id, created_at")
+      .select("id, name, name_sq, category, city, image_url, is_active, pronari_id, created_at")
       .order("created_at", { ascending: false });
     if (error) {
       setGabim(error.message);
@@ -92,6 +95,32 @@ export default function AdminRestorantet() {
     );
   }
 
+  async function ndryshoFoton(r: RestorantRresht) {
+    const uri = await zgjidhFoto();
+    if (!uri) return;
+
+    setDukeNgarkuarFoto(r.id);
+    try {
+      const url = await ngarkoFotoRestoranti(r.id, uri);
+      const { error } = await supabase
+        .from("restaurants")
+        .update({ image_url: url })
+        .eq("id", r.id);
+      if (error) {
+        Alert.alert(t("Nuk u ndryshua fotografia"), error.message);
+        return;
+      }
+      setLista((teGjitha) =>
+        teGjitha.map((x) => (x.id === r.id ? { ...x, image_url: url } : x))
+      );
+      Alert.alert(t("Sukses"), t("Fotografia e restorantit u ndryshua."));
+    } catch (e) {
+      Alert.alert(t("Nuk u ngarkua fotografia"), (e as Error).message);
+    } finally {
+      setDukeNgarkuarFoto(null);
+    }
+  }
+
   return (
     <ScrollView
       style={styles.container}
@@ -130,6 +159,23 @@ export default function AdminRestorantet() {
             {t("Pronari")}: {r.pronari_id ? t("Përdorues") : t("Katalog")}
           </Text>
 
+          {r.image_url ? (
+            <Image source={{ uri: r.image_url }} style={styles.fotoParapamje} resizeMode="cover" />
+          ) : null}
+
+          <TouchableOpacity
+            style={styles.butoniFoto}
+            onPress={() => void ndryshoFoton(r)}
+            disabled={dukeNgarkuarFoto === r.id}
+            accessibilityRole="button"
+          >
+            {dukeNgarkuarFoto === r.id ? (
+              <ActivityIndicator size="small" color="#5B21B6" />
+            ) : (
+              <Text style={styles.butoniTeksti}>📷 {t("Ndrysho foton e restorantit")}</Text>
+            )}
+          </TouchableOpacity>
+
           <TouchableOpacity
             style={[styles.butoni, r.is_active === false ? styles.butoniAktivizo : styles.butoniCaktivizo]}
             onPress={() => ndryshoGjendjen(r)}
@@ -165,6 +211,8 @@ const styles = StyleSheet.create({
   badgeAktiv: { backgroundColor: "#DCFCE7" },
   badgeJo: { backgroundColor: "#FEE2E2" },
   badgeTekst: { fontSize: 11, fontWeight: "700", color: "#374151" },
+  fotoParapamje: { width: "100%", height: 110, borderRadius: 10, marginTop: 4 },
+  butoniFoto: { marginTop: 6, paddingVertical: 9, borderRadius: 10, alignItems: "center", backgroundColor: "#EDE9FE" },
   butoni: { marginTop: 6, paddingVertical: 8, borderRadius: 10, alignItems: "center" },
   butoniAktivizo: { backgroundColor: "#DCFCE7" },
   butoniCaktivizo: { backgroundColor: "#FEE2E2" },

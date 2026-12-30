@@ -420,6 +420,30 @@ const ANGLISHT: Record<string, string> = {
   "Emri i mbajtësit në kartë": "Cardholder name",
   "Të dhënat validohen si në porositë reale, por nuk ruhen dhe nuk bëhet debitim pa lidhje me PSP.":
     "Details are validated like in real orders, but are not stored and no charge is made without a PSP.",
+  "Objekti i UMIB-it *": "UMIB building *",
+  "Për studentët e UMIB-it tregojmë objektin/ndërtesën, jo numrin e shtëpisë.":
+    "UMIB students specify the building, not a house number.",
+  "Objekti 1": "Building 1",
+  "Objekti 2": "Building 2",
+  "Objekti 3": "Building 3",
+  "Objekti 4": "Building 4",
+  "Objekti 5": "Building 5",
+  Tjetër: "Other",
+  "Shkruaj objektin/ndërtesën": "Enter the building",
+  "Mungon objekti": "Building missing",
+  "Zgjidhni objektin e UMIB-it ku duhet të dorëzohet porosia (p.sh. Objekti 1, Objekti 2).":
+    "Choose the UMIB building where the order should be delivered (e.g. Building 1, Building 2).",
+  "Detajet e dorëzimit (IBCM)": "Delivery details (IBCM)",
+  "Do ta tregojë më vonë": "Will specify later",
+  "Adresën e saktë do ta tregosh kur të të kontaktojë dorëzuesi.":
+    "You will give the exact location when the courier contacts you.",
+  "Ndrysho foton e restorantit": "Change restaurant photo",
+  "Fotografia e restorantit u ndryshua.": "Restaurant photo updated.",
+  "Nuk u ndryshua fotografia": "Photo not updated",
+  "Nuk u ngarkua fotografia": "Photo upload failed",
+  "Fotografia e artikullit (opsionale)": "Item photo (optional)",
+  "Zgjidh foto nga telefoni": "Choose photo from phone",
+  "Ndrysho foton e artikullit": "Change item photo",
   // #endregion
 };
 

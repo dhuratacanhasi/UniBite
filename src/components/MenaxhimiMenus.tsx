@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Image,
   Modal,
   Pressable,
   ScrollView,
@@ -14,6 +15,7 @@ import {
 
 import { useTema } from "@/context/TemaContext";
 import { useGjuha } from "@/i18n/GjuhaContext";
+import { ngarkoFotoArtikulli, zgjidhFoto } from "@/lib/foto";
 import { supabase } from "@/lib/supabase";
 import type { MenuItem, Restaurant } from "@/types";
 
@@ -33,6 +35,8 @@ export function MenaxhimiMenus({ restaurant, onClose }: Props) {
   const [pershkrimi, setPershkrimi] = useState("");
   const [cmimi, setCmimi] = useState("");
   const [kategoria, setKategoria] = useState("");
+  const [fotoUri, setFotoUri] = useState<string | null>(null);
+  const [fotoUrl, setFotoUrl] = useState<string | null>(null);
   const [dukeRedaktuar, setDukeRedaktuar] = useState<string | null>(null);
 
   const ngarko = useCallback(async () => {
@@ -58,6 +62,8 @@ export function MenaxhimiMenus({ restaurant, onClose }: Props) {
       setPershkrimi("");
       setCmimi("");
       setKategoria("");
+      setFotoUri(null);
+      setFotoUrl(null);
       setDukeRedaktuar(null);
       void ngarko();
     }
@@ -69,6 +75,8 @@ export function MenaxhimiMenus({ restaurant, onClose }: Props) {
     setPershkrimi(item.description_sq || item.description || "");
     setCmimi(String(item.price));
     setKategoria(item.category || "");
+    setFotoUri(null);
+    setFotoUrl(item.image_url ?? null);
   }
 
   function pastroFormularin() {
@@ -77,6 +85,13 @@ export function MenaxhimiMenus({ restaurant, onClose }: Props) {
     setPershkrimi("");
     setCmimi("");
     setKategoria("");
+    setFotoUri(null);
+    setFotoUrl(null);
+  }
+
+  async function zgjidhFotonArtikullit() {
+    const uri = await zgjidhFoto();
+    if (uri) setFotoUri(uri);
   }
 
   async function ruaj() {
@@ -91,7 +106,7 @@ export function MenaxhimiMenus({ restaurant, onClose }: Props) {
       return;
     }
 
-    const teDhenat = {
+    const teDhenat: Record<string, unknown> = {
       name: emri.trim(),
       name_sq: emri.trim(),
       description_sq: pershkrimi.trim() || null,
@@ -101,6 +116,14 @@ export function MenaxhimiMenus({ restaurant, onClose }: Props) {
 
     setDukeRuajtur(true);
     try {
+      if (fotoUri) {
+        teDhenat.image_url = await ngarkoFotoArtikulli(
+          restaurant.id,
+          dukeRedaktuar ?? "ri",
+          fotoUri
+        );
+      }
+
       const { error } = dukeRedaktuar
         ? await supabase.from("menu_items").update(teDhenat).eq("id", dukeRedaktuar)
         : await supabase.from("menu_items").insert({
@@ -184,6 +207,9 @@ export function MenaxhimiMenus({ restaurant, onClose }: Props) {
           ) : (
             artikuj.map((item) => (
               <View key={item.id} style={[styles.rresht, { backgroundColor: tema.kart, borderColor: tema.kufi }]}>
+                {item.image_url ? (
+                  <Image source={{ uri: item.image_url }} style={styles.fotoVogel} resizeMode="cover" />
+                ) : null}
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.emri, { color: tema.tekst }]}>{item.name_sq || item.name}</Text>
                   <Text style={[styles.meta, { color: tema.tekstDytësor }]}>
@@ -245,6 +271,24 @@ export function MenaxhimiMenus({ restaurant, onClose }: Props) {
             placeholderTextColor={tema.tekstDytësor}
           />
 
+          <Text style={[styles.etiketa, { color: tema.tekst }]}>{t("Fotografia e artikullit (opsionale)")}</Text>
+          {fotoUri || fotoUrl ? (
+            <Image
+              source={{ uri: fotoUri ?? fotoUrl ?? "" }}
+              style={styles.fotoParapamje}
+              resizeMode="cover"
+            />
+          ) : null}
+          <TouchableOpacity
+            style={[styles.fotoButon, { borderColor: tema.kryesor, backgroundColor: tema.kryesorSfond }]}
+            onPress={() => void zgjidhFotonArtikullit()}
+            accessibilityRole="button"
+          >
+            <Text style={[styles.fotoButonTekst, { color: tema.kryesor }]}>
+              📷 {t(fotoUri || fotoUrl ? "Ndrysho foton e artikullit" : "Zgjidh foto nga telefoni")}
+            </Text>
+          </TouchableOpacity>
+
           <TouchableOpacity
             style={[styles.ruaj, { backgroundColor: tema.kryesor }]}
             onPress={ruaj}
@@ -287,6 +331,10 @@ const styles = StyleSheet.create({
     padding: 10,
     marginBottom: 8,
   },
+  fotoVogel: { width: 48, height: 48, borderRadius: 8, backgroundColor: "#EDE9FE" },
+  fotoParapamje: { width: "100%", height: 140, borderRadius: 12, marginTop: 8, backgroundColor: "#EDE9FE" },
+  fotoButon: { marginTop: 8, borderWidth: 1.5, borderRadius: 10, paddingVertical: 10, alignItems: "center" },
+  fotoButonTekst: { fontSize: 13, fontWeight: "700" },
   emri: { fontSize: 14, fontWeight: "700" },
   meta: { fontSize: 12, marginTop: 2 },
   veprim: { fontSize: 20, paddingHorizontal: 4 },

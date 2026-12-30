@@ -21,6 +21,7 @@ import { useVizitori } from "@/context/VizitoriContext";
 import { Ikona } from "@/components/Ikona";
 import { caktoNjoftimetPorosise, kerkoLejenNjoftimeve } from "@/lib/njoftimet";
 import { useGjuha } from "@/i18n/GjuhaContext";
+import { useSesioni } from "@/lib/sesioni";
 import { supabase } from "@/lib/supabase";
 import { periudhaJoaktive } from "@/lib/datat";
 import {
@@ -49,10 +50,15 @@ export default function Checkout() {
   const { shtoPorosi } = usePorosite();
   const { eshteVizitor, dilSiVizitor } = useVizitori();
   const { qyteti } = useLokacioni();
+  const { perdoruesi } = useSesioni();
   const tema = useTema();
   const { t } = useGjuha();
+  const universiteti = perdoruesi?.university ?? null;
   const [rruga, setRruga] = useState<Rruga | null>(null);
   const [detajetAdreses, setDetajetAdreses] = useState("");
+  const [objektiUmib, setObjektiUmib] = useState("");
+  const [objektiTjeter, setObjektiTjeter] = useState("");
+  const [ibcmMeVone, setIbcmMeVone] = useState(true);
   const [dukeKerkuarRruge, setDukeKerkuarRruge] = useState(false);
   const [pyetjaRruges, setPyetjaRruges] = useState("");
   const [dukeGjeturGps, setDukeGjeturGps] = useState(false);
@@ -65,8 +71,19 @@ export default function Checkout() {
   const [perdorKuponin, setPerdorKuponin] = useState(true);
   const [dukeDeruar, setDukeDeruar] = useState(false);
 
+  const detajetDorëzimit =
+    universiteti === "umib"
+      ? objektiUmib === "Tjetër"
+        ? objektiTjeter.trim()
+        : objektiUmib
+      : universiteti === "ibcmitrovica"
+        ? ibcmMeVone
+          ? t("Do ta tregojë më vonë")
+          : detajetAdreses.trim()
+        : detajetAdreses.trim();
+
   const adresa = rruga
-    ? `${etiketaRruges(rruga.emer)}${detajetAdreses.trim() ? `, ${detajetAdreses.trim()}` : ""}`
+    ? `${etiketaRruges(rruga.emer)}${detajetDorëzimit ? `, ${detajetDorëzimit}` : ""}`
     : "";
   const telefoni = normalizoTelefonin(telefoniVendor) ?? telefoniVendor;
   const rrugatEFiltruara = kërkoRrugat(pyetjaRruges, 15);
@@ -179,6 +196,14 @@ export default function Checkout() {
       Alert.alert(
         t("Mungon rruga"),
         t("Zgjidhni një rrugë ekzistuese të Mitrovicës nga lista ose përdorni GPS.")
+      );
+      return;
+    }
+
+    if (universiteti === "umib" && !detajetDorëzimit) {
+      Alert.alert(
+        t("Mungon objekti"),
+        t("Zgjidhni objektin e UMIB-it ku duhet të dorëzohet porosia (p.sh. Objekti 1, Objekti 2).")
       );
       return;
     }
@@ -403,16 +428,105 @@ export default function Checkout() {
           </Text>
         ) : null}
 
-        <Text style={[styles.label, { color: tema.tekst }]}>
-          {t("Numri i shtëpisë / kati / apartamenti (opsionale)")}
-        </Text>
-        <TextInput
-          style={[styles.input, { borderColor: tema.kufi, color: tema.tekst, backgroundColor: tema.kart }]}
-          value={detajetAdreses}
-          onChangeText={setDetajetAdreses}
-          placeholder={t("p.sh. nr. 12, kati 2, ap. 4")}
-          placeholderTextColor={tema.tekstDytësor}
-        />
+        {universiteti === "umib" ? (
+          <>
+            <Text style={[styles.label, { color: tema.tekst }]}>{t("Objekti i UMIB-it *")}</Text>
+            <Text style={[styles.ndihmesa, { color: tema.tekstDytësor }]}>
+              {t("Për studentët e UMIB-it tregojmë objektin/ndërtesën, jo numrin e shtëpisë.")}
+            </Text>
+            <View style={styles.objekteRow}>
+              {["Objekti 1", "Objekti 2", "Objekti 3", "Objekti 4", "Objekti 5", "Tjetër"].map(
+                (opsioni) => {
+                  const zgjedhur = objektiUmib === opsioni;
+                  return (
+                    <TouchableOpacity
+                      key={opsioni}
+                      style={[
+                        styles.objektChip,
+                        {
+                          borderColor: tema.kryesor,
+                          backgroundColor: zgjedhur ? tema.kryesor : tema.kryesorSfond,
+                        },
+                      ]}
+                      onPress={() => setObjektiUmib(opsioni)}
+                      accessibilityRole="button"
+                    >
+                      <Text
+                        style={[
+                          styles.objektChipTekst,
+                          { color: zgjedhur ? tema.butonTekst : tema.kryesor },
+                        ]}
+                      >
+                        {t(opsioni)}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                }
+              )}
+            </View>
+            {objektiUmib === "Tjetër" ? (
+              <TextInput
+                style={[styles.input, { borderColor: tema.kufi, color: tema.tekst, backgroundColor: tema.kart }]}
+                value={objektiTjeter}
+                onChangeText={setObjektiTjeter}
+                placeholder={t("Shkruaj objektin/ndërtesën")}
+                placeholderTextColor={tema.tekstDytësor}
+              />
+            ) : null}
+          </>
+        ) : universiteti === "ibcmitrovica" ? (
+          <>
+            <Text style={[styles.label, { color: tema.tekst }]}>{t("Detajet e dorëzimit (IBCM)")}</Text>
+            <TouchableOpacity
+              style={[
+                styles.objektChip,
+                {
+                  alignSelf: "flex-start",
+                  borderColor: tema.kryesor,
+                  backgroundColor: ibcmMeVone ? tema.kryesor : tema.kryesorSfond,
+                },
+              ]}
+              onPress={() => setIbcmMeVone((v) => !v)}
+              accessibilityRole="button"
+            >
+              <Text
+                style={[
+                  styles.objektChipTekst,
+                  { color: ibcmMeVone ? tema.butonTekst : tema.kryesor },
+                ]}
+              >
+                {ibcmMeVone ? "✓ " : ""}
+                {t("Do ta tregojë më vonë")}
+              </Text>
+            </TouchableOpacity>
+            {!ibcmMeVone ? (
+              <TextInput
+                style={[styles.input, { borderColor: tema.kufi, color: tema.tekst, backgroundColor: tema.kart }]}
+                value={detajetAdreses}
+                onChangeText={setDetajetAdreses}
+                placeholder={t("p.sh. nr. 12, kati 2, ap. 4")}
+                placeholderTextColor={tema.tekstDytësor}
+              />
+            ) : (
+              <Text style={[styles.ndihmesa, { color: tema.tekstDytësor }]}>
+                {t("Adresën e saktë do ta tregosh kur të të kontaktojë dorëzuesi.")}
+              </Text>
+            )}
+          </>
+        ) : (
+          <>
+            <Text style={[styles.label, { color: tema.tekst }]}>
+              {t("Numri i shtëpisë / kati / apartamenti (opsionale)")}
+            </Text>
+            <TextInput
+              style={[styles.input, { borderColor: tema.kufi, color: tema.tekst, backgroundColor: tema.kart }]}
+              value={detajetAdreses}
+              onChangeText={setDetajetAdreses}
+              placeholder={t("p.sh. nr. 12, kati 2, ap. 4")}
+              placeholderTextColor={tema.tekstDytësor}
+            />
+          </>
+        )}
 
         <Text style={[styles.label, { color: tema.tekst }]}>{t("Numri i telefonit *")}</Text>
         <View style={styles.telefonRreshti}>
@@ -759,6 +873,23 @@ const styles = StyleSheet.create({
   ndihmesa: {
     fontSize: 12,
     marginTop: -4,
+  },
+  objekteRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    marginTop: 4,
+  },
+  objektChip: {
+    borderWidth: 1.5,
+    borderRadius: 999,
+    paddingVertical: 9,
+    paddingHorizontal: 14,
+    alignItems: "center",
+  },
+  objektChipTekst: {
+    fontSize: 13,
+    fontWeight: "700",
   },
   kartaPaneli: {
     borderWidth: 1,

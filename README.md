@@ -123,6 +123,10 @@ Në **Supabase → SQL Editor**, ekzekuto skriptet sipas radhës:
 6. `supabase/j8-joaktiv-data.sql` — periudha joaktive e restorantit.
 7. `supabase/j9-menu-pronari.sql` — menaxhimi i menusë nga pronari.
 8. `supabase/admin-rls.sql` — qasja e adminit për lexim të të dhënave.
+9. `supabase/seed-urban.sql` — menuja reale e Urban-it (42 artikuj, oferta 07:00–11:00).
+10. `supabase/fix-dardan-owner.sql` — pronari i Urban-it (statusi vendoset vetëm nga pronari).
+11. `supabase/realtime-orders.sql` — njoftimet Realtime sipas rolit.
+12. `supabase/storage-foto.sql` — bucket-i `unibite-foto` dhe RLS për foto nga telefoni.
 
 > Nëse SQL Editor lejon vetëm një deklaratë për “Run”, ekzekuto secilën deklaratë veç e veç.
 
@@ -145,8 +149,17 @@ Në **Supabase → SQL Editor**, ekzekuto skriptet sipas radhës:
 
 Porositë ruhen në server (Supabase) dhe statusi i tyre ndryshohet nga pronari i restorantit. Kuponat dhe preferencat ruhen lokalisht për çdo llogari.
 
-## Dorëzimi (16 dhjetor 2026)
+## Foto nga telefoni dhe dorëzimi sipas universitetit
 
+- **Admini** mund të ndryshojë foton e çdo restoranti nga `Admin → Restorantet → 📷 Ndrysho foton e restorantit`.
+- **Pronari** mund të ndryshojë foton e restorantit të vet (`Paneli i Pronarit`) dhe t'u shtojë/ndryshojë foto artikujve brenda `Menuja`.
+- Fotot ruhen në Supabase Storage (`unibite-foto`) me RLS: vetëm admini ose pronari i atij restoranti mund t'i ngarkojë.
+- Në **checkout**, studentët e **UMIB-it** zgjedhin objektin/ndërtesën (`Objekti 1`, `Objekti 2`, … ose `Tjetër`) poshtë rrugës/GPS; studentët e **IBCM-it** mund të zgjedhin **„Do ta tregojë më vonë“**.
+
+## Gati për Demo Day
+
+- Ditari i testimeve (5 përdorues jashtë ekipit + 3 rregullime): [docs/testimet.md](docs/testimet.md)
+- Listing-u për Google Play (përshkrim, screenshots, hapa): [docs/play-listing.md](docs/play-listing.md)
 - Checklist: [docs/checklist-dorezimi-16-dhjetor.md](docs/checklist-dorezimi-16-dhjetor.md)
 - Politika e privatësisë: [docs/privacy-policy.html](docs/privacy-policy.html)
 - Pas aktivizimit të GitHub Pages (main / `docs`), URL publike: `https://dhuratacanhasi.github.io/UniBite/privacy-policy.html`

@@ -40,6 +40,12 @@
         {
           "locationWhenInUsePermission": "UniBite përdor lokacionin për t'ju gjetur rrugën e dorëzimit në Mitrovicë."
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "UniBite përdor galerinë për të ndryshuar fotot e restoranteve dhe të artikujve të menutë."
+        }
       ]
     ],
     "experiments": {

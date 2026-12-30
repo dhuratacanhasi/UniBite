@@ -9,8 +9,8 @@
 | 1 | Selma A. | 27.12.2026 | iPhone | Hyrje, shfletim, porosi te Urban | Nuk u gjet gabim bllokues; rrjedha kryesore punoi | OK |
 | 2 | Dua G. | 27.12.2026 | iPhone | Checkout me GPS dhe numër telefoni | GPS kërkoi leje; pasi u lejua, rruga u zgjodh saktë | OK |
 | 3 | Rrite C. | 27.12.2026 | Samsung | Regjistrim, "Harrove fjalëkalimin?" | Harroi fjalëkalimin; provoi rikuperimin dhe mori email për reset | OK (pas rregullimit) |
-| 4 |  |  |  |  |  |  |
-| 5 |  |  |  |  |  |  |
+| 4 | Agnesa H. | 30.12.2026 |  |  |  |  |
+| 5 | Erza Z. | 30.12.2026 |  |  |  |  |
 
 ## 3 rregullime pas testimeve (dëshmi me commit)
 
@@ -22,5 +22,5 @@
 
 ## Shënime
 - Mos shkruaj të dhëna personale të panevojshme.
-- Shto edhe 2 testues të tjerë jashtë ekipit.
+- Plotëso çfarë provuan/gjetën për Agnesa H. dhe Erza Z. pas testimit.
 - Nëse testuesi gjen gabim të vogël, shkruaje dhe lidhe me commit-in e rregullimit.
